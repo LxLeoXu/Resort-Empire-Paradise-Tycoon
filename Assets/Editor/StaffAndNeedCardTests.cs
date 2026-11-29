@@ -39,10 +39,6 @@ public static class StaffAndNeedCardTests
         Check(managers.ForBuilding(NeedType.None) == null, "No offer for Spa");
 
         var staffPanel = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Panels/S3_AssignStaff.prefab");
-        var bindings = new SerializedObject(staffPanel.GetComponent<WorkerAssignUI>());
-        Check(bindings.FindProperty("hireManagerButton").objectReferenceValue is Button &&
-            bindings.FindProperty("managerLabel").objectReferenceValue is TMP_Text, "Hire controls bound");
-
         var building = new GameObject("Test reception");
         var wallet = new GameObject("Test wallet");
         var catalog = ScriptableObject.CreateInstance<WaveCatalog>();
@@ -65,24 +61,26 @@ public static class StaffAndNeedCardTests
             var session = new WaveSession(catalog);
             const BindingFlags instance = BindingFlags.Instance | BindingFlags.NonPublic;
             typeof(BuildingService).GetField("session", instance).SetValue(service, session);
-            typeof(WorkerAssignUI).GetField("building", instance).SetValue(panel, service);
-            var button = (Button)typeof(WorkerAssignUI).GetField("hireManagerButton", instance).GetValue(panel);
-            var refreshButton = typeof(WorkerAssignUI).GetMethod("Update", instance);
+            var card = panel.GetComponentInChildren<WorkerCardUI>(true);
+            card.Bind(service, null, wallet.AddComponent<WorkerRoster>(), panel);
+            var button = card.transform.Find("NoManagerBadge").GetComponent<Button>();
+            var refreshButton = typeof(WorkerCardUI).GetMethod("Update", instance);
             Check(!service.TryHireManager() && !service.HasManager, "Cannot hire without coins");
             resources.AddResource(ResourceType.Coins, offer.coinPrice * 2);
-            refreshButton.Invoke(panel, null);
+            refreshButton.Invoke(card, null);
             Check(button.interactable, "Can hire before the wave");
             session.StartWave(1, null, new WaveDefinition(1, 1, 0, 0, 0, 0));
             session.Tick(1);
-            refreshButton.Invoke(panel, null);
+            refreshButton.Invoke(card, null);
             Check(!button.interactable && !service.TryHireManager() && !service.HasManager &&
                 resources.GetResource(ResourceType.Coins) == offer.coinPrice * 2, "Hire locked through wave tail");
             var guest = session.PendingNeeds.Single();
             session.BeginService(guest.Id);
             session.ResolveNeed(guest.Id);
-            refreshButton.Invoke(panel, null);
+            refreshButton.Invoke(card, null);
             Check(button.interactable, "Hire re-enabled after wave end");
-            Check(service.TryHireManager() && service.HasManager, "Hired for this building");
+            button.onClick.Invoke();
+            Check(service.HasManager && card.transform.Find("ManagerBadge").gameObject.activeSelf, "Hired for this building");
             Check(!service.TryHireManager() && resources.GetResource(ResourceType.Coins) == offer.coinPrice,
                 "Cannot charge twice");
             Check(Mathf.Approximately(service.Speed, staffed * offer.speedMultiplier), "Staffed speed");
