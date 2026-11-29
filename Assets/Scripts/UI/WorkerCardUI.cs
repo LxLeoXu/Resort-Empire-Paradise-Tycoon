@@ -15,6 +15,8 @@ public class WorkerCardUI : MonoBehaviour, IPointerDownHandler, IBeginDragHandle
     private Image buildingIcon;
     private TMP_Text buildingName;
     private GameObject noManagerBadge;
+    private Button hireButton;
+    private TMP_Text hireText;
     private GameObject managerBadge;
     private TMP_Text managerBadgeText;
     private Transform workerBadge;
@@ -42,6 +44,13 @@ public class WorkerCardUI : MonoBehaviour, IPointerDownHandler, IBeginDragHandle
         buildingIcon = transform.Find("BuildingIcon")?.GetComponent<Image>();
         buildingName = transform.Find("BuildingName")?.GetComponent<TMP_Text>();
         noManagerBadge = transform.Find("NoManagerBadge")?.gameObject;
+        if (noManagerBadge != null)
+        {
+            hireButton = noManagerBadge.GetComponent<Button>() ?? noManagerBadge.AddComponent<Button>();
+            hireButton.targetGraphic = noManagerBadge.GetComponent<Image>();
+            hireButton.onClick.AddListener(HireManager);
+            hireText = noManagerBadge.GetComponentInChildren<TMP_Text>(true);
+        }
         managerBadge = transform.Find("ManagerBadge")?.gameObject;
         if (managerBadge != null)
             managerBadgeText = managerBadge.GetComponentInChildren<TMP_Text>(true);
@@ -94,12 +103,7 @@ public class WorkerCardUI : MonoBehaviour, IPointerDownHandler, IBeginDragHandle
         }
 
         // Manažér badge
-        var managerRole = WorkerRoster.GetManagerRoleForNeed(building.Need);
-        bool hasManager = managerRole != VipRequiredRole.None && roster.IsRoleAvailable(managerRole);
-        if (managerBadge != null) managerBadge.SetActive(hasManager);
-        if (noManagerBadge != null) noManagerBadge.SetActive(!hasManager);
-        if (hasManager && managerBadgeText != null)
-            managerBadgeText.text = $"{WorkerRoster.GetRoleDisplayName(managerRole)} x 1.2";
+        RefreshManager();
 
         // Sloty pracovníkov
         if (workerBadge != null && slotIcons.Count > 0)
@@ -122,6 +126,34 @@ public class WorkerCardUI : MonoBehaviour, IPointerDownHandler, IBeginDragHandle
     // =====================================================
     // EVENTY PRE DOTYK / PREŤAHOVANIE (DRAG & DROP)
     // =====================================================
+
+    private void HireManager()
+    {
+        if (cardBuilding != null && cardBuilding.TryHireManager())
+            RefreshManager();
+    }
+
+    private void RefreshManager()
+    {
+        var offer = cardBuilding.ManagerOffer;
+        bool hired = cardBuilding.HasManager;
+        if (managerBadge != null) managerBadge.SetActive(hired);
+        if (noManagerBadge != null) noManagerBadge.SetActive(!hired && offer != null);
+        var label = hired ? managerBadgeText : hireText;
+        if (offer != null && label != null)
+        {
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 12;
+            label.text = offer.GetHireLabel(hired);
+        }
+        Update();
+    }
+
+    private void Update()
+    {
+        if (hireButton != null)
+            hireButton.interactable = cardBuilding != null && cardBuilding.CanHireManager;
+    }
 
     public void OnPointerDown(PointerEventData eventData)
     {

@@ -418,7 +418,11 @@ public sealed partial class WorkerRoster : MonoBehaviour, IGameSaveParticipant
                 return IsSpaBuilt();
 
             default:
-                return unlockedRoles.Contains(role);
+                if (unlockedRoles.Contains(role)) return true;
+                foreach (var building in FindObjectsByType<BuildingService>(FindObjectsSortMode.None))
+                    if (building.HasManager && GetManagerRoleForNeed(building.Need) == role)
+                        return true;
+                return false;
         }
     }
 

@@ -211,6 +211,7 @@ public sealed class QueueWaitSave
     public List<QueueSave> queue = new(); public List<int> approaching = new(); public List<SeatSave> seats = new();
     public BoostSave boost;
     public bool boostUsed;
+    public bool hasManager;
 }
 [Serializable] public sealed class WorkerSave { public string buildingId; }
 [Serializable] public sealed class WaveSave
