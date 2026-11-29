@@ -26,14 +26,12 @@ public class WorkerAssignUI : MonoBehaviour
     {
         roster = WorkerRoster.Instance;
         roster.Changed += Refresh;
-        if (ResourceManager.Instance != null) ResourceManager.Instance.OnResourceChanged += OnResourceChanged;
         Refresh();
     }
 
     private void OnDisable()
     {
         if (roster != null) roster.Changed -= Refresh;
-        if (ResourceManager.Instance != null) ResourceManager.Instance.OnResourceChanged -= OnResourceChanged;
     }
 
     public void Open(BuildingInfo buildingInfo)
@@ -104,9 +102,10 @@ public class WorkerAssignUI : MonoBehaviour
         }
     }
 
-    private void OnResourceChanged(ResourceType type, int amount)
+    private void Update()
     {
-        if (type == ResourceType.Coins) RefreshManager();
+        if (building != null && hireManagerButton != null)
+            hireManagerButton.interactable = building.CanHireManager;
     }
 
     private void HireManager()
@@ -122,7 +121,6 @@ public class WorkerAssignUI : MonoBehaviour
         hireManagerButton.gameObject.SetActive(offer != null);
         if (offer == null) return;
         managerLabel.text = offer.GetHireLabel(building.HasManager);
-        hireManagerButton.interactable = !building.HasManager && ResourceManager.Instance != null &&
-            ResourceManager.Instance.HasEnough(ResourceType.Coins, offer.coinPrice);
+        hireManagerButton.interactable = building.CanHireManager;
     }
 }

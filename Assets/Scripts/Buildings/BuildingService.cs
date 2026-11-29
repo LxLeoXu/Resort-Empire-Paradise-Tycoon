@@ -68,11 +68,14 @@ public sealed partial class BuildingService : MonoBehaviour
     public bool HasWorker => workers > 0;
     public ManagerCatalog.Entry ManagerOffer { get; private set; }
     public bool HasManager { get; private set; }
+    public bool CanHireManager => session != null && session.State != WaveState.Running &&
+        !GamePersistence.IsRestoring && !HasManager && info != null && info.isBuilt &&
+        ManagerOffer != null && ResourceManager.Instance != null &&
+        ResourceManager.Instance.HasEnough(ResourceType.Coins, ManagerOffer.coinPrice);
 
     public bool TryHireManager()
     {
-        if (GamePersistence.IsRestoring || HasManager || info == null || !info.isBuilt ||
-            ManagerOffer == null || ResourceManager.Instance == null) return false;
+        if (!CanHireManager) return false;
 
         HasManager = true;
         if (!ResourceManager.Instance.SpendResource(ResourceType.Coins, ManagerOffer.coinPrice))

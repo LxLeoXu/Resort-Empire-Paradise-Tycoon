@@ -45,6 +45,8 @@ public static class StaffAndNeedCardTests
 
         var building = new GameObject("Test reception");
         var wallet = new GameObject("Test wallet");
+        var catalog = ScriptableObject.CreateInstance<WaveCatalog>();
+        var panel = Object.Instantiate(staffPanel).GetComponent<WorkerAssignUI>();
         var singleton = typeof(ResourceManager).GetProperty(nameof(ResourceManager.Instance));
         var originalWallet = ResourceManager.Instance;
         try
@@ -60,8 +62,26 @@ public static class StaffAndNeedCardTests
             service.SetWorkers(1);
             float staffed = service.Speed;
             var offer = service.ManagerOffer;
+            var session = new WaveSession(catalog);
+            const BindingFlags instance = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(BuildingService).GetField("session", instance).SetValue(service, session);
+            typeof(WorkerAssignUI).GetField("building", instance).SetValue(panel, service);
+            var button = (Button)typeof(WorkerAssignUI).GetField("hireManagerButton", instance).GetValue(panel);
+            var refreshButton = typeof(WorkerAssignUI).GetMethod("Update", instance);
             Check(!service.TryHireManager() && !service.HasManager, "Cannot hire without coins");
             resources.AddResource(ResourceType.Coins, offer.coinPrice * 2);
+            refreshButton.Invoke(panel, null);
+            Check(button.interactable, "Can hire before the wave");
+            session.StartWave(1, null, new WaveDefinition(1, 1, 0, 0, 0, 0));
+            session.Tick(1);
+            refreshButton.Invoke(panel, null);
+            Check(!button.interactable && !service.TryHireManager() && !service.HasManager &&
+                resources.GetResource(ResourceType.Coins) == offer.coinPrice * 2, "Hire locked through wave tail");
+            var guest = session.PendingNeeds.Single();
+            session.BeginService(guest.Id);
+            session.ResolveNeed(guest.Id);
+            refreshButton.Invoke(panel, null);
+            Check(button.interactable, "Hire re-enabled after wave end");
             Check(service.TryHireManager() && service.HasManager, "Hired for this building");
             Check(!service.TryHireManager() && resources.GetResource(ResourceType.Coins) == offer.coinPrice,
                 "Cannot charge twice");
@@ -74,6 +94,8 @@ public static class StaffAndNeedCardTests
         finally
         {
             singleton.SetValue(null, originalWallet);
+            Object.DestroyImmediate(panel.gameObject);
+            Object.DestroyImmediate(catalog);
             Object.DestroyImmediate(wallet);
             Object.DestroyImmediate(building);
         }
