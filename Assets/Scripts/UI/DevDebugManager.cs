@@ -4,6 +4,18 @@ using UnityEngine;
 
 public class DevDebugManager : MonoBehaviour
 {
+    [Header("Development only: opt in explicitly")]
+    [SerializeField] private bool enableDevelopmentUI = false;
+    public static bool DebugUIEnabled { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetDebugUI() => DebugUIEnabled = false;
+
+    private void OnDisable()
+    {
+        SyncExternalOverlays();
+    }
+
     [Header("Testovacie panely a overlaye (Inspector)")]
     [Tooltip("Zobrazí presúvateľné okno na ovládanie ukladania (Save ZAP/VYP a Zmazať Save) vpravo dole.")]
     [SerializeField] private bool showPersistenceDebug = true;
@@ -76,17 +88,22 @@ public class DevDebugManager : MonoBehaviour
 
     private void SyncExternalOverlays()
     {
-#if UNITY_EDITOR || SAVE_RECOVERY_TEST
-        SaveRecoveryTestPanel.SetLauncherVisible(showSaveRecoveryTest);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        DebugUIEnabled = isActiveAndEnabled && enableDevelopmentUI;
+#else
+        DebugUIEnabled = false;
+#endif
+#if UNITY_EDITOR || (DEVELOPMENT_BUILD && SAVE_RECOVERY_TEST)
+        SaveRecoveryTestPanel.SetLauncherVisible(DebugUIEnabled && showSaveRecoveryTest);
 #endif
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        UITouchResponseMeter.SetOverlayVisible(showUiResponseTest);
+        UITouchResponseMeter.SetOverlayVisible(DebugUIEnabled && showUiResponseTest);
 #endif
     }
 
     private void Update()
     {
-        HandleButtonHoldAcceleration();
+        if (DebugUIEnabled) HandleButtonHoldAcceleration();
     }
 
     private void HandleButtonHoldAcceleration()
@@ -215,6 +232,7 @@ public class DevDebugManager : MonoBehaviour
 
     private void OnGUI()
     {
+        if (!DebugUIEnabled) return;
         GUI.skin.button.fontSize = 22;
         GUI.skin.label.fontSize = 22;
         GUI.skin.window.fontSize = 22;
