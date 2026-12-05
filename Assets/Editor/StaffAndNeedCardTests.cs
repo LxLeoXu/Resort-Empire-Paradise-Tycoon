@@ -14,6 +14,7 @@ public static class StaffAndNeedCardTests
     public static void Run()
     {
         if (Application.isPlaying) throw new InvalidOperationException("Run in Edit Mode.");
+        using var localization = new EnglishLocalizationTestScope();
         TestManagers();
         var catalog = ScriptableObject.CreateInstance<WaveCatalog>();
         try { TestWave(new WaveSession(catalog)); }

@@ -9,7 +9,7 @@ public sealed class RecoveryTestExpectation { public int wave, coins; }
 /// <summary>Included only in Editor and builds explicitly compiled with SAVE_RECOVERY_TEST.</summary>
 public sealed class SaveRecoveryTestPanel : MonoBehaviour
 {
-    public static bool LauncherVisible { get; private set; } = true;
+    public static bool LauncherVisible { get; private set; } = false;
 
     private GameObject launcherButtonObject;
     private GameObject window;
@@ -19,7 +19,7 @@ public sealed class SaveRecoveryTestPanel : MonoBehaviour
 
     public static void SetLauncherVisible(bool visible)
     {
-        LauncherVisible = visible;
+        LauncherVisible = visible && DevDebugManager.DebugUIEnabled;
         var panel = FindFirstObjectByType<SaveRecoveryTestPanel>();
         if (panel != null)
             panel.ApplyVisibility();

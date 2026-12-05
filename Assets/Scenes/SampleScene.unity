@@ -1767,6 +1767,9 @@ MonoBehaviour:
   resortValueGain: 100
   grantWorkerOnBuild: 1
   isOccupied: 0
+  plusSprite: {fileID: 0}
+  plusImage: {fileID: 626566043}
+  lockedColor: {r: 0.55, g: 0.55, b: 0.55, a: 1}
 --- !u!65 &532731290
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3567,6 +3570,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7702243163168364987, guid: 47f98d5c3bccc8f42ac5f9a7ead07b16, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1001223359}
+    - targetCorrespondingSourceObject: {fileID: 4923015668826889741, guid: 47f98d5c3bccc8f42ac5f9a7ead07b16, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 955049386}
+    - targetCorrespondingSourceObject: {fileID: 4923015668826889741, guid: 47f98d5c3bccc8f42ac5f9a7ead07b16, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 955049385}
     - targetCorrespondingSourceObject: {fileID: 4861875972838515658, guid: 47f98d5c3bccc8f42ac5f9a7ead07b16, type: 3}
       insertIndex: -1
       addedObject: {fileID: 724108345}
@@ -4043,6 +4052,35 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!1 &955049378 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4923015668826889741, guid: 47f98d5c3bccc8f42ac5f9a7ead07b16, type: 3}
+  m_PrefabInstance: {fileID: 724108342}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &955049385
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 955049378}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba9b71811c3e5934fbd80ddd5ea3ef92, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::WelcomeGuestsVisibility
+--- !u!225 &955049386
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 955049378}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1001 &847375543
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4066,6 +4104,10 @@ PrefabInstance:
     - target: {fileID: 2904491299301160449, guid: 62960946f93087f4f9d512ab1b2e131c, type: 3}
       propertyPath: m_Name
       value: BuildingActionMenu
+      objectReference: {fileID: 0}
+    - target: {fileID: 2904491299301160449, guid: 62960946f93087f4f9d512ab1b2e131c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7796010310195954522, guid: 62960946f93087f4f9d512ab1b2e131c, type: 3}
       propertyPath: m_Pivot.x
@@ -7228,6 +7270,9 @@ MonoBehaviour:
   resortValueGain: 100
   grantWorkerOnBuild: 1
   isOccupied: 0
+  plusSprite: {fileID: 0}
+  plusImage: {fileID: 514494561}
+  lockedColor: {r: 0.55, g: 0.55, b: 0.55, a: 1}
 --- !u!65 &1968484533
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -9255,6 +9300,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 918355334469873746, guid: afcc02b8d3c068a48997cd11568ac94d, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 976318463676549121, guid: afcc02b8d3c068a48997cd11568ac94d, type: 3}
       propertyPath: resultsUI
       value: 
@@ -9404,16 +9453,8 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1645304247283815770, guid: afcc02b8d3c068a48997cd11568ac94d, type: 3}
-      propertyPath: m_AnchorMin.x
-      value: 0.65
-      objectReference: {fileID: 0}
-    - target: {fileID: 1645304247283815770, guid: afcc02b8d3c068a48997cd11568ac94d, type: 3}
       propertyPath: m_AnchorMin.y
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1645304247283815770, guid: afcc02b8d3c068a48997cd11568ac94d, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 1645304247283815770, guid: afcc02b8d3c068a48997cd11568ac94d, type: 3}
       propertyPath: m_SizeDelta.y
@@ -9446,10 +9487,6 @@ PrefabInstance:
     - target: {fileID: 1645304247283815770, guid: afcc02b8d3c068a48997cd11568ac94d, type: 3}
       propertyPath: m_LocalRotation.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1645304247283815770, guid: afcc02b8d3c068a48997cd11568ac94d, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: -25
       objectReference: {fileID: 0}
     - target: {fileID: 1645304247283815770, guid: afcc02b8d3c068a48997cd11568ac94d, type: 3}
       propertyPath: m_AnchoredPosition.y

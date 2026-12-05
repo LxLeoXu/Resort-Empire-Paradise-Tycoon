@@ -1227,7 +1227,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &5756692710932245032
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7824,10 +7824,10 @@ RectTransform:
   - {fileID: 1625845852611282949}
   m_Father: {fileID: 1645304247283815770}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -90}
-  m_SizeDelta: {x: 0, y: -350}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -45}
+  m_SizeDelta: {x: 794, y: -130}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2299072024311152812
 CanvasRenderer:
@@ -7857,7 +7857,7 @@ MonoBehaviour:
   m_Inertia: 1
   m_DecelerationRate: 0.135
   m_ScrollSensitivity: 5
-  m_Viewport: {fileID: 0}
+  m_Viewport: {fileID: 3166341165595827311}
   m_HorizontalScrollbar: {fileID: 0}
   m_VerticalScrollbar: {fileID: 0}
   m_HorizontalScrollbarVisibility: 0
@@ -13681,7 +13681,6 @@ GameObject:
   - component: {fileID: 976318463676549121}
   - component: {fileID: 3920450085984078292}
   - component: {fileID: 539709780368734017}
-  - component: {fileID: 1330210416102905938}
   m_Layer: 5
   m_Name: S2_WaveNeedsPanel
   m_TagString: Untagged
@@ -13705,10 +13704,10 @@ RectTransform:
   - {fileID: 3166341165595827311}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.65, y: 0}
+  m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -25, y: 0}
-  m_SizeDelta: {x: 50, y: 0}
+  m_AnchoredPosition: {x: -410, y: 0}
+  m_SizeDelta: {x: 820, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &276655235658106191
 CanvasRenderer:
@@ -13827,31 +13826,6 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
---- !u!114 &1330210416102905938
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8895666351422058908}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cf50c7bbfc243254cbecb45120c42df3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::S2LiveSatisfactionBinder
-  satisfactionTracker: {fileID: 0}
-  satisfactionPercentText: {fileID: 0}
-  ratingText: {fileID: 6207721298218696510}
-  satisfactionFill: {fileID: 9081642368394239426}
-  satisfactionSlider: {fileID: 0}
-  starImages:
-  - {fileID: 3934241474801247580}
-  - {fileID: 2280864675785065417}
-  - {fileID: 286047355846398338}
-  - {fileID: 1432396628489724146}
-  - {fileID: 4328186027874014802}
-  activeStarColor: {r: 1, g: 0.75, b: 0.1, a: 1}
-  inactiveStarColor: {r: 0.55, g: 0.55, b: 0.55, a: 1}
 --- !u!1 &8923239294006912475
 GameObject:
   m_ObjectHideFlags: 0
