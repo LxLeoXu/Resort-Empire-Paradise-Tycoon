@@ -12,13 +12,16 @@ public static class CoinsSpendingTests
     private static int passed;
     private static readonly List<GameObject> objects = new();
     private static readonly FieldInfo instance = typeof(ResourceManager).GetField("<Instance>k__BackingField", BindingFlags.Static | BindingFlags.NonPublic);
+    private static readonly FieldInfo rosterInstance = typeof(WorkerRoster).GetField("instance", BindingFlags.Static | BindingFlags.NonPublic);
 
     [MenuItem("Tools/Tests/Coins Spending S5 S9 HUD")]
     public static void Run()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode || ResourceManager.Instance != null || GamePersistence.Instance != null)
             throw new InvalidOperationException("Run in Edit Mode without a live game session.");
+        using var localization = new EnglishLocalizationTestScope();
         passed = 0;
+        var previousRoster = rosterInstance.GetValue(null);
         try
         {
             foreach (int balance in new[] { 499, 500, 501, 5000 })
@@ -33,7 +36,7 @@ public static class CoinsSpendingTests
             RunAffordability();
             Debug.Log("COINS TESTS PASS: " + passed + " checks. No player saves touched.");
         }
-        finally { Cleanup(); }
+        finally { Cleanup(); rosterInstance.SetValue(null, previousRoster); }
     }
 
     private static GameObject New(string name)
@@ -44,6 +47,13 @@ public static class CoinsSpendingTests
     }
     private static void Cleanup()
     {
+        // Edit Mode tests invoke OnEnable manually; balance it even after an assertion fails.
+        foreach (var go in objects)
+        {
+            if (go == null) continue;
+            if (go.TryGetComponent<UpgradeModalUI>(out var modal)) Invoke(modal, "OnDisable");
+            if (go.TryGetComponent<AreaUnlockUI>(out var area)) Invoke(area, "OnDisable");
+        }
         instance.SetValue(null, null);
         for (int i = objects.Count - 1; i >= 0; i--)
             if (objects[i] != null) UnityEngine.Object.DestroyImmediate(objects[i]);
@@ -51,6 +61,9 @@ public static class CoinsSpendingTests
     }
     private static ResourceManager Manager(int balance)
     {
+        var rosterObject = New("Test worker roster");
+        rosterObject.SetActive(false);
+        rosterInstance.SetValue(null, rosterObject.AddComponent<WorkerRoster>());
         var manager = New("Test resources").AddComponent<ResourceManager>();
         instance.SetValue(null, manager);
         manager.RestoreResources(new List<ResourceSave> {
@@ -106,6 +119,8 @@ public static class CoinsSpendingTests
         var spot = New("Test S9 spot").AddComponent<BuildingSpot>();
         Set(spot, "waveManager", waveManager); Set(spot, "unlockCost", 500); Set(spot, "requiredWave", 3);
         var prefab = New("Test building template"); prefab.AddComponent<BuildingInfo>();
+        // Purchases grant a worker, so the template must provide a real service.
+        prefab.AddComponent<BuildingService>();
         spot.buildingPrefabs.Add(prefab);
         return spot;
     }

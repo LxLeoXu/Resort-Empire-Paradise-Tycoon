@@ -29,7 +29,7 @@ public static class Sprint4ReviewTests
         var failures = new List<string>();
         foreach (Action suite in new Action[] { WaveFeedbackTests.Run, GuestWaveVerification.VerifySession,
             GameSaveVerification.VerifyStore, ProgressionVerification.VerifyLogic, MaterialsPersistenceTests.Run,
-            CoinsSpendingTests.Run, VipGemsTests.Run, Sprint3RegressionTests.Run, VerifyBehaviour, VerifyAssets })
+            CoinsSpendingTests.Run, VipGemsTests.Run, Sprint3RegressionTests.Run, StaffAndNeedCardTests.Run, VerifyBehaviour, VerifyAssets })
         {
             try { suite(); Debug.Log("SPRINT 4 SUITE PASS: " + suite.Method.DeclaringType.Name + "." + suite.Method.Name); }
             catch (Exception error) { failures.Add(suite.Method.Name + ": " + error); Debug.LogException(error); }

@@ -14,6 +14,9 @@ public static class WaveFeedbackTests
 #endif
     public static void Run()
     {
+#if UNITY_EDITOR
+        using var localization = new EnglishLocalizationTestScope();
+#endif
         passed = 0;
         var catalog = ScriptableObject.CreateInstance<WaveCatalog>();
         try
