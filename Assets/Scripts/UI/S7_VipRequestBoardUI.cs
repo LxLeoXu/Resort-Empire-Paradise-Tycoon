@@ -185,6 +185,9 @@ public class S7_VipRequestBoardUI : MonoBehaviour
             bool isRoleMissing = !controller.IsRoleAvailable(req);
             int starCap = controller.GetRequirementStarCap(req);
 
+            rows[i].SetSpeedUpHandler(HandleSpeedUpClicked);
+            rows[i].SetSpeedUpAvailable(!controller.WasSpeedUpUsed(req.id));
+
             rows[i].Bind(
                 req,
                 state,
@@ -225,6 +228,34 @@ public class S7_VipRequestBoardUI : MonoBehaviour
 
         if (!controller.TryFulfillRequirement(req.id))
             Debug.LogWarning($"S7: Fix zlyhal: {controller.LastError}");
+    }
+
+    private void HandleSpeedUpClicked(VipRequirement req)
+    {
+        if (controller == null || req == null) return;
+
+        VipSpeedUpResult result = controller.TrySpeedUp(req.id);
+
+        if (result == VipSpeedUpResult.NotEnoughEnergy)
+        {
+            S7_VIPRowUI row = FindRow(req);
+            if (row != null) row.ShowSpeedUpHint();
+        }
+        else if (result == VipSpeedUpResult.Failed)
+        {
+            Debug.LogWarning($"S7: Speed Up zlyhal: {controller.LastError}");
+        }
+    }
+
+    private S7_VIPRowUI FindRow(VipRequirement req)
+    {
+        var reqs = controller.Definition.requirements;
+        for (int i = 0; i < rows.Length && i < reqs.Count; i++)
+        {
+            if (reqs[i] == req)
+                return rows[i];
+        }
+        return null;
     }
 
     private void OnServeAllClicked()

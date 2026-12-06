@@ -13,7 +13,11 @@ public partial class BuildingSpot : MonoBehaviour
     [SerializeField] private Sprite areaPreview;
     [SerializeField] private string demandAdded = "Relax Demand";
     [SerializeField] private int unlockCost = 1200;
-    [SerializeField] private int requiredWave = 3;
+
+    [Header("Odomknutie reputáciou")]
+    [Tooltip("Koľko reputácie treba na odomknutie tohto staveniska.")]
+    [SerializeField, Min(0)] private int requiredReputation = 100;
+    [HideInInspector][SerializeField] private int requiredWave = 3;
 
     [Header("Zoznam dostupných budov (Prefaby)")]
     public List<GameObject> buildingPrefabs = new List<GameObject>();
@@ -37,6 +41,7 @@ public partial class BuildingSpot : MonoBehaviour
 
     private bool purchaseInProgress;
     private WaveManager waveManager;
+    private ResourceManager observedResources;
     private Renderer[] allRenderers;
     private Collider2D[] allColliders;
     private AreaUnlockUI areaUnlockUI;
@@ -69,9 +74,14 @@ public partial class BuildingSpot : MonoBehaviour
             waveManager.Session.StateChanged += UpdateSpotVisual;
             waveManager.Session.WaveStarted += OnWaveStarted;
             waveManager.Session.WaveEnded += OnWaveEnded;
-            UpdateSpotVisual();
             SetSpotActive(!isOccupied && waveManager.Session.State != WaveState.Running);
         }
+
+        observedResources = ResourceManager.Instance;
+        if (observedResources != null)
+            observedResources.OnResourceChanged += OnResourceChanged;
+
+        UpdateSpotVisual();
     }
 
     private void OnDestroy()
@@ -83,7 +93,17 @@ public partial class BuildingSpot : MonoBehaviour
             waveManager.Session.WaveStarted -= OnWaveStarted;
             waveManager.Session.WaveEnded -= OnWaveEnded;
         }
+
+        if (observedResources != null)
+            observedResources.OnResourceChanged -= OnResourceChanged;
     }
+
+    private void OnResourceChanged(ResourceType type, int amount)
+    {
+        if (type == ResourceType.Reputation)
+            UpdateSpotVisual();
+    }
+
     private void UpdateSpotVisual()
     {
         bool unlocked = IsAreaUnlocked();
@@ -222,10 +242,8 @@ public partial class BuildingSpot : MonoBehaviour
 
     private bool IsAreaUnlocked()
     {
-        if (waveManager == null || waveManager.Session == null) return false;
-        int wave = waveManager.EffectiveWaveNumber;
-        return wave > requiredWave ||
-               (wave == requiredWave && waveManager.Session.State == WaveState.Result);
+        return ResourceManager.Instance != null &&
+               ResourceManager.Instance.GetResource(ResourceType.Reputation) >= requiredReputation;
     }
 
     private bool CanBuyNow()

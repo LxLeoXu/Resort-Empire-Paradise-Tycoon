@@ -1,6 +1,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 /// <summary>
@@ -31,6 +32,8 @@ public class AreaUnlockView : MonoBehaviour
         public bool noWorker;
     }
 
+    private const string TableName = "GameTexts";
+
     [Tooltip("AreaUnlockUI's preview image: the spot puts its postcard there")]
     [SerializeField] private Image previewImage;
     [Tooltip("AreaUnlockUI's unlock button: interactable = it can be bought now")]
@@ -49,6 +52,8 @@ public class AreaUnlockView : MonoBehaviour
     [SerializeField] private RectTransform stamp;
     [SerializeField] private Image stampImage;
     [SerializeField] private Image needIcon;
+    [Tooltip("AreaUnlockUI's demand text: a VIP-only area (the Spa) shows the VIP line there")]
+    [SerializeField] private TMP_Text demandText;
     [SerializeField] private GameObject lockedOverlay;
     [SerializeField] private RectTransform lockBadge;
     [SerializeField] private TMP_Text lockedCaption;
@@ -75,7 +80,6 @@ public class AreaUnlockView : MonoBehaviour
     [SerializeField] private Color priceOk = new Color32(0x45, 0x1A, 0x03, 0xFF);
     [SerializeField] private Color priceShort = new Color32(0xB9, 0x1C, 0x1C, 0xFF);
     [SerializeField] private Color gain = new Color32(0x15, 0x80, 0x3D, 0xFF);
-    [SerializeField] private string lockedCaptionFormat = "Opens after wave {0}";
     [SerializeField] private float dimAlpha = 0.72f;
 
     [Tooltip("Stops the clock (for recording frame by frame with Advance)")]
@@ -92,6 +96,7 @@ public class AreaUnlockView : MonoBehaviour
     private Vector2[] rowOffset = new Vector2[0];
     private const int WorkerRow = 2;              // rows: title, demand, worker, satisfaction, price, buttons
     private bool rested, locked, shortOfCoins;
+    private int captionCurrent = -1, captionRequired = -1;
 
     private const float Slam = 0.46f;          // the stamp lands
     private const float Intro = 0.7f;
@@ -116,6 +121,7 @@ public class AreaUnlockView : MonoBehaviour
         Rest();
         clock = 0f;
         shownPhoto = null;
+        captionCurrent = captionRequired = -1;
         Pose();
     }
 
@@ -151,9 +157,13 @@ public class AreaUnlockView : MonoBehaviour
         foreach (var s in FindObjectsByType<BuildingSpot>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             if (s.AreaPreview == photo)
                 spot = s;
-        bool noWorker = theme != null && theme.noWorker && rows.Length > WorkerRow + 1;
+        captionCurrent = captionRequired = -1;
+        bool noWorker = ((theme != null && theme.noWorker) || (spot != null && !spot.GrantsWorkerOnBuild))
+                        && rows.Length > WorkerRow + 1;
         if (rows.Length > WorkerRow && rows[WorkerRow] != null && rows[WorkerRow].gameObject.activeSelf == noWorker)
             rows[WorkerRow].gameObject.SetActive(!noWorker);
+        if (spot != null && spot.IsVipOnly && demandText != null)
+            demandText.text = GetLocalized("s9_demand_vip", "Adds: Spa requests for VIP guests");
         rowOffset = new Vector2[rows.Length];                 // no worker: the two rows round it close up, centred
         if (noWorker)
         {
@@ -179,7 +189,7 @@ public class AreaUnlockView : MonoBehaviour
         if (lockedOverlay != null && lockedOverlay.activeSelf != locked)
             lockedOverlay.SetActive(locked);
         if (locked && lockedCaption != null && spot != null)
-            lockedCaption.text = string.Format(lockedCaptionFormat, spot.RequiredWave);
+            UpdateLockedCaption();
         if (stamp != null && stamp.gameObject.activeSelf == locked)
             stamp.gameObject.SetActive(!locked);
         if (unlockButtonImage != null)
@@ -216,6 +226,38 @@ public class AreaUnlockView : MonoBehaviour
             if (space > 1)
                 workerText.text = "<color=#" + ColorUtility.ToHtmlStringRGB(gain) + ">" + s.Substring(0, space) + "</color>" + s.Substring(space);
         }
+    }
+
+    private void UpdateLockedCaption()
+    {
+        int current = spot.CurrentReputation;
+        int required = spot.RequiredReputation;
+        if (current == captionCurrent && required == captionRequired)
+            return;
+
+        captionCurrent = current;
+        captionRequired = required;
+
+        int missing = Mathf.Max(0, required - current);
+        lockedCaption.text = missing > 0
+            ? GetLocalized("s9_locked_reputation", "Need {0} more Reputation ({1}/{2})", missing, current, required)
+            : GetLocalized("s9_locked_between_waves", "Available between waves");
+    }
+
+    private static string GetLocalized(string key, string fallback, params object[] args)
+    {
+        try
+        {
+            string localized = LocalizationSettings.StringDatabase.GetLocalizedString(TableName, key, args);
+            if (!string.IsNullOrWhiteSpace(localized) &&
+                !localized.StartsWith("No translation found", StringComparison.OrdinalIgnoreCase))
+            {
+                return localized;
+            }
+        }
+        catch { }
+
+        return string.Format(fallback, args);
     }
 
     /// <summary>Icon and label sit in the button's middle as one group, whatever the label's length.</summary>
