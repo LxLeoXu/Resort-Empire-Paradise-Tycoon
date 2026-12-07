@@ -48,7 +48,7 @@ public sealed class GameState
         var buildingLevels = new Dictionary<string, int>();
         foreach (var b in buildings)
         {
-            if (b == null || string.IsNullOrEmpty(b.id) || buildingLevels.ContainsKey(b.id) || !ValidNeed(b.need) ||
+            if (b == null || string.IsNullOrEmpty(b.id) || buildingLevels.ContainsKey(b.id) || !ValidBuildingNeed(b.need) ||
                 b.level < 1 || b.level > BuildingInfo.MaxLevel) return false;
             buildingLevels[b.id] = b.level;
         }
@@ -111,7 +111,7 @@ public sealed class GameState
         foreach (var b in buildings)
         {
             if (b == null || string.IsNullOrEmpty(b.id) || buildingLevels.ContainsKey(b.id) || b.level < 1 || b.level > BuildingInfo.MaxLevel ||
-                b.queue == null || b.approaching == null || b.seats == null || !ValidNeed(b.need)) return false;
+                b.queue == null || b.approaching == null || b.seats == null || !ValidBuildingNeed(b.need)) return false;
             buildingLevels[b.id] = b.level;
             foreach (var q in b.queue)
                 if (q == null || !ids.Contains(q.id) || service.Contains(q.id) || transit.Contains(q.id) ||
@@ -162,6 +162,7 @@ public sealed class GameState
     }
 
     private static bool ValidNeed(NeedType value) => value != NeedType.None && Enum.IsDefined(typeof(NeedType), value);
+    private static bool ValidBuildingNeed(NeedType value) => value == NeedType.None || ValidNeed(value);
     private static bool Finite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
     private static bool Finite(Vector3 p) => Finite(p.x) && Finite(p.y) && Finite(p.z);
 }

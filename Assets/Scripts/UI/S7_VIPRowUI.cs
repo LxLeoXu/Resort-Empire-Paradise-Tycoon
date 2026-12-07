@@ -42,6 +42,16 @@ public class S7_VIPRowUI : MonoBehaviour
     [SerializeField] private Slider progressSlider;
     [SerializeField] private TMP_Text timerText;
 
+    [Header("Speed Up (len v stave IN_PROGRESS, raz na požiadavku)")]
+    [Tooltip("Tlačidlo Speed Up ⚡3.")]
+    [SerializeField] private Button speedUpButton;
+    [Tooltip("Voliteľné: text s cenou Speed Upu.")]
+    [SerializeField] private TMP_Text speedUpCostText;
+    [Tooltip("Hláška pri < 3 energiách (nesmie byť dieťaťom tlačidla). Vypína sa sama.")]
+    [SerializeField] private TMP_Text speedUpHint;
+    [SerializeField] private string speedUpHintMessage = "Not enough energy. Energy is earned from waves.";
+    [SerializeField] private float speedUpHintSeconds = 2.5f;
+
     [Header("Sprity stavov (4x Chip + 4x Status)")]
     [SerializeField] private Sprite chipMissing;
     [SerializeField] private Sprite chipReady;
@@ -54,11 +64,38 @@ public class S7_VIPRowUI : MonoBehaviour
 
     private VipRequirement currentReq;
     private Action<VipRequirement> onFixClicked;
+    private Action<VipRequirement> onSpeedUpClicked;
+    private float hintUntil;
+    private bool speedUpAvailable = true;
 
     private void Awake()
     {
         if (fixButton != null)
             fixButton.onClick.AddListener(() => onFixClicked?.Invoke(currentReq));
+
+        if (speedUpButton != null)
+        {
+            speedUpButton.onClick.AddListener(() => onSpeedUpClicked?.Invoke(currentReq));
+            speedUpButton.gameObject.SetActive(false);
+        }
+
+        if (speedUpCostText != null)
+            speedUpCostText.text = VipGuestController.SpeedUpEnergyCost.ToString();
+
+        if (speedUpHint != null)
+        {
+            speedUpHint.text = speedUpHintMessage;
+            speedUpHint.gameObject.SetActive(false);
+        }
+    }
+
+    private void Update()
+    {
+        if (speedUpHint == null) return;
+
+        bool showHint = Time.unscaledTime < hintUntil;
+        if (speedUpHint.gameObject.activeSelf != showHint)
+            speedUpHint.gameObject.SetActive(showHint);
     }
 
     public Sprite GetStatusSprite(VipRequirementState state) => state switch
@@ -69,6 +106,25 @@ public class S7_VIPRowUI : MonoBehaviour
         VipRequirementState.Completed => statusCompleted,
         _ => statusMissing
     };
+
+    public void SetSpeedUpHandler(Action<VipRequirement> handler)
+    {
+        onSpeedUpClicked = handler;
+    }
+
+    public void SetSpeedUpAvailable(bool available)
+    {
+        speedUpAvailable = available;
+    }
+
+    public void ShowSpeedUpHint()
+    {
+        if (speedUpHint == null) return;
+
+        speedUpHint.text = speedUpHintMessage;
+        hintUntil = Time.unscaledTime + speedUpHintSeconds;
+        speedUpHint.gameObject.SetActive(true);
+    }
 
     public void Bind(
         VipRequirement req,
@@ -155,24 +211,28 @@ public class S7_VIPRowUI : MonoBehaviour
                 SetChip(chipMissing, statusMissing, GetLocalized("vip_state_missing", "MISSING"), ColorMissing);
                 ShowFixAction(playerMaterials, req.materials);
                 HideProgressAction();
+                HideSpeedUpAction();
                 break;
 
             case VipRequirementState.Ready:
                 SetChip(chipReady, statusReady, GetLocalized("vip_state_ready", "READY"), ColorReady);
                 HideFixAction();
                 HideProgressAction();
+                HideSpeedUpAction();
                 break;
 
             case VipRequirementState.InProgress:
                 SetChip(chipInProgress, statusInProgress, GetLocalized("vip_state_in_progress", "IN PROGRESS"), ColorInProgress);
                 HideFixAction();
                 ShowProgressAction(remainingSec, totalDurationSec);
+                ShowSpeedUpAction(remainingSec);
                 break;
 
             case VipRequirementState.Completed:
                 SetChip(chipCompleted, statusCompleted, GetLocalized("vip_state_completed", "DONE"), ColorCompleted);
                 HideFixAction();
                 HideProgressAction();
+                HideSpeedUpAction();
                 break;
         }
     }
@@ -180,6 +240,7 @@ public class S7_VIPRowUI : MonoBehaviour
     public void UpdateProgressOnly(float remainingSec, float totalDurationSec)
     {
         ShowProgressAction(remainingSec, totalDurationSec);
+        ShowSpeedUpAction(remainingSec);
     }
 
     private void SetChip(Sprite bgSprite, Sprite icoSprite, string label, Color txtColor)
@@ -213,6 +274,31 @@ public class S7_VIPRowUI : MonoBehaviour
     {
         if (fixButton != null)
             fixButton.gameObject.SetActive(false);
+    }
+
+    private void ShowSpeedUpAction(float remainingSec)
+    {
+        if (speedUpButton == null) return;
+
+        if (!speedUpAvailable)
+        {
+            HideSpeedUpAction();
+            return;
+        }
+
+        bool show = remainingSec > VipGuestController.MinSpeedUpRemainingSeconds;
+        if (speedUpButton.gameObject.activeSelf != show)
+            speedUpButton.gameObject.SetActive(show);
+    }
+
+    private void HideSpeedUpAction()
+    {
+        if (speedUpButton != null && speedUpButton.gameObject.activeSelf)
+            speedUpButton.gameObject.SetActive(false);
+
+        hintUntil = 0f;
+        if (speedUpHint != null && speedUpHint.gameObject.activeSelf)
+            speedUpHint.gameObject.SetActive(false);
     }
 
     private void ShowProgressAction(float remainingSec, float totalDurationSec)
