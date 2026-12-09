@@ -48,11 +48,13 @@ public class UpgradeModalUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI laterButtonLabel;
     private bool presentationCaptured;
     private TMP_Text messageLabel, upgradeButtonLabel;
-    private Vector2 originalWindowSize, originalHeaderSize, originalButtonMin, originalButtonMax, originalButtonPosition, originalButtonSize, originalButtonPivot;
+    private const float NoUpgradeWindowHeight = 400f, NoUpgradeButtonsBottom = 45f;
+    private Vector2 originalWindowSize, originalHeaderSize, originalButtonSize, originalButtonsSize, originalButtonsPosition;
+    private float continueButtonWidth;
+    private HorizontalAlignmentOptions originalTitleAlignment;
+    private RectTransform buttonsRect;
     private bool[] originalContentVisible;
     private bool originalButlerVisible, originalSecondRowVisible;
-    private Vector3 originalButtonRowScale;
-    private float originalLaterFontSize;
 
     [Header("S9 Area Unlock Reťazec")]
     [SerializeField] private WaveManager waveManager;
@@ -93,8 +95,11 @@ public class UpgradeModalUI : MonoBehaviour
         presentationCaptured = true;
         if (noUpgradeContent != null) messageLabel = noUpgradeContent.GetComponent<TMP_Text>();
         if (upgradeButton != null) upgradeButtonLabel = upgradeButton.GetComponentInChildren<TMP_Text>(true);
-        if (windowTitle != null) originalHeaderSize = windowTitle.rectTransform.sizeDelta;
-        if (laterButtonLabel != null) originalLaterFontSize = laterButtonLabel.fontSize;
+        if (windowTitle != null)
+        {
+            originalHeaderSize = windowTitle.rectTransform.sizeDelta;
+            originalTitleAlignment = windowTitle.horizontalAlignment;
+        }
         if (windowRect != null) originalWindowSize = windowRect.sizeDelta;
         originalContentVisible = new bool[upgradeOnlyContent != null ? upgradeOnlyContent.Length : 0];
         for (int i = 0; i < originalContentVisible.Length; i++)
@@ -104,17 +109,24 @@ public class UpgradeModalUI : MonoBehaviour
             hireCaptainButton.transform.parent.gameObject.activeSelf;
         if (laterButton == null) return;
         var rect = (RectTransform)laterButton.transform;
-        originalButtonRowScale = rect.parent.localScale;
-        originalButtonMin = rect.anchorMin; originalButtonMax = rect.anchorMax; originalButtonPivot = rect.pivot;
-        originalButtonPosition = rect.anchoredPosition; originalButtonSize = rect.sizeDelta;
+        originalButtonSize = rect.sizeDelta;
+        continueButtonWidth = upgradeButton != null ? Mathf.Max(originalButtonSize.x, ((RectTransform)upgradeButton.transform).sizeDelta.x) : originalButtonSize.x;
+        buttonsRect = rect.parent != null ? rect.parent.parent as RectTransform : null;
+        if (buttonsRect == null) return;
+        originalButtonsSize = buttonsRect.sizeDelta;
+        originalButtonsPosition = buttonsRect.anchoredPosition;
     }
 
     private void SetRecommendationPresentation(bool hasRecommendation)
     {
         CapturePresentation();
-        if (windowTitle != null) windowTitle.rectTransform.sizeDelta = hasRecommendation ? originalHeaderSize :
-            new Vector2(Mathf.Max(originalHeaderSize.x, originalWindowSize.x - 100), originalHeaderSize.y);
-        if (windowRect != null) windowRect.sizeDelta = hasRecommendation ? originalWindowSize : new Vector2(originalWindowSize.x, 320f);
+        if (windowTitle != null)
+        {
+            windowTitle.rectTransform.sizeDelta = hasRecommendation ? originalHeaderSize :
+                new Vector2(Mathf.Max(originalHeaderSize.x, originalWindowSize.x - 100), originalHeaderSize.y);
+            windowTitle.horizontalAlignment = hasRecommendation ? originalTitleAlignment : HorizontalAlignmentOptions.Center;
+        }
+        if (windowRect != null) windowRect.sizeDelta = hasRecommendation ? originalWindowSize : new Vector2(originalWindowSize.x, NoUpgradeWindowHeight);
         for (int i = 0; i < originalContentVisible.Length; i++)
             if (upgradeOnlyContent[i] != null) upgradeOnlyContent[i].SetActive(hasRecommendation && originalContentVisible[i]);
         if (upgradeButton != null) upgradeButton.gameObject.SetActive(hasRecommendation);
@@ -122,18 +134,12 @@ public class UpgradeModalUI : MonoBehaviour
         if (hireCaptainButton != null && hireCaptainButton.transform.parent != null)
             hireCaptainButton.transform.parent.gameObject.SetActive(hasRecommendation && originalSecondRowVisible);
         if (noUpgradeContent != null) noUpgradeContent.SetActive(!hasRecommendation);
-        if (laterButtonLabel != null) laterButtonLabel.fontSize = hasRecommendation ? originalLaterFontSize : 36;
         if (laterButton == null) return;
-        bool singleBottomButton = !hasRecommendation && (hireButlerButton == null || !hireButlerButton.gameObject.activeSelf);
         var rect = (RectTransform)laterButton.transform;
-        rect.parent.localScale = hasRecommendation ? originalButtonRowScale : Vector3.one;
-        rect.anchorMin = !singleBottomButton ? originalButtonMin : new Vector2(.5f, .5f);
-        rect.anchorMax = !singleBottomButton ? originalButtonMax : new Vector2(.5f, .5f);
-        rect.pivot = !singleBottomButton ? originalButtonPivot : new Vector2(.5f, .5f);
-        rect.anchoredPosition = !singleBottomButton ? originalButtonPosition : Vector2.zero;
-        rect.sizeDelta = !singleBottomButton ? originalButtonSize : new Vector2(240, 70);
-        if (singleBottomButton && windowRect != null)
-            rect.position = windowRect.TransformPoint(new Vector3(0, windowRect.rect.yMin + 65, 0));
+        rect.sizeDelta = hasRecommendation ? originalButtonSize : new Vector2(continueButtonWidth, originalButtonSize.y);
+        if (buttonsRect == null) return;
+        buttonsRect.sizeDelta = hasRecommendation ? originalButtonsSize : new Vector2(originalButtonsSize.x, ((RectTransform)rect.parent).sizeDelta.y);
+        buttonsRect.anchoredPosition = hasRecommendation ? originalButtonsPosition : new Vector2(originalButtonsPosition.x, NoUpgradeButtonsBottom);
     }
 
     private void FindReferencesIfMissing()
