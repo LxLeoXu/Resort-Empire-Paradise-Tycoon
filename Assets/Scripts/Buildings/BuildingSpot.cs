@@ -13,7 +13,11 @@ public partial class BuildingSpot : MonoBehaviour
     [SerializeField] private Sprite areaPreview;
     [SerializeField] private string demandAdded = "Relax Demand";
     [SerializeField] private int unlockCost = 1200;
-    [SerializeField] private int requiredWave = 3;
+
+    [Header("Odomknutie reputáciou")]
+    [Tooltip("Koľko reputácie treba na odomknutie tohto staveniska.")]
+    [SerializeField, Min(0)] private int requiredReputation = 100;
+    [HideInInspector][SerializeField] private int requiredWave = 3;
 
     [Header("Zoznam dostupných budov (Prefaby)")]
     public List<GameObject> buildingPrefabs = new List<GameObject>();
@@ -26,11 +30,18 @@ public partial class BuildingSpot : MonoBehaviour
 
     [Header("Stav miesta")]
     public bool isOccupied = false;
-
+    [Header("Vzhľad staveniska")]
+    [SerializeField] private SpriteRenderer plusSprite;
+    [SerializeField] private UnityEngine.UI.Image plusImage;
+    [SerializeField] private Color lockedColor = new Color(0.55f, 0.55f, 0.55f, 1f);
+    private Color originalSpriteColor = Color.white;
+    private Color originalImageColor = Color.white;
+    private Canvas[] spotCanvases;
     private GameObject spawnedBuilding;
 
     private bool purchaseInProgress;
     private WaveManager waveManager;
+    private ResourceManager observedResources;
     private Renderer[] allRenderers;
     private Collider2D[] allColliders;
     private AreaUnlockUI areaUnlockUI;
@@ -39,9 +50,18 @@ public partial class BuildingSpot : MonoBehaviour
     {
         allRenderers = GetComponentsInChildren<Renderer>(true);
         allColliders = GetComponentsInChildren<Collider2D>(true);
+        spotCanvases = GetComponentsInChildren<Canvas>(true);
 
         if (s9Window != null)
             areaUnlockUI = s9Window.GetComponent<AreaUnlockUI>();
+        if (plusSprite != null) originalSpriteColor = plusSprite.color;
+        if (plusImage != null) originalImageColor = plusImage.color;
+    }
+
+    private void OnEnable()
+    {
+        if (waveManager != null && waveManager.Session != null)
+            UpdateSpotVisual();
     }
 
     private void Start()
@@ -51,9 +71,17 @@ public partial class BuildingSpot : MonoBehaviour
         if (waveManager != null &&
             waveManager.Session != null)
         {
+            waveManager.Session.StateChanged += UpdateSpotVisual;
             waveManager.Session.WaveStarted += OnWaveStarted;
             waveManager.Session.WaveEnded += OnWaveEnded;
+            SetSpotActive(!isOccupied && waveManager.Session.State != WaveState.Running);
         }
+
+        observedResources = ResourceManager.Instance;
+        if (observedResources != null)
+            observedResources.OnResourceChanged += OnResourceChanged;
+
+        UpdateSpotVisual();
     }
 
     private void OnDestroy()
@@ -61,9 +89,26 @@ public partial class BuildingSpot : MonoBehaviour
         if (waveManager != null &&
             waveManager.Session != null)
         {
+            waveManager.Session.StateChanged -= UpdateSpotVisual;
             waveManager.Session.WaveStarted -= OnWaveStarted;
             waveManager.Session.WaveEnded -= OnWaveEnded;
         }
+
+        if (observedResources != null)
+            observedResources.OnResourceChanged -= OnResourceChanged;
+    }
+
+    private void OnResourceChanged(ResourceType type, int amount)
+    {
+        if (type == ResourceType.Reputation)
+            UpdateSpotVisual();
+    }
+
+    private void UpdateSpotVisual()
+    {
+        bool unlocked = IsAreaUnlocked();
+        if (plusSprite != null) plusSprite.color = unlocked ? originalSpriteColor : lockedColor;
+        if (plusImage != null) plusImage.color = unlocked ? originalImageColor : lockedColor;
     }
 
     private void OnWaveStarted(int waveNumber)
@@ -79,6 +124,9 @@ public partial class BuildingSpot : MonoBehaviour
 
     private void SetSpotActive(bool active)
     {
+        foreach (var canvas in spotCanvases)
+            if (canvas != null) canvas.enabled = active;
+
         foreach (var r in allRenderers)
         {
             if (r != null)
@@ -192,19 +240,18 @@ public partial class BuildingSpot : MonoBehaviour
         }
     }
 
+    private bool IsAreaUnlocked()
+    {
+        return ResourceManager.Instance != null &&
+               ResourceManager.Instance.GetResource(ResourceType.Reputation) >= requiredReputation;
+    }
+
     private bool CanBuyNow()
     {
-        if (GamePersistence.IsRestoring ||
-            waveManager == null ||
-            waveManager.Session == null ||
-            waveManager.Session.State == WaveState.Running)
+        if (GamePersistence.IsRestoring || waveManager == null ||
+            waveManager.Session == null || waveManager.Session.State == WaveState.Running)
             return false;
-
-        int wave = waveManager.EffectiveWaveNumber;
-
-        return wave > requiredWave ||
-               (wave == requiredWave &&
-                waveManager.Session.State == WaveState.Result);
+        return IsAreaUnlocked();
     }
 
     public void BuildBuilding(int buildingIndex)
@@ -284,7 +331,7 @@ public partial class BuildingSpot : MonoBehaviour
                 BuildingService service =
                     spawnedBuilding.GetComponentInChildren<BuildingService>(true);
 
-                if (service == null ||
+                if (service == null || WorkerRoster.Instance == null ||
                     !WorkerRoster.Instance.RecruitAndAssign(service))
                 {
                     Debug.LogError(

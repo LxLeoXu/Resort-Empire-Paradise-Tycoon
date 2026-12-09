@@ -18,7 +18,7 @@ public sealed partial class WaveSession
         foreach (var need in pending.Values) data.pending.Add(new NeedSave(need));
         foreach (var entry in servedByType) data.servedByType.Add(new CountSave { type = entry.Key, count = entry.Value });
         // SCRUM-395: Ulozenie statistik cakania
-data.queueWaits = CaptureQueueWaitStatistics();
+        data.queueWaits = CaptureQueueWaitStatistics();
         data.bottlenecks = CaptureBottlenecks();
         return data;
     }
@@ -99,7 +99,7 @@ public sealed partial class BuildingService
 {
     public BuildingSave CaptureState(string id)
     {
-        var data = new BuildingSave { id = id, need = Need, level = info.currentLevel };
+        var data = new BuildingSave { id = id, need = Need, level = info.currentLevel, hasManager = HasManager };
         foreach (var entry in queue) data.queue.Add(new QueueSave { id = entry.need.Id, waited = Mathf.Max(0, Time.time - entry.queuedAt) });
         foreach (var need in approaching) data.approaching.Add(need.Id);
         for (int i = 0; i < seats.Length; i++)
@@ -161,19 +161,60 @@ public sealed partial class WorkerRoster
     public List<WorkerSave> CaptureState(Dictionary<BuildingService, string> buildings)
     {
         var result = new List<WorkerSave>();
-        foreach (var w in workers) result.Add(new WorkerSave { name = w.displayName, stars = w.stars,
-            buildingId = w.building != null && buildings.TryGetValue(w.building, out var id) ? id : null });
+        foreach (var w in workers)
+            result.Add(new WorkerSave
+            {
+                buildingId = w.building != null && buildings.TryGetValue(w.building, out var id) ? id : null
+            });
         return result;
     }
+
     public void RestoreState(List<WorkerSave> data, Dictionary<string, BuildingService> buildings)
     {
         foreach (var b in buildings.Values) b.SetWorkers(0);
         workers.Clear();
-        foreach (var saved in data)
+
+        var unassigned = new List<Worker>();
+        if (data != null)
         {
-            var w = new Worker(saved.name, saved.stars); workers.Add(w);
-            if (!string.IsNullOrEmpty(saved.buildingId)) { w.building = buildings[saved.buildingId]; w.building.SetWorkers(CountIn(w.building)); }
+            foreach (var saved in data)
+            {
+                if (saved == null) continue;
+                var w = new Worker();
+                workers.Add(w);
+
+                if (!string.IsNullOrEmpty(saved.buildingId) &&
+                    buildings.TryGetValue(saved.buildingId, out var target) &&
+                    CountIn(target) < GetMaxWorkersFor(target))
+                {
+                    w.building = target;
+                    target.SetWorkers(CountIn(target));
+                }
+                else
+                {
+                    unassigned.Add(w);
+                }
+            }
         }
+
+        // Staré savy mohli mať voľných pracovníkov bez budovy -> pridelíme ich do voľných slotov.
+        if (unassigned.Count > 0)
+        {
+            var ordered = GetOrderedBuildings(buildings.Values);
+            foreach (var w in unassigned)
+            {
+                foreach (var candidate in ordered)
+                {
+                    if (CountIn(candidate) < GetMaxWorkersFor(candidate))
+                    {
+                        w.building = candidate;
+                        candidate.SetWorkers(CountIn(candidate));
+                        break;
+                    }
+                }
+            }
+        }
+
         Changed?.Invoke();
     }
 }
@@ -234,9 +275,8 @@ public sealed partial class SatisfactionTracker
     public int CurrentPercent => count > 0 ? Mathf.RoundToInt(total / count * 100f) : 100;
     public void RestoreState(GameState data)
     {
-        total = data.satisfactionTotal; count = data.satisfactionCount; Unsubscribe();
-        foreach (var service in FindObjectsByType<BuildingService>(FindObjectsSortMode.None))
-        { service.Seated += OnSeated; services.Add(service); }
+        total = data.satisfactionTotal; count = data.satisfactionCount;
+        SubscribeToServices();
     }
 }
 

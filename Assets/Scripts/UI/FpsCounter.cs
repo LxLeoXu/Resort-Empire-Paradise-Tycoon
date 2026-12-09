@@ -38,6 +38,11 @@ public class FpsCounter : MonoBehaviour
 
     private void Update()
     {
+        if (!DevDebugManager.DebugUIEnabled)
+        {
+            if (isVisible) SetVisible(false);
+            return;
+        }
         CheckInput();
 
         if (!isVisible) return;
@@ -135,7 +140,7 @@ public class FpsCounter : MonoBehaviour
 
     public void SetVisible(bool state)
     {
-        isVisible = state;
+        isVisible = state && DevDebugManager.DebugUIEnabled;
         if (fpsText != null)
         {
             fpsText.enabled = isVisible;

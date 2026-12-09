@@ -45,18 +45,21 @@ public sealed class GameState
         foreach (var r in resources)
             if (r == null || !Enum.IsDefined(typeof(ResourceType), r.type) || !types.Add(r.type) || r.amount < 0 ||
                 (r.type == ResourceType.Energy && r.amount > ResourceManager.MaxEnergy)) return false;
-        var buildingIds = new HashSet<string>();
+        var buildingLevels = new Dictionary<string, int>();
         foreach (var b in buildings)
-            if (b == null || string.IsNullOrEmpty(b.id) || !buildingIds.Add(b.id) || !ValidNeed(b.need) ||
+        {
+            if (b == null || string.IsNullOrEmpty(b.id) || buildingLevels.ContainsKey(b.id) || !ValidBuildingNeed(b.need) ||
                 b.level < 1 || b.level > BuildingInfo.MaxLevel) return false;
+            buildingLevels[b.id] = b.level;
+        }
         var assigned = new Dictionary<string, int>();
         foreach (var w in workers)
         {
-            if (w == null || w.stars < 0 || w.stars > 5) return false;
+            if (w == null) return false;
             if (string.IsNullOrEmpty(w.buildingId)) continue;
-            if (!buildingIds.Contains(w.buildingId)) return false;
+            if (!buildingLevels.TryGetValue(w.buildingId, out int level)) return false;
             assigned.TryGetValue(w.buildingId, out int count);
-            if (count >= WorkerRoster.MaxPerBuilding) return false;
+            if (count >= BuildingInfo.DefaultWorkerSlotsForLevel(level)) return false;
             assigned[w.buildingId] = count + 1;
         }
         var keys = new HashSet<string>();
@@ -102,13 +105,14 @@ public sealed class GameState
         var transit = new HashSet<int>();
         foreach (int id in wave.inTransit) if (!ids.Contains(id) || service.Contains(id) || !transit.Add(id)) return false;
         foreach (var need in wave.arrivals) if (!ValidNeed(need)) return false;
-        var buildingIds = new HashSet<string>();
+        var buildingLevels = new Dictionary<string, int>();
         var assigned = new Dictionary<string, int>();
         var placed = new HashSet<int>();
         foreach (var b in buildings)
         {
-            if (b == null || string.IsNullOrEmpty(b.id) || !buildingIds.Add(b.id) || b.level < 1 || b.level > BuildingInfo.MaxLevel ||
-                b.queue == null || b.approaching == null || b.seats == null || !ValidNeed(b.need)) return false;
+            if (b == null || string.IsNullOrEmpty(b.id) || buildingLevels.ContainsKey(b.id) || b.level < 1 || b.level > BuildingInfo.MaxLevel ||
+                b.queue == null || b.approaching == null || b.seats == null || !ValidBuildingNeed(b.need)) return false;
+            buildingLevels[b.id] = b.level;
             foreach (var q in b.queue)
                 if (q == null || !ids.Contains(q.id) || service.Contains(q.id) || transit.Contains(q.id) ||
                     !placed.Add(q.id) || needs[q.id] != b.need || !Finite(q.waited) || q.waited < 0) return false;
@@ -125,11 +129,11 @@ public sealed class GameState
         if (placed.Count != ids.Count) return false;
         foreach (var w in workers)
         {
-            if (w == null || w.stars < 0 || w.stars > 5) return false;
+            if (w == null) return false;
             if (string.IsNullOrEmpty(w.buildingId)) continue;
-            if (!buildingIds.Contains(w.buildingId)) return false;
+            if (!buildingLevels.TryGetValue(w.buildingId, out int level)) return false;
             assigned.TryGetValue(w.buildingId, out int count);
-            if (count >= WorkerRoster.MaxPerBuilding) return false;
+            if (count >= BuildingInfo.DefaultWorkerSlotsForLevel(level)) return false;
             assigned[w.buildingId] = count + 1;
         }
         if (wave.state == WaveState.Running && (wave.number == 0 || wave.duration <= 0 || wave.definition == null)) return false;
@@ -158,6 +162,7 @@ public sealed class GameState
     }
 
     private static bool ValidNeed(NeedType value) => value != NeedType.None && Enum.IsDefined(typeof(NeedType), value);
+    private static bool ValidBuildingNeed(NeedType value) => value == NeedType.None || ValidNeed(value);
     private static bool Finite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
     private static bool Finite(Vector3 p) => Finite(p.x) && Finite(p.y) && Finite(p.z);
 }
@@ -207,8 +212,9 @@ public sealed class QueueWaitSave
     public List<QueueSave> queue = new(); public List<int> approaching = new(); public List<SeatSave> seats = new();
     public BoostSave boost;
     public bool boostUsed;
+    public bool hasManager;
 }
-[Serializable] public sealed class WorkerSave { public string name, buildingId; public int stars; }
+[Serializable] public sealed class WorkerSave { public string buildingId; }
 [Serializable] public sealed class WaveSave
 {
     public WaveState state; public int number, nextId, emitted, served;
@@ -218,7 +224,7 @@ public sealed class QueueWaitSave
     public WaveDefinition definition;
     public List<NeedType> arrivals = new(); public List<NeedSave> pending = new();
     // SCRUM-395: Cakacie casy jednotlivych potrieb
-public List<QueueWaitSave> queueWaits = new();
+    public List<QueueWaitSave> queueWaits = new();
     public List<BottleneckSave> bottlenecks = new();
     public List<int> inService = new(), inTransit = new(); public List<CountSave> servedByType = new();
 }

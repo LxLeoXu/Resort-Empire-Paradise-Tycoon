@@ -19,6 +19,25 @@ public class BuildingActionMenuUI : MonoBehaviour
     [SerializeField] private Button closeButton;
 
     private BuildingInfo selectedBuilding;
+    private WaveSession session;
+
+    private void Start() => BindSession();
+
+    private void OnEnable() => BindSession();
+
+    private void BindSession()
+    {
+        if (waveManager == null) waveManager = FindFirstObjectByType<WaveManager>();
+        if (session != null) session.StateChanged -= RefreshActions;
+        session = waveManager != null ? waveManager.Session : null;
+        if (session != null) session.StateChanged += RefreshActions;
+        RefreshActions();
+    }
+
+    private void OnDisable()
+    {
+        if (session != null) session.StateChanged -= RefreshActions;
+    }
 
     private void Awake()
     {
@@ -41,24 +60,31 @@ public class BuildingActionMenuUI : MonoBehaviour
         if (titleText != null)
             titleText.text = $"{building.buildingName} (Lv. {building.currentLevel})";
 
+        if (menuRoot != null)
+            menuRoot.SetActive(true);
+        else
+            gameObject.SetActive(true);
+        BindSession();
+    }
+
+    private void RefreshActions()
+    {
+        if (selectedBuilding == null) return;
         bool isWaveRunning = waveManager != null &&
                              waveManager.Session != null &&
                              waveManager.Session.State == WaveState.Running;
 
         if (upgradeButton != null)
         {
-            upgradeButton.gameObject.SetActive(!isWaveRunning && building.CanUpgrade);
+            upgradeButton.gameObject.SetActive(!isWaveRunning && selectedBuilding.CanUpgrade);
         }
 
         if (moveWorkerButton != null)
         {
-            moveWorkerButton.gameObject.SetActive(true);
+            moveWorkerButton.gameObject.SetActive(selectedBuilding.CurrentWorkerSlots > 0);
         }
 
-        if (menuRoot != null)
-            menuRoot.SetActive(true);
-        else
-            gameObject.SetActive(true);
+        GetComponent<MoveWorkerCentering>()?.Refresh(isWaveRunning);
     }
 
     public void Close()
@@ -71,6 +97,8 @@ public class BuildingActionMenuUI : MonoBehaviour
 
     private void OnUpgradeClicked()
     {
+        if (waveManager != null && waveManager.Session != null &&
+            waveManager.Session.State == WaveState.Running) return;
         Close();
 
         if (upgradeModal == null)

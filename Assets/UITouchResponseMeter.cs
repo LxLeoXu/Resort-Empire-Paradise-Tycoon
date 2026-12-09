@@ -14,6 +14,13 @@ using UnityEngine.UI;
 
 public sealed class UITouchResponseMeter : MonoBehaviour, IPointerDownHandler
 {
+    public static bool OverlayVisible { get; private set; } = false;
+
+    public static void SetOverlayVisible(bool visible)
+    {
+        OverlayVisible = visible && DevDebugManager.DebugUIEnabled;
+    }
+
     private static UITouchResponseMeter host;
 
     private const double LimitMs = 100.0;
@@ -76,6 +83,11 @@ public sealed class UITouchResponseMeter : MonoBehaviour, IPointerDownHandler
 
         while (true)
         {
+            if (!OverlayVisible)
+            {
+                yield return new WaitForSecondsRealtime(0.25f);
+                continue;
+            }
             Button[] buttons = FindObjectsByType<Button>(
                 FindObjectsInactive.Include,
                 FindObjectsSortMode.None);
@@ -325,7 +337,7 @@ public sealed class UITouchResponseMeter : MonoBehaviour, IPointerDownHandler
     private void OnGUI()
     {
         // Only the persistent host displays the overlay.
-        if (this != host)
+        if (this != host || !OverlayVisible)
             return;
 
         float scale = Mathf.Max(

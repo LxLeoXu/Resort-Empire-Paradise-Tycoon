@@ -13,6 +13,14 @@ public enum VipRequirementState
     Completed
 }
 
+public enum VipSpeedUpResult
+{
+    Success,
+    NotAvailable,
+    NotEnoughEnergy,
+    Failed
+}
+
 [Serializable]
 public sealed class VipRequirementTimerSave
 {
@@ -29,6 +37,7 @@ public sealed class VipVisitSave
     public int afterWave;
     public List<string> fulfilled = new();
     public List<string> completed = new();
+    public List<string> speedUpUsed = new();
     public VipStayResult result;
     // Optional in older saves: running VIP work resumes without counting offline time.
     public List<VipRequirementTimerSave> activeTimers = new();
@@ -36,10 +45,17 @@ public sealed class VipVisitSave
 
 public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
 {
+    public const int SpeedUpEnergyCost = BuildingService.BoostEnergyCost;
+    public const float MinSpeedUpRemainingSeconds = 0.5f;
+
     [SerializeField] private VipGuestDefinition definition;
     [SerializeField, Min(1)] private int arrivalAfterWave = 3;
-    [SerializeField, Min(11)] private int vipReputationReward = 25;
+    [SerializeField, Min(11)] private int vipReputationReward = 100;
     [SerializeField] private UnityEvent onVipArrived = new();
+
+    [Header("VIP Speed Up (Inspector)")]
+    [Tooltip("Na akú časť ZOSTÁVAJÚCEHO času sa požiadavka skráti po Speed Upe. 0.5 = na polovicu.")]
+    [Range(0.05f, 0.95f)][SerializeField] private float speedUpRemainingFraction = 0.5f;
 
     [Header("VIP Spokojnosť a Hranice hviezdičiek (Inspector)")]
     [Tooltip("Koľko percent z celkovej spokojnosti tvorí splnenie bonusovej požiadavky.")]
@@ -49,6 +65,10 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
     [Range(0, 100)][SerializeField] private int star3Threshold = 50;
     [Range(0, 100)][SerializeField] private int star4Threshold = 70;
     [Range(0, 100)][SerializeField] private int star5Threshold = 90;
+
+    [Header("VIP Strop hviezd pri chýbajúcej role (Inspector)")]
+    [Tooltip("Strop hviezd, keď požiadavke chýba špecialista, manažér alebo Spa (jeden spôsob pre všetky tri).")]
+    [Range(1, 5)][SerializeField] private int missingRoleStarCap = 3;
 
     [Header("S8 Výsledok")]
     [SerializeField] private S4FigmaResultsUI resultsUI;
@@ -70,12 +90,14 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
     public int Star3Threshold => star3Threshold;
     public int Star4Threshold => star4Threshold;
     public int Star5Threshold => star5Threshold;
+    public int MissingRoleStarCap => missingRoleStarCap;
 
     public string SaveKey => "vip-guests.v1";
     public string LastError { get; private set; }
 
     private VipVisitSave visit = new();
     private WaveSession session;
+    private WorkerRoster subscribedRoster;
     private bool ready, transaction;
     private float retryAt;
     private float nextRequirementSaveRetryAt;
@@ -103,6 +125,10 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
 
         session.WaveEnded += OnWaveEnded;
 
+        subscribedRoster = WorkerRoster.Instance;
+        if (subscribedRoster != null)
+            subscribedRoster.SpecialistsChanged += OnSpecialistsChanged;
+
         ready = true;
 
         if (visit.waiting)
@@ -115,6 +141,15 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
     {
         if (session != null)
             session.WaveEnded -= OnWaveEnded;
+
+        if (subscribedRoster != null)
+            subscribedRoster.SpecialistsChanged -= OnSpecialistsChanged;
+    }
+
+    private void OnSpecialistsChanged()
+    {
+        if (ready && visit.waiting)
+            Changed?.Invoke();
     }
 
     // Android often suspends the process rather than calling OnApplicationQuit.
@@ -198,6 +233,45 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
         }
     }
 
+    public bool IsRoleAvailable(VipRequirement req)
+    {
+        if (req == null || req.requiredRole == VipRequiredRole.None)
+            return true;
+
+        var roster = subscribedRoster != null ? subscribedRoster : WorkerRoster.Instance;
+        return roster != null && roster.IsRoleAvailable(req.requiredRole);
+    }
+
+    public int GetRequirementStarCap(VipRequirement req)
+    {
+        if (req == null || IsRoleAvailable(req))
+            return 5;
+
+        int cap = req.missingRoleStarCap > 0 ? req.missingRoleStarCap : missingRoleStarCap;
+        return Mathf.Clamp(cap, 1, 5);
+    }
+
+    public int GetActiveStayStarCap()
+    {
+        if (definition == null || definition.requirements == null)
+            return 5;
+
+        int lowestCap = 5;
+        foreach (var r in definition.requirements)
+        {
+            if (r == null || r.requiredRole == VipRequiredRole.None)
+                continue;
+
+            bool affectsStay = !r.bonus || GetRequirementState(r) == VipRequirementState.Completed;
+            if (!affectsStay) continue;
+
+            if (!IsRoleAvailable(r))
+                lowestCap = Mathf.Min(lowestCap, GetRequirementStarCap(r));
+        }
+
+        return lowestCap;
+    }
+
     public VipRequirementState GetRequirementState(VipRequirement req)
     {
         if (req == null) return VipRequirementState.Missing;
@@ -222,6 +296,11 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
     public float GetTotalDuration(string requirementId)
     {
         return inProgressDuration.TryGetValue(requirementId, out float dur) ? Mathf.Max(0.1f, dur) : 12f;
+    }
+
+    public bool WasSpeedUpUsed(string requirementId)
+    {
+        return visit.speedUpUsed != null && visit.speedUpUsed.Contains(requirementId);
     }
 
     public int GetReadyCount()
@@ -347,6 +426,56 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
         }
     }
 
+    public VipSpeedUpResult TrySpeedUp(string requirementId)
+    {
+        if (!CanAct() || definition == null)
+            return VipSpeedUpResult.NotAvailable;
+
+        var requirement = definition.requirements.Find(r => r != null && r.id == requirementId);
+        if (requirement == null || GetRequirementState(requirement) != VipRequirementState.InProgress)
+            return VipSpeedUpResult.NotAvailable;
+
+        if (WasSpeedUpUsed(requirementId))
+            return VipSpeedUpResult.NotAvailable;
+
+        if (!inProgressRemaining.TryGetValue(requirementId, out float before) ||
+            before <= MinSpeedUpRemainingSeconds)
+            return VipSpeedUpResult.NotAvailable;
+
+        var resources = ResourceManager.Instance;
+        if (resources == null)
+            return VipSpeedUpResult.Failed;
+
+        if (!resources.HasEnough(ResourceType.Energy, SpeedUpEnergyCost))
+            return VipSpeedUpResult.NotEnoughEnergy;
+
+        float after = before * Mathf.Clamp(speedUpRemainingFraction, 0.05f, 0.95f);
+
+        bool committed = false;
+        try
+        {
+            committed = Commit(() =>
+            {
+                if (!resources.SpendResource(ResourceType.Energy, SpeedUpEnergyCost))
+                    return false;
+
+                visit.speedUpUsed ??= new List<string>();
+                if (!visit.speedUpUsed.Contains(requirementId))
+                    visit.speedUpUsed.Add(requirementId);
+
+                inProgressRemaining[requirementId] = after;
+                return true;
+            });
+        }
+        finally
+        {
+            if (!committed && inProgressRemaining.ContainsKey(requirementId))
+                inProgressRemaining[requirementId] = before;
+        }
+
+        return committed ? VipSpeedUpResult.Success : VipSpeedUpResult.Failed;
+    }
+
     private void CompleteFinishedRequirements(List<string> finishedIds)
     {
         // Keep the finished timers until their Completed state is saved successfully.
@@ -415,8 +544,10 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
 
             grantedRewards = rewards;
             completedTotal = definition.requirements.Count(r => GetRequirementState(r) == VipRequirementState.Completed);
-            satisfactionPercent = CalculateSatisfactionPercent();
-            stars = CalculateVipStars(satisfactionPercent);
+            int rawSatisfaction = CalculateSatisfactionPercent();
+            int stayCap = GetActiveStayStarCap();
+            stars = Mathf.Min(CalculateVipStars(rawSatisfaction), stayCap);
+            satisfactionPercent = CapSatisfactionForStars(rawSatisfaction, stars);
 
             visit.waiting = false;
             visit.rewarded = true;
@@ -445,8 +576,11 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
         return ok;
     }
 
-    public int CurrentSatisfactionPercent => CalculateSatisfactionPercent();
-    public int CurrentStarRating => CalculateVipStars(CurrentSatisfactionPercent);
+    public int CurrentSatisfactionPercent =>
+        CapSatisfactionForStars(CalculateSatisfactionPercent(), CurrentStarRating);
+
+    public int CurrentStarRating =>
+        Mathf.Min(CalculateVipStars(CalculateSatisfactionPercent()), GetActiveStayStarCap());
 
     public int CalculateSatisfactionPercent()
     {
@@ -489,6 +623,20 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
         if (satisfactionPercent >= star2Threshold) return 2;
         if (satisfactionPercent >= star1Threshold) return 1;
         return 1;
+    }
+
+    private int CapSatisfactionForStars(int rawSatisfaction, int starCap)
+    {
+        int maxAllowed = starCap switch
+        {
+            <= 1 => Mathf.Max(0, star2Threshold - 1),
+            2 => Mathf.Max(0, star3Threshold - 1),
+            3 => Mathf.Max(0, star4Threshold - 1),
+            4 => Mathf.Max(0, star5Threshold - 1),
+            _ => 100
+        };
+
+        return Mathf.Clamp(Mathf.Min(rawSatisfaction, maxAllowed), 0, 100);
     }
 
     // Spätná kompatibilita pre staršie volania
@@ -606,6 +754,7 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
         {
             saved.fulfilled ??= new List<string>();
             saved.completed ??= new List<string>();
+            saved.speedUpUsed ??= new List<string>();
             saved.activeTimers ??= new List<VipRequirementTimerSave>(); // legacy saves
         }
 
@@ -615,6 +764,8 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
             saved.fulfilled.Distinct().Count() != saved.fulfilled.Count ||
             saved.completed.Any(string.IsNullOrWhiteSpace) ||
             saved.completed.Distinct().Count() != saved.completed.Count ||
+            saved.speedUpUsed.Any(string.IsNullOrWhiteSpace) ||
+            saved.speedUpUsed.Distinct().Count() != saved.speedUpUsed.Count ||
             (saved.waiting &&
              (!saved.offered ||
               saved.rewarded ||

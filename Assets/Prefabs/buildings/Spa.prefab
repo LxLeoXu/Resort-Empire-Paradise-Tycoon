@@ -10,6 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 3979417938458325700}
   - component: {fileID: 205120985494824400}
+  - component: {fileID: 8121791419596424225}
+  - component: {fileID: -4550040147606997295}
   m_Layer: 0
   m_Name: Spa
   m_TagString: Untagged
@@ -52,8 +54,62 @@ MonoBehaviour:
   buildingName: Spa
   buildingIcon: {fileID: 21300000, guid: d1b1a86db7ec39c429f9312829b2650a, type: 3}
   isBuilt: 1
+  isSpa: 1
   currentLevel: 1
+  capacitiesByLevel: 030000000500000007000000070000000a000000
+  workerSlotsByLevel: 0100000001000000010000000200000003000000
+  upgradeCosts: f4010000b0040000c409000088130000
+  upgradeMaterialCosts: 00000000000000000300000005000000
+  resortValueGains: 6400000064000000c80000002c010000
+  qualityBonusByLevel:
+  - 0
+  - 0
+  - 0
+  - 0.1
+  - 0.2
   offeredNeed: 0
+--- !u!114 &8121791419596424225
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 328624177856242250}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec4d8529e26c39b4da36f5a85b737f4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingService
+  serviceDuration: 4
+  noWorkerSpeed: 0.33
+  speedByWorkers:
+  - 1
+  - 1.5
+  - 1.8
+  workerVisual: {fileID: 0}
+  boostMultiplier: 2
+  boostDuration: 15
+  serviceApproach: []
+  queueStep: {x: -0.24, y: -0.12}
+  queueRowStep: {x: 0.15, y: -0.28}
+  logEvents: 0
+--- !u!114 &-4550040147606997295
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 328624177856242250}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02d299219f52cd247855e679178a9193, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuestPlaces
+  places:
+  - {fileID: 5966114608547201292}
+  - {fileID: 2812515900012085690}
+  - {fileID: 8155924290086467118}
+  - {fileID: 832821905256590131}
 --- !u!1 &536541758994420714
 GameObject:
   m_ObjectHideFlags: 0

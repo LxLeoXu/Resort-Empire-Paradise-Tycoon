@@ -40,6 +40,7 @@ public class S7_VipRequestBoardUI : MonoBehaviour
     [SerializeField] private Sprite oceanViewIcon;
 
     private VipGuestController controller;
+    private WorkerRoster subscribedRoster;
     private float errorMessageUntil = -1f;
     private string errorMessage = "";
 
@@ -56,12 +57,22 @@ public class S7_VipRequestBoardUI : MonoBehaviour
     {
         if (ResourceManager.Instance != null)
             ResourceManager.Instance.OnResourceChanged += OnResourceChanged;
+
+        subscribedRoster = WorkerRoster.Instance;
+        if (subscribedRoster != null)
+            subscribedRoster.SpecialistsChanged += Refresh;
     }
 
     private void OnDisable()
     {
         if (ResourceManager.Instance != null)
             ResourceManager.Instance.OnResourceChanged -= OnResourceChanged;
+
+        if (subscribedRoster != null)
+        {
+            subscribedRoster.SpecialistsChanged -= Refresh;
+            subscribedRoster = null;
+        }
     }
 
     private void OnDestroy()
@@ -171,6 +182,11 @@ public class S7_VipRequestBoardUI : MonoBehaviour
             if (state == VipRequirementState.Ready) readyCount++;
 
             Sprite icon = req.icon != null ? req.icon : GetNeedSprite(req.needType);
+            bool isRoleMissing = !controller.IsRoleAvailable(req);
+            int starCap = controller.GetRequirementStarCap(req);
+
+            rows[i].SetSpeedUpHandler(HandleSpeedUpClicked);
+            rows[i].SetSpeedUpAvailable(!controller.WasSpeedUpUsed(req.id));
 
             rows[i].Bind(
                 req,
@@ -179,6 +195,8 @@ public class S7_VipRequestBoardUI : MonoBehaviour
                 playerMaterials,
                 controller.GetRemainingSeconds(req.id),
                 controller.GetTotalDuration(req.id),
+                isRoleMissing,
+                starCap,
                 HandleFixClicked);
 
             if (i < miniStatusIcons.Length && miniStatusIcons[i] != null)
@@ -210,6 +228,34 @@ public class S7_VipRequestBoardUI : MonoBehaviour
 
         if (!controller.TryFulfillRequirement(req.id))
             Debug.LogWarning($"S7: Fix zlyhal: {controller.LastError}");
+    }
+
+    private void HandleSpeedUpClicked(VipRequirement req)
+    {
+        if (controller == null || req == null) return;
+
+        VipSpeedUpResult result = controller.TrySpeedUp(req.id);
+
+        if (result == VipSpeedUpResult.NotEnoughEnergy)
+        {
+            S7_VIPRowUI row = FindRow(req);
+            if (row != null) row.ShowSpeedUpHint();
+        }
+        else if (result == VipSpeedUpResult.Failed)
+        {
+            Debug.LogWarning($"S7: Speed Up zlyhal: {controller.LastError}");
+        }
+    }
+
+    private S7_VIPRowUI FindRow(VipRequirement req)
+    {
+        var reqs = controller.Definition.requirements;
+        for (int i = 0; i < rows.Length && i < reqs.Count; i++)
+        {
+            if (reqs[i] == req)
+                return rows[i];
+        }
+        return null;
     }
 
     private void OnServeAllClicked()

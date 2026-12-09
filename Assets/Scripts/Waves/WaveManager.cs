@@ -88,6 +88,7 @@ public sealed partial class WaveManager : MonoBehaviour
     {
         if (GamePersistence.IsRestoring || GamePersistence.IsPaused) return;
         if (Session == null || Session.State == WaveState.Running) return;
+        if (!useTestWave && !Session.CanStartWave) return;
         if (Session.State == WaveState.Result &&
             FindFirstObjectByType<WaveS4Connector>()?.ShowUnclaimedResult() == true) return;
         if (Guests != null && Guests.enabled && Guests.TripInProgress) return;
