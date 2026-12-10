@@ -133,7 +133,12 @@ public sealed partial class BuildingService : MonoBehaviour
 
     public Vector3 QueuePosition(int index)
     {
-        var anchor = transform.Find("GuestQueue");
+        if (!queueAnchorSearched)   // volá sa pre každého hosťa v rade každý snímok
+        {
+            queueAnchor = transform.Find("GuestQueue");
+            queueAnchorSearched = true;
+        }
+        var anchor = queueAnchor;
         Vector3 front = anchor != null ? anchor.position : SeatPosition(0) + new Vector3(-0.3f, -0.35f, 0f);
 
         Vector2 offset = queueStep * (index % 6) + queueRowStep * (index / 6);
@@ -195,8 +200,19 @@ public sealed partial class BuildingService : MonoBehaviour
         Changed?.Invoke();
     }
 
+    private Transform queueAnchor;
+    private bool queueAnchorSearched;
+
+    // Všetky BuildingService v hre (aj vypnuté komponenty), aby ich WaveManager nehľadal v scéne každý snímok.
+    private static readonly List<BuildingService> all = new List<BuildingService>();
+    public static IReadOnlyList<BuildingService> All => all;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetAll() => all.Clear();   // Play mode bez domain reloadu
+
     private void Awake()
     {
+        all.Add(this);
         info = GetComponentInChildren<BuildingInfo>(true);
         if (info != null && !info.IsSpa)
             ManagerOffer = Resources.Load<ManagerCatalog>("ManagerCatalog")?.ForBuilding(info.offeredNeed);
@@ -229,6 +245,7 @@ public sealed partial class BuildingService : MonoBehaviour
 
     private void OnDestroy()
     {
+        all.Remove(this);
         if (session == null) return;
 
         session.NeedArrived -= OnNeedArrived;

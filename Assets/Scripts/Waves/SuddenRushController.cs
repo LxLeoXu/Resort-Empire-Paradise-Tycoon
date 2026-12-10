@@ -22,6 +22,10 @@ public sealed class SuddenRushController : MonoBehaviour, IGameSaveParticipant
     [Tooltip("Koľko hostí navyše príde.")]
     [Min(1)] [SerializeField] private int rushGuests = 4;
 
+    [Header("Texty (Use Energy nešlo)")]
+    [SerializeField] private string notEnoughEnergyText = "Not enough energy.";
+    [SerializeField] private string alreadyBoostedText = "Already sped up this wave.";
+
     private WaveSession session;
     private BuildingService target;
     private bool rushDone;
@@ -177,7 +181,14 @@ public sealed class SuddenRushController : MonoBehaviour, IGameSaveParticipant
     private void OnUseEnergy()
     {
         if (target == null) target = PickBuilding();
-        if (target != null && target.TryBoost() && panel != null)
+        if (target == null || panel == null) return;
+        if (target.TryBoost())
+        {
             panel.Close();
+            return;
+        }
+
+        // Zrýchlenie nešlo: panel ostane otvorený a povie prečo (ako karta potreby v S2)
+        panel.Refuse(target.BoostUsedThisWave ? alreadyBoostedText : notEnoughEnergyText);
     }
 }

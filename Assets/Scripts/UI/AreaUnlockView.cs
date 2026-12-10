@@ -266,10 +266,36 @@ public class AreaUnlockView : MonoBehaviour
         if (unlockIcon == null) return;
         var icon = unlockIcon.rectTransform;
         var label = unlockLabel.rectTransform;
-        float iw = icon.rect.width, gap = 12f, tw = unlockLabel.GetPreferredValues(unlockLabel.text).x;
+        float iw = icon.rect.width, gap = 12f, tw = LabelWidth();
         float left = -(iw + gap + tw) / 2f;
         icon.anchoredPosition = new Vector2(left + iw / 2f, icon.anchoredPosition.y);
         label.anchoredPosition = new Vector2(left + iw + gap + tw / 2f, label.anchoredPosition.y);
+    }
+
+    // Pose beží každý snímok, kým je S9 otvorené: text sa meria znova, len keď sa zmení on alebo jeho písmo.
+    private bool labelMeasured;
+    private string measuredText;
+    private TMP_FontAsset measuredFont;
+    private Material measuredMaterial;
+    private float measuredSize, measuredWidth;
+    private FontStyles measuredStyle;
+
+    private float LabelWidth()
+    {
+        string text = unlockLabel.text;
+        if (!labelMeasured || !string.Equals(text, measuredText) || unlockLabel.font != measuredFont
+            || unlockLabel.fontSharedMaterial != measuredMaterial || unlockLabel.fontSize != measuredSize
+            || unlockLabel.fontStyle != measuredStyle)
+        {
+            labelMeasured = true;
+            measuredText = text;
+            measuredFont = unlockLabel.font;
+            measuredMaterial = unlockLabel.fontSharedMaterial;
+            measuredSize = unlockLabel.fontSize;
+            measuredStyle = unlockLabel.fontStyle;
+            measuredWidth = unlockLabel.GetPreferredValues(text).x;
+        }
+        return measuredWidth;
     }
 
     private void Animate()

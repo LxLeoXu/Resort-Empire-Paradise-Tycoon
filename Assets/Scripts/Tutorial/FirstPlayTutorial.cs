@@ -113,6 +113,7 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
     private WorkerRoster roster;
     private ClaimRewards subscribedClaim;
     private DailyRewardWindow dailyWindow;
+    private DailyRewardController dailyController;
     private SuddenRushPanel rushPanel;
     private WelcomeGuestsVisibility welcome;
     private WorkerAssignUI staff;
@@ -231,7 +232,8 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
             return;
         }
         waitTimer += dt;
-        var daily = FindFirstObjectByType<DailyRewardController>(FindObjectsInactive.Include);
+        if (dailyController == null) dailyController = FindFirstObjectByType<DailyRewardController>(FindObjectsInactive.Include);
+        var daily = dailyController;
         if (daily != null && daily.isActiveAndEnabled && !daily.IsReady && waitTimer < 10f) return;
         if (dailyWindow == null) dailyWindow = FindFirstObjectByType<DailyRewardWindow>(FindObjectsInactive.Include);
         if (dailyWindow != null && dailyWindow.IsOpen) { startTimer = 0f; return; }

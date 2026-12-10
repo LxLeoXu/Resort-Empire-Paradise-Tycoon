@@ -230,6 +230,8 @@ public class DevDebugManager : MonoBehaviour
         }
     }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    // V release builde je DebugUIEnabled vždy false; bez OnGUI tam Unity nerobí IMGUI prechod v každom snímku.
     private void OnGUI()
     {
         if (!DebugUIEnabled) return;
@@ -265,6 +267,7 @@ public class DevDebugManager : MonoBehaviour
             }
         }
     }
+#endif
 
     private void DrawPersistenceWindow(int windowID)
     {
