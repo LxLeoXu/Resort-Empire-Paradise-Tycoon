@@ -108,11 +108,14 @@ public sealed partial class WaveManager : MonoBehaviour
 
         HashSet<NeedType> availableNeeds = GetBuiltBuildingNeeds();
 
-        // Počty už s násobičom vlny (1. a 2. vlna 1.5x, každá ďalšia +0.25x, krát prípadný tuning)
         WaveDefinition waveToRun = CalculateAdaptedWave(waveIndex, availableNeeds, logDetails: true);
+
+        // Automatický násobič: 1. a 2. vlna 1.5x, každá ďalšia +0.25x (vynásobený prípadným tuningom)
+        float currentMult = WaveScale(waveIndex);
+        waveToRun = Scale(waveToRun, currentMult);
         lastExecutedWave = waveToRun;
 
-        Debug.Log($"<color=cyan>[ŠTART VLNY {waveIndex + 1}]</color> Násobič vlny: {WaveScale(waveIndex):0.00}× | Hostia: {waveToRun.guests} | Izby: {waveToRun.rooms}, Drinky: {waveToRun.drinks}, Jedlo: {waveToRun.food}");
+        Debug.Log($"<color=cyan>[ŠTART VLNY {waveIndex + 1}]</color> Násobič vlny: {currentMult:0.00}× | Hostia: {waveToRun.guests} | Izby: {waveToRun.rooms}, Drinky: {waveToRun.drinks}, Jedlo: {waveToRun.food}");
 
         Session.StartWave(arrivalDuration, availableNeeds, waveToRun);
     }
@@ -126,27 +129,19 @@ public sealed partial class WaveManager : MonoBehaviour
         Mathf.Max(1, Mathf.RoundToInt(wave.guests * mult)), ScaleCount(wave.rooms, mult), ScaleCount(wave.drinks, mult),
         ScaleCount(wave.food, mult), ScaleCount(wave.relax, mult), ScaleCount(wave.oceanView, mult));
 
-    /// <summary>
-    /// Počty vlny tak, ako naozaj prídu (s násobičom vlny). Pri neskorom debute bazéna alebo bungalovov ostatné
-    /// potreby držia počty, ktoré hráč videl v predošlej vlne; tie už násobič majú, takže sa znova nenásobia.
-    /// </summary>
     public WaveDefinition CalculateAdaptedWave(int waveIndex, HashSet<NeedType> availableNeeds, bool logDetails = false)
     {
         if (catalog == null || waveIndex < 0 || waveIndex >= catalog.Count) return null;
 
-        float mult = WaveScale(waveIndex);
         WaveDefinition baseWave = catalog.GetWave(waveIndex);
-        // Predošlá vlna tak, ako naozaj bežala (lastExecutedWave je už vynásobená)
-        WaveDefinition prevWave = waveIndex > 0
-            ? (lastExecutedWave ?? Scale(catalog.GetWave(waveIndex - 1), WaveScale(waveIndex - 1)))
-            : null;
+        WaveDefinition prevWave = waveIndex > 0 ? (lastExecutedWave ?? catalog.GetWave(waveIndex - 1)) : null;
 
         bool isRelaxDebut = availableNeeds.Contains(NeedType.Relax) && !hasRelaxDebuted;
         bool isOceanViewDebut = availableNeeds.Contains(NeedType.OceanView) && !hasOceanViewDebuted;
 
         if ((!isRelaxDebut && !isOceanViewDebut) || prevWave == null)
         {
-            return Scale(baseWave, mult);
+            return baseWave;
         }
 
         // --- MÄKKÝ DEBUT BAZÉNA (Relax) ---
@@ -158,12 +153,12 @@ public sealed partial class WaveManager : MonoBehaviour
             {
                 if (logDetails)
                     Debug.Log("<color=green>[DEBUT NAČAS]</color> Relax debutuje vo 4. vlne presne podľa tabuľky (8 ks).");
-                return Scale(baseWave, mult);
+                return baseWave;
             }
 
             // NESKORÁ KÚPA BAZÉNA (až vo vlne 5, 6...):
-            // Vtedy vezmeme plný objem danej vlny (napr. vo vlne 5 je to 16) a dáme mu 50 % (= 8 ks), krát násobič vlny
-            int relaxCount = Mathf.Max(1, Mathf.RoundToInt(baseWave.relax * newNeedDebutRatio * mult));
+            // Vtedy vezmeme plný objem danej vlny (napr. vo vlne 5 je to 16) a dáme mu 50 % (= 8 ks)
+            int relaxCount = Mathf.Max(1, Mathf.RoundToInt(baseWave.relax * newNeedDebutRatio));
 
             // Pravidlo 3: Ostatné potreby nerastú - držia hodnoty z predošlej vlny
             int rooms = prevWave.rooms;
@@ -189,10 +184,10 @@ public sealed partial class WaveManager : MonoBehaviour
             {
                 if (logDetails)
                     Debug.Log("<color=green>[DEBUT NAČAS]</color> Ocean View debutuje v 7. vlne presne podľa tabuľky (10 ks).");
-                return Scale(baseWave, mult);
+                return baseWave;
             }
 
-            int oceanViewCount = Mathf.Max(1, Mathf.RoundToInt(baseWave.oceanView * newNeedDebutRatio * mult));
+            int oceanViewCount = Mathf.Max(1, Mathf.RoundToInt(baseWave.oceanView * newNeedDebutRatio));
             int rooms = prevWave.rooms;
             int drinks = prevWave.drinks;
             int food = prevWave.food;
@@ -208,7 +203,7 @@ public sealed partial class WaveManager : MonoBehaviour
             return new WaveDefinition(guests, rooms, drinks, food, relax, oceanViewCount);
         }
 
-        return Scale(baseWave, mult);
+        return baseWave;
     }
 
     public WaveDefinition GetUpcomingWave() => GetUpcomingWave(GetBuiltBuildingNeeds());
@@ -220,7 +215,9 @@ public sealed partial class WaveManager : MonoBehaviour
         int index = useTestWave ? testWaveNumber - 1 : Session.WaveNumber;
         if (index < 0 || index >= catalog.Count) return null;
 
-        return CalculateAdaptedWave(index, availableNeeds, logDetails: false);
+        // Náhľad ukazuje počty tak, ako ich spustí StartWave (s násobičom vlny)
+        WaveDefinition wave = CalculateAdaptedWave(index, availableNeeds, logDetails: false);
+        return wave != null ? Scale(wave, WaveScale(index)) : null;
     }
 
     private void OnWaveFinishedInternal(int waveNumber)
