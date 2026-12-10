@@ -552,8 +552,12 @@ public class WaveNeedsPanel : MonoBehaviour
 
     private NeedCardUI GetCard(NeedType type)
     {
-        return needCards.Find(
-            c => c != null && c.needType == type);
+        for (int i = 0; i < needCards.Count; i++)   // volá sa každý snímok pre každú potrebu: bez lambdy a jej alokácie
+        {
+            NeedCardUI c = needCards[i];
+            if (c != null && c.needType == type) return c;
+        }
+        return null;
     }
 
     // =====================================

@@ -71,14 +71,14 @@ public class NextWavePanel : MonoBehaviour
             return;
         }
 
-        WaveDefinition wave = waveManager.GetUpcomingWave();
+        HashSet<NeedType> built = waveManager.GetBuiltBuildingNeeds();
+        WaveDefinition wave = waveManager.GetUpcomingWave(built);
         if (wave == null)
         {
             SetVisible(false);
             return;
         }
 
-        HashSet<NeedType> built = waveManager.GetBuiltBuildingNeeds();
         StringBuilder sb = new StringBuilder();
 
         foreach (NeedType type in Order)

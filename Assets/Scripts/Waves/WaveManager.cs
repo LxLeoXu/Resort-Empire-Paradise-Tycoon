@@ -76,10 +76,15 @@ public sealed partial class WaveManager : MonoBehaviour
         if (Session.State == WaveState.Running)
         {
             if (bottleneckPanel == null) bottleneckPanel = FindFirstObjectByType<WaveNeedsPanel>(FindObjectsInactive.Include);
-            foreach (var service in FindObjectsByType<BuildingService>(FindObjectsSortMode.None))
+            var services = BuildingService.All;   // tie isté ako FindObjectsByType<BuildingService>, bez hľadania v scéne
+            for (int i = 0; i < services.Count; i++)
+            {
+                var service = services[i];
+                if (!service.gameObject.activeInHierarchy) continue;
                 Session.UpdateBottleneck(service.Need, service.MaxWaitTime, service.QueueCount, Time.deltaTime,
                     bottleneckPanel != null ? bottleneckPanel.warningWaitTimeThreshold : 3f,
                     bottleneckPanel != null ? bottleneckPanel.warningDelay : 1.5f);
+            }
         }
         Session.Tick(Time.deltaTime);
     }
@@ -206,14 +211,15 @@ public sealed partial class WaveManager : MonoBehaviour
         return Scale(baseWave, mult);
     }
 
-    public WaveDefinition GetUpcomingWave()
+    public WaveDefinition GetUpcomingWave() => GetUpcomingWave(GetBuiltBuildingNeeds());
+
+    public WaveDefinition GetUpcomingWave(HashSet<NeedType> availableNeeds)
     {
         if (Session == null || catalog == null) return null;
 
         int index = useTestWave ? testWaveNumber - 1 : Session.WaveNumber;
         if (index < 0 || index >= catalog.Count) return null;
 
-        HashSet<NeedType> availableNeeds = GetBuiltBuildingNeeds();
         return CalculateAdaptedWave(index, availableNeeds, logDetails: false);
     }
 
@@ -255,7 +261,7 @@ public sealed partial class WaveManager : MonoBehaviour
     public HashSet<NeedType> GetBuiltBuildingNeeds()
     {
         HashSet<NeedType> availableNeeds = new HashSet<NeedType>();
-        BuildingInfo[] allBuildings = FindObjectsOfType<BuildingInfo>();
+        BuildingInfo[] allBuildings = FindObjectsByType<BuildingInfo>(FindObjectsSortMode.None);
 
         foreach (BuildingInfo building in allBuildings)
         {

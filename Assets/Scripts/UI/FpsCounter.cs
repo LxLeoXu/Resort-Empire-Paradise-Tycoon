@@ -25,11 +25,10 @@ public class FpsCounter : MonoBehaviour
     private int tapCount = 0;
     private float lastTapTime = 0f;
 
-    private void Awake()
-    {
-        // Vynútiť aspoň 60 FPS target na Androide
-        Application.targetFrameRate = 60;
-    }
+    // Vynútiť 60 FPS na Androide (vSync tam Unity ignoruje, bez cieľa hra beží na 30 FPS). Nastaví sa pri štarte hry,
+    // nie v Awake: objekt _FpsCounter je v scéne vypnutý, takže jeho Awake nebeží.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void SetTargetFrameRate() => Application.targetFrameRate = 60;
 
     private void Start()
     {
