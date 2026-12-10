@@ -11,7 +11,9 @@ public sealed class ManagerCatalog : ScriptableObject
         [Tooltip("Role name key in the GameTexts string table.")]
         public string displayName;
         public NeedType buildingNeed;
-        [Min(1)] public int coinPrice = 500;
+        [Min(1)] public int coinPrice = 800;
+        [Min(1)] public int gemPrice = 5;
+        public Sprite portrait;
         [Min(1f)] public float speedMultiplier = 1.2f;
 
         public string GetHireLabel(bool hired)

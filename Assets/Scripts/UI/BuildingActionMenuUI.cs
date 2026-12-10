@@ -76,7 +76,7 @@ public class BuildingActionMenuUI : MonoBehaviour
 
         if (upgradeButton != null)
         {
-            upgradeButton.gameObject.SetActive(!isWaveRunning && selectedBuilding.CanUpgrade);
+            upgradeButton.gameObject.SetActive(!isWaveRunning && (selectedBuilding.CanUpgrade || selectedBuilding.CurrentWorkerSlots > 0));
         }
 
         if (moveWorkerButton != null)

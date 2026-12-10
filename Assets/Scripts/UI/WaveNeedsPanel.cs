@@ -344,12 +344,14 @@ public class WaveNeedsPanel : MonoBehaviour
         UpdateGuestsBadge();
     }
 
-    public void CollapsePanel()
-    {
-        if (waveManager == null || waveManager.Session == null || waveManager.Session.State != WaveState.Running)
-            return;
+    public void CollapsePanel() => TryCollapsePanel();
 
-        if (isCollapsed) return;
+    public bool TryCollapsePanel()
+    {
+        if (!isActiveAndEnabled || !canvasGroup.interactable || isCollapsed ||
+            waveManager == null || waveManager.Session == null || waveManager.Session.State != WaveState.Running)
+            return false;
+
         isCollapsed = true;
 
         if (overlayButton != null) overlayButton.gameObject.SetActive(false);
@@ -357,6 +359,7 @@ public class WaveNeedsPanel : MonoBehaviour
 
         if (slideCoroutine != null) StopCoroutine(slideCoroutine);
         slideCoroutine = StartCoroutine(AnimateSlide(ClosedPosition, true));
+        return true;
     }
 
     public void ExpandPanel()

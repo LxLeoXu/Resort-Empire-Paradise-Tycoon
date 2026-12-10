@@ -164,6 +164,7 @@ public sealed partial class WorkerRoster
         foreach (var w in workers)
             result.Add(new WorkerSave
             {
+                purchased = w.purchased,
                 buildingId = w.building != null && buildings.TryGetValue(w.building, out var id) ? id : null
             });
         return result;
@@ -180,7 +181,7 @@ public sealed partial class WorkerRoster
             foreach (var saved in data)
             {
                 if (saved == null) continue;
-                var w = new Worker();
+                var w = new Worker { purchased = saved.purchased };
                 workers.Add(w);
 
                 if (!string.IsNullOrEmpty(saved.buildingId) &&
