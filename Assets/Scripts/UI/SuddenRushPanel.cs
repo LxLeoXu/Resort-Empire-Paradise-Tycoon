@@ -15,6 +15,8 @@ public sealed class SuddenRushPanel : MonoBehaviour
     [SerializeField] private TMP_Text title;
     [Tooltip("Text nadpisu, {0} je názov budovy.")]
     [SerializeField] private string titleFormat = "Sudden rush at {0}!";
+    [Tooltip("Ako dlho nadpis ukazuje, prečo Use Energy nešlo (Refuse).")]
+    [Min(0.5f)] [SerializeField] private float refuseSeconds = 1.6f;
     [Tooltip("Hostia v hlavičke, poskakujú.")]
     [SerializeField] private RectTransform[] guests;
     [Tooltip("Výstražný trojuholník v rohu panela, občas sa zatrasie.")]
@@ -97,6 +99,8 @@ public sealed class SuddenRushPanel : MonoBehaviour
     private Texture2D tailEdgeTexture;
     private Texture2D tailFillTexture;
     private int previewIndex;
+    private string titleText;
+    private float refusedAt = -1f;
 
     private RectTransform Area => (RectTransform)panel.parent;
 
@@ -120,13 +124,32 @@ public sealed class SuddenRushPanel : MonoBehaviour
         pointing = building != null && FindBadge(building, out badgeAt);
         panelRest = pointing ? Place(building) : panelHome;
         AimPointer();
-        title.text = string.Format(CultureInfo.InvariantCulture, titleFormat, buildingName);
+        titleText = string.Format(CultureInfo.InvariantCulture, titleFormat, buildingName);
+        title.text = titleText;
+        refusedAt = -1f;
         energyCost.text = energyPrice.ToString(CultureInfo.InvariantCulture);
         time = 0f;
         closing = 0f;
         pressed = -1;
         phase = Phase.Open;
         Apply();
+    }
+
+    /// <summary>Ignore: to isté ako ťuk na tlačidlo (aj Android Back).</summary>
+    public void Ignore()
+    {
+        Choose(2, Ignored);
+        Close();
+    }
+
+    /// <summary>
+    /// Use Energy nešlo (málo energie, zrýchlenie už bolo): nadpis na chvíľu povie prečo, panel sa zatrasie a ostane otvorený.
+    /// </summary>
+    public void Refuse(string message)
+    {
+        if (phase != Phase.Open || string.IsNullOrEmpty(message)) return;
+        title.text = message;
+        refusedAt = time;
     }
 
     public void Close()
@@ -141,7 +164,7 @@ public sealed class SuddenRushPanel : MonoBehaviour
         Capture();
         moveWorkerButton.onClick.AddListener(() => Choose(0, MoveWorkerChosen));
         useEnergyButton.onClick.AddListener(() => Choose(1, UseEnergyChosen));
-        ignoreButton.onClick.AddListener(() => { Choose(2, Ignored); Close(); });
+        ignoreButton.onClick.AddListener(Ignore);
     }
 
     private void OnDisable()
@@ -192,6 +215,11 @@ public sealed class SuddenRushPanel : MonoBehaviour
         if (phase == Phase.Hidden) return;
         clock += deltaTime;
         time += deltaTime;
+        if (refusedAt >= 0f && time - refusedAt >= refuseSeconds)
+        {
+            refusedAt = -1f;
+            title.text = titleText;
+        }
         if (phase == Phase.Closing)
         {
             closing += deltaTime;
@@ -213,7 +241,9 @@ public sealed class SuddenRushPanel : MonoBehaviour
 
         content.alpha = Span(time, 0f, 0.12f) * open;
         panel.localScale = Vector3.one * (Mathf.LerpUnclamped(0.7f, 1f, EaseOutBack(Span(time, 0f, 0.34f))) * Mathf.Lerp(0.86f, 1f, open));
-        panel.anchoredPosition = panelRest + Vector2.right * (Mathf.Sin(shake * 6f * Mathf.PI) * 12f * (1f - shake));
+        float refuse = refusedAt >= 0f ? Span(time - refusedAt, 0f, 0.35f) : 1f;
+        panel.anchoredPosition = panelRest + Vector2.right * (Mathf.Sin(shake * 6f * Mathf.PI) * 12f * (1f - shake)
+            + Mathf.Sin(refuse * 4f * Mathf.PI) * 8f * (1f - refuse));
         title.rectTransform.localScale = Vector3.one * Mathf.LerpUnclamped(0.6f, 1f, EaseOutBack(Span(time, 0.14f, 0.32f)));
 
         float ringing = Span(Mathf.Repeat(clock, 1.7f), 0f, 0.55f);
