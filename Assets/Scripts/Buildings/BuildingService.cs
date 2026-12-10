@@ -68,21 +68,30 @@ public sealed partial class BuildingService : MonoBehaviour
     public bool HasWorker => workers > 0;
     public ManagerCatalog.Entry ManagerOffer { get; private set; }
     public bool HasManager { get; private set; }
-    public bool CanHireManager => session != null && session.State != WaveState.Running &&
-        !GamePersistence.IsRestoring && !HasManager && info != null && info.isBuilt &&
-        ManagerOffer != null && ResourceManager.Instance != null &&
-        ResourceManager.Instance.HasEnough(ResourceType.Coins, ManagerOffer.coinPrice);
+    public bool CanHireManager => CanHireManagerWith(ResourceType.Coins);
 
-    public bool TryHireManager()
+    public bool CanHireManagerWith(ResourceType currency)
     {
-        if (!CanHireManager) return false;
+        if (currency != ResourceType.Coins && currency != ResourceType.Gems) return false;
+        if (session == null || session.State == WaveState.Running || GamePersistence.IsRestoring ||
+            HasManager || info == null || !info.isBuilt || ManagerOffer == null) return false;
+        int cost = currency == ResourceType.Gems ? ManagerOffer.gemPrice : ManagerOffer.coinPrice;
+        return cost > 0 && ResourceManager.Instance != null && ResourceManager.Instance.HasEnough(currency, cost);
+    }
 
+    public bool TryHireManager() => TryHireManager(ResourceType.Coins);
+
+    public bool TryHireManager(ResourceType currency)
+    {
+        if (!CanHireManagerWith(currency)) return false;
+        int cost = currency == ResourceType.Gems ? ManagerOffer.gemPrice : ManagerOffer.coinPrice;
         HasManager = true;
-        if (!ResourceManager.Instance.SpendResource(ResourceType.Coins, ManagerOffer.coinPrice))
+        if (!ResourceManager.Instance.SpendResource(currency, cost))
         {
             HasManager = false;
             return false;
         }
+        WorkerRoster.Instance.CompleteHire();
         Changed?.Invoke();
         return true;
     }

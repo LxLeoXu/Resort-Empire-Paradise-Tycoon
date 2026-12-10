@@ -404,6 +404,38 @@ MonoBehaviour:
     m_Localized: BACK
     m_Metadata:
       m_Items: []
+  - m_Id: 17420335191155100
+    m_Localized: "Select building"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191155101
+    m_Localized: "Staff: {0}  >"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191155102
+    m_Localized: "Upgrade buildings to open more shifts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191155103
+    m_Localized: "Hire Worker: {0} coins"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191155104
+    m_Localized: "Hire Manager: {0} coins"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191155105
+    m_Localized: "No manager available"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191155106
+    m_Localized: "{0} hired"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191155107
+    m_Localized: "{0} gems"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

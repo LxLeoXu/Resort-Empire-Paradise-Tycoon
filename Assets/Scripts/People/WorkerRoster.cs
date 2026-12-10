@@ -8,6 +8,7 @@ public sealed partial class WorkerRoster : MonoBehaviour, IGameSaveParticipant
     public sealed class Worker
     {
         [NonSerialized] public BuildingService building;
+        public bool purchased;
         public bool IsFree => building == null;
     }
 
@@ -17,6 +18,7 @@ public sealed partial class WorkerRoster : MonoBehaviour, IGameSaveParticipant
         public VipRequiredRole role = VipRequiredRole.Butler;
         public string displayName = "Butler";
         [Min(0)] public int hireCost = 1000;
+        [Min(1)] public int gemPrice = 5;
         [NonSerialized] public bool hired;
     }
 
@@ -208,6 +210,71 @@ public sealed partial class WorkerRoster : MonoBehaviour, IGameSaveParticipant
             : Assign(worker, building);
     }
 
+    [Header("Hiring")]
+    [Min(1)] [SerializeField] private int firstWorkerPrice = 400;
+    [Min(0)] [SerializeField] private int workerPriceStep = 200;
+    [Min(1)] [SerializeField] private int hireResortValue = 50;
+
+    public int WorkerPrice
+    {
+        get
+        {
+            int purchased = 0;
+            foreach (var worker in workers)
+                if (worker != null && worker.purchased) purchased++;
+            return firstWorkerPrice + purchased * workerPriceStep;
+        }
+    }
+
+    public int WorkerLimit
+    {
+        get
+        {
+            int slots = 0;
+            foreach (var service in GetOrderedBuildings(BuildingService.All))
+                if (service.gameObject.activeInHierarchy) slots += service.MaxWorkers;
+            return slots * 4 / 5;
+        }
+    }
+
+    private bool HiringOpen()
+    {
+        var wave = FindFirstObjectByType<WaveManager>();
+        return !GamePersistence.IsRestoring && wave != null && wave.Session != null && wave.Session.State != WaveState.Running;
+    }
+
+    public bool CanHireWorker(BuildingService target)
+    {
+        if (target == null || !target.gameObject.activeInHierarchy || !HiringOpen()) return false;
+        var info = target.GetComponentInChildren<BuildingInfo>(true);
+        return info != null && info.isBuilt && !info.IsSpa && CountIn(target) < target.MaxWorkers &&
+            workers.Count < WorkerLimit && ResourceManager.Instance != null &&
+            ResourceManager.Instance.HasEnough(ResourceType.Coins, WorkerPrice);
+    }
+
+    public bool TryHireWorker(BuildingService target)
+    {
+        if (!CanHireWorker(target)) return false;
+        int price = WorkerPrice;
+        var worker = new Worker { building = target, purchased = true };
+        workers.Add(worker);
+        if (!ResourceManager.Instance.SpendResource(ResourceType.Coins, price))
+        {
+            workers.Remove(worker);
+            return false;
+        }
+        target.SetWorkers(CountIn(target));
+        CompleteHire();
+        Changed?.Invoke();
+        return true;
+    }
+
+    internal void CompleteHire()
+    {
+        ResourceManager.Instance.AddResource(ResourceType.ResortValue, hireResortValue);
+        GamePersistence.Instance?.SaveNow();
+    }
+
     public bool RecruitAndAssign(BuildingService building)
     {
         if (building == null || CountIn(building) >= GetMaxWorkersFor(building))
@@ -321,43 +388,29 @@ public sealed partial class WorkerRoster : MonoBehaviour, IGameSaveParticipant
             : GetRoleDisplayName(role);
     }
 
-    public bool CanHireSpecialist(VipRequiredRole role)
+    public bool CanHireSpecialist(VipRequiredRole role, ResourceType currency = ResourceType.Coins)
     {
-        var s = GetSpecialist(role);
-        if (s == null || s.hired) return false;
-
-        var waveManager = FindFirstObjectByType<WaveManager>();
-        if (waveManager != null && waveManager.Session != null && waveManager.Session.State == WaveState.Running)
-            return false;
-
-        var resources = ResourceManager.Instance;
-        return resources != null && resources.HasEnough(ResourceType.Coins, Mathf.Max(0, s.hireCost));
+        if (currency != ResourceType.Coins && currency != ResourceType.Gems) return false;
+        var specialist = GetSpecialist(role);
+        if (specialist == null || specialist.hired || !HiringOpen()) return false;
+        int cost = currency == ResourceType.Gems ? specialist.gemPrice : specialist.hireCost;
+        return ResourceManager.Instance != null && ResourceManager.Instance.HasEnough(currency, cost);
     }
 
-    /// <summary>Hlavná funkcia na najatie špecialistu za mince (pre tlačidlo v S5).</summary>
-    public bool TryHireSpecialist(VipRequiredRole role)
+    public bool TryHireSpecialist(VipRequiredRole role, ResourceType currency = ResourceType.Coins)
     {
-        var s = GetSpecialist(role);
-        if (s == null || s.hired) return false;
-
-        var waveManager = FindFirstObjectByType<WaveManager>();
-        if (waveManager != null && waveManager.Session != null && waveManager.Session.State == WaveState.Running)
+        if (!CanHireSpecialist(role, currency)) return false;
+        var specialist = GetSpecialist(role);
+        int cost = currency == ResourceType.Gems ? specialist.gemPrice : specialist.hireCost;
+        specialist.hired = true;
+        if (cost > 0 && !ResourceManager.Instance.SpendResource(currency, cost))
+        {
+            specialist.hired = false;
             return false;
-
-        var resources = ResourceManager.Instance;
-        if (resources == null) return false;
-
-        int cost = Mathf.Max(0, s.hireCost);
-        if (cost > 0 && !resources.SpendResource(ResourceType.Coins, cost))
-            return false;
-
-        s.hired = true;
-        GamePersistence.Instance?.SaveNow();
-
+        }
+        CompleteHire();
         SpecialistsChanged?.Invoke();
         Changed?.Invoke();
-
-        Debug.Log($"<color=green>[SPECIALIST]</color> Najatý {s.displayName} za {cost} Coins.");
         return true;
     }
 

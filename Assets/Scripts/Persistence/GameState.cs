@@ -214,7 +214,7 @@ public sealed class QueueWaitSave
     public bool boostUsed;
     public bool hasManager;
 }
-[Serializable] public sealed class WorkerSave { public string buildingId; }
+[Serializable] public sealed class WorkerSave { public bool purchased; public string buildingId; }
 [Serializable] public sealed class WaveSave
 {
     public WaveState state; public int number, nextId, emitted, served;

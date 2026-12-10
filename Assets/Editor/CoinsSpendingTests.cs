@@ -70,6 +70,7 @@ public static class CoinsSpendingTests
             new ResourceSave { type = ResourceType.Coins, amount = balance },
             new ResourceSave { type = ResourceType.Energy, amount = 45 },
             new ResourceSave { type = ResourceType.Materials, amount = 17 },
+            new ResourceSave { type = ResourceType.Reputation, amount = 100 },
             new ResourceSave { type = ResourceType.ResortValue, amount = 700 }
         });
         return manager;
@@ -145,9 +146,9 @@ public static class CoinsSpendingTests
         var manager = Manager(500); var spot = Spot();
         spot.BuildBuilding(-1);
         Check("S9 invalid index leaves coins/state intact", manager.GetResource(ResourceType.Coins) == 500 && !spot.isOccupied);
-        Set(spot, "requiredWave", 4); spot.BuildFirstBuilding();
-        Check("S9 locked wave cannot buy", manager.GetResource(ResourceType.Coins) == 500 && !spot.isOccupied);
-        Set(spot, "requiredWave", 3); instance.SetValue(null, null); spot.BuildFirstBuilding();
+        Set(spot, "requiredReputation", 101); spot.BuildFirstBuilding();
+        Check("S9 insufficient reputation cannot buy", manager.GetResource(ResourceType.Coins) == 500 && !spot.isOccupied);
+        Set(spot, "requiredReputation", 100); instance.SetValue(null, null); spot.BuildFirstBuilding();
         Check("S9 missing manager cannot build", !spot.isOccupied);
         instance.SetValue(null, manager);
         Check("ResourceManager rejects negative spend", !manager.SpendResource(ResourceType.Coins, -500) && manager.GetResource(ResourceType.Coins) == 500);

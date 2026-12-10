@@ -34,6 +34,9 @@ public class BackButtonHandler : MonoBehaviour
 
         if (CloseTopWindow()) return;
 
+        var needsPanel = FindFirstObjectByType<WaveNeedsPanel>();
+        if (needsPanel != null && needsPanel.TryCollapsePanel()) return;
+
         if (quitModal != null) quitModal.Open();
     }
 
