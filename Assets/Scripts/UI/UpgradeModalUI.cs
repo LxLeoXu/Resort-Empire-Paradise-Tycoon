@@ -56,6 +56,8 @@ public class UpgradeModalUI : MonoBehaviour
     [SerializeField] private Button buildingSelector, hireWorkerButton, hireManagerButton, managerGemsButton;
     [SerializeField] private Button butlerGemsButton, captainGemsButton;
     [SerializeField] private Image managerPortrait;
+    [SerializeField] private TMP_Text workerNote, managerName, managerNote;
+    private string managerNameDefault, managerNoteDefault;
     private BuildingService staffBuilding;
     private readonly System.Collections.Generic.List<BuildingService> staffBuildings = new();
 
@@ -111,6 +113,8 @@ public class UpgradeModalUI : MonoBehaviour
             originalTitleAlignment = windowTitle.horizontalAlignment;
         }
         if (windowRect != null) originalWindowSize = windowRect.sizeDelta;
+        if (managerName != null) managerNameDefault = managerName.text;
+        if (managerNote != null) managerNoteDefault = managerNote.text;
         originalContentVisible = new bool[upgradeOnlyContent != null ? upgradeOnlyContent.Length : 0];
         for (int i = 0; i < originalContentVisible.Length; i++)
             originalContentVisible[i] = upgradeOnlyContent[i] != null && upgradeOnlyContent[i].activeSelf;
@@ -125,7 +129,7 @@ public class UpgradeModalUI : MonoBehaviour
                 new Vector2(Mathf.Max(originalHeaderSize.x, originalWindowSize.x - 100), originalHeaderSize.y);
             windowTitle.horizontalAlignment = hasRecommendation ? originalTitleAlignment : HorizontalAlignmentOptions.Center;
         }
-        if (windowRect != null) windowRect.sizeDelta = hasRecommendation ? originalWindowSize : new Vector2(originalWindowSize.x, 610f);
+        if (windowRect != null) windowRect.sizeDelta = originalWindowSize;
         for (int i = 0; i < originalContentVisible.Length; i++)
             if (upgradeOnlyContent[i] != null) upgradeOnlyContent[i].SetActive(hasRecommendation && originalContentVisible[i]);
         if (upgradeButton != null) upgradeButton.gameObject.SetActive(hasRecommendation);
@@ -398,16 +402,9 @@ public class UpgradeModalUI : MonoBehaviour
     private void SetMaterialCostVisible(bool visible)
     {
         if (materialCostText == null) return;
-        Transform leftSide = materialCostText.transform.parent;
-        if (leftSide == null)
-        {
-            materialCostText.gameObject.SetActive(visible);
-            return;
-        }
-
-        // Skryjeme len grafiku v LeftSide, aby RightSide (+100 Resort Value) ostalo pevne vpravo.
-        foreach (var graphic in leftSide.GetComponentsInChildren<Graphic>(true))
-            graphic.enabled = visible;
+        // Materiály sú vlastná skupina (ikona + číslo) v tlačidle UPGRADE NOW.
+        Transform group = materialCostText.transform.parent;
+        (group != null ? group.gameObject : materialCostText.gameObject).SetActive(visible);
     }
 
     // =====================================================
@@ -440,12 +437,17 @@ public class UpgradeModalUI : MonoBehaviour
         bool hired = staffBuilding != null && staffBuilding.HasManager;
         bool atLimit = roster.Workers.Count >= roster.WorkerLimit;
         SetAction(buildingSelector, staffBuilding == null ? Text("s5_select_building") :
-            Text("s5_staff_building", Text("building_" + staffBuilding.Need)), staffBuildings.Count > 1 || (targetBuilding != null && staffBuilding == null));
-        SetAction(hireWorkerButton, atLimit ? Text("s5_worker_limit") : Text("s5_hire_worker", roster.WorkerPrice),
-            roster.CanHireWorker(staffBuilding));
-        SetAction(hireManagerButton, hired ? Text("s5_staff_hired", Text(offer.displayName)) :
-            offer != null ? Text("s5_manager_coins", offer.coinPrice) : Text("s5_no_manager"),
-            offer != null && staffBuilding.CanHireManager);
+            Text("building_" + staffBuilding.Need), staffBuildings.Count > 1 || (targetBuilding != null && staffBuilding == null));
+        // Riadky personálu: na tlačidle je len cena (ikona mince je v prefabe), stav ide do popisu riadku.
+        SetAction(hireWorkerButton, $"{roster.WorkerPrice}", roster.CanHireWorker(staffBuilding));
+        hireWorkerButton.gameObject.SetActive(!atLimit);
+        if (workerNote != null)
+            workerNote.text = atLimit ? Text("s5_worker_limit") : Text("s5_worker_count", roster.Workers.Count, roster.WorkerLimit);
+        SetAction(hireManagerButton, offer != null ? $"{offer.coinPrice}" : string.Empty, offer != null && staffBuilding.CanHireManager);
+        if (hireManagerButton != null) hireManagerButton.gameObject.SetActive(offer != null && !hired);
+        SetHiredBadge(hireManagerButton, hired);
+        if (managerName != null) managerName.text = offer != null ? offer.displayName : managerNameDefault;
+        if (managerNote != null) managerNote.text = offer != null ? managerNoteDefault : Text("s5_no_manager");
         if (managerPortrait != null)
         {
             managerPortrait.sprite = offer?.portrait;
@@ -468,7 +470,14 @@ public class UpgradeModalUI : MonoBehaviour
     {
         if (button == null) return;
         button.gameObject.SetActive(visible);
-        SetAction(button, Text("s5_pay_gems", cost), available);
+        SetAction(button, $"{cost}", available);
+    }
+
+    // Odznak "Hired" je súrodenec tlačidla (rovnaký kontajner), ukáže sa namiesto cien.
+    private static void SetHiredBadge(Button button, bool hired)
+    {
+        var badge = button != null && button.transform.parent != null ? button.transform.parent.Find("Hired") : null;
+        if (badge != null) badge.gameObject.SetActive(hired);
     }
 
     private void SelectNextBuilding()
@@ -500,6 +509,8 @@ public class UpgradeModalUI : MonoBehaviour
         int cost = roster.GetSpecialistHireCost(role);
 
         button.interactable = !hired && canHire;
+        button.gameObject.SetActive(!hired);
+        SetHiredBadge(button, hired);
 
         TMP_Text costLabel = null;
         TMP_Text titleLabel = null;
