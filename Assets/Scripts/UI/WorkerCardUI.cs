@@ -21,6 +21,8 @@ public class WorkerCardUI : MonoBehaviour, IPointerDownHandler, IBeginDragHandle
     private GameObject managerBadge;
     private TMP_Text managerBadgeText;
     private Transform workerBadge;
+    private Image managerPortrait;
+    private TMP_Text managerName, managerNote;
 
     private readonly List<Image> slotIcons = new();
     private Sprite occupiedSprite;
@@ -76,6 +78,9 @@ public class WorkerCardUI : MonoBehaviour, IPointerDownHandler, IBeginDragHandle
         if (managerBadge != null)
             managerBadgeText = managerBadge.GetComponentInChildren<TMP_Text>(true);
         workerBadge = transform.Find("WorkerBadge");
+        managerPortrait = transform.Find("ManagerPortrait")?.GetComponent<Image>();
+        managerName = transform.Find("ManagerName")?.GetComponent<TMP_Text>();
+        managerNote = transform.Find("ManagerNote")?.GetComponent<TMP_Text>();
 
         if (workerBadge != null)
         {
@@ -160,20 +165,24 @@ public class WorkerCardUI : MonoBehaviour, IPointerDownHandler, IBeginDragHandle
         bool hired = cardBuilding.HasManager;
         if (managerBadge != null) managerBadge.SetActive(hired);
         if (noManagerBadge != null) noManagerBadge.SetActive(!hired && offer != null);
-        if (gemHireButton != null)
+        if (gemHireButton != null) gemHireButton.gameObject.SetActive(!hired && offer != null);
+        if (offer != null)
         {
-            gemHireButton.gameObject.SetActive(!hired && offer != null);
-            if (offer != null && gemHireText != null)
-                gemHireText.text = UnityEngine.Localization.Settings.LocalizationSettings.StringDatabase
-                    .GetLocalizedString("GameTexts", "s5_pay_gems", new object[] { offer.gemPrice });
+            if (hireText != null) hireText.text = offer.coinPrice.ToString();
+            if (gemHireText != null) gemHireText.text = offer.gemPrice.ToString();
         }
-        var label = hired ? managerBadgeText : hireText;
-        if (offer != null && label != null)
+        if (managerPortrait != null)
         {
-            label.enableAutoSizing = true;
-            label.fontSizeMin = 12;
-            label.text = offer.GetHireLabel(hired);
+            managerPortrait.sprite = offer?.portrait;
+            managerPortrait.gameObject.SetActive(managerPortrait.sprite != null);
         }
+        var strings = UnityEngine.Localization.Settings.LocalizationSettings.StringDatabase;
+        if (managerName != null)
+            managerName.text = strings.GetLocalizedString("GameTexts", offer != null ? offer.displayName : "s5_no_manager");
+        if (managerNote != null)
+            managerNote.text = offer != null
+                ? strings.GetLocalizedString("GameTexts", "s3_manager_note", new object[] { offer.speedMultiplier })
+                : string.Empty;
         Update();
     }
 

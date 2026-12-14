@@ -440,6 +440,22 @@ MonoBehaviour:
     m_Localized: '{0} / {1} hired'
     m_Metadata:
       m_Items: []
+  - m_Id: 19328683058651136
+    m_Localized: "Manager, \xD7{0:0.##} speed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224438190080
+    m_Localized: Tap a worker, then tap a building with a free spot to move them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493248
+    m_Localized: Now tap a building with a free spot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493249
+    m_Localized: No free spot to move to. Upgrade a building for more spots.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
