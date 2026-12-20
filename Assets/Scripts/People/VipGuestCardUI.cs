@@ -15,6 +15,18 @@ public class VipGuestCardUI : MonoBehaviour
     [SerializeField] private TMP_Text requestSummaryText;
     [SerializeField] private S7_VipRequestBoardUI vipRequestBoard;
 
+    [Header("S6 Obtiažnosť a odmena")]
+    [Tooltip("Napr. 'Difficulty: Medium'.")]
+    [SerializeField] private TMP_Text difficultyText;
+    [Tooltip("Rozsah odmeny v minciach, napr. '2 000 - 3 000 Coins'. Horná hranica = Perfect Stay.")]
+    [SerializeField] private TMP_Text rewardRangeText;
+
+    [Header("S6 Pripravenosť služieb (Good / Risky)")]
+    [Tooltip("Jeden text na požiadavku, v rovnakom poradí ako Requirement Texts. Ak ostane prázdne, stav sa pripíše za text požiadavky.")]
+    [SerializeField] private TMP_Text[] readinessTexts;
+    [SerializeField] private Color goodColor = new Color(0.4f, 1f, 0.4f);
+    [SerializeField] private Color riskyColor = new Color(1f, 0.55f, 0.25f);
+
     [Header("Requirements")]
     [SerializeField] private TMP_Text[] requirementTexts;
     [SerializeField] private Button[] requirementButtons;
@@ -179,6 +191,12 @@ public class VipGuestCardUI : MonoBehaviour
         if (guestNameText != null)
             guestNameText.text = GameText.Guest(definition.displayName);
 
+        if (difficultyText != null)
+            difficultyText.text = "Difficulty: " + GetDifficultyLabel(definition.difficulty);
+
+        if (rewardRangeText != null)
+            rewardRangeText.text = FormatCoinRange(definition);
+
         bool allRequiredFulfilled =
             definition.requirements
                 .Where(r => !r.bonus)
@@ -213,12 +231,24 @@ public class VipGuestCardUI : MonoBehaviour
 
                 requirementTexts[i].gameObject.SetActive(true);
 
-                requirementTexts[i].text = GameText.Get(
+                string text = GameText.Get(
                     fulfilled ? "vip_request_cost_completed" : "vip_request_cost",
                     fulfilled ? "{0} - {1} Materials - COMPLETED" : "{0} - {1} Materials",
                     GameText.Request(requirement), requirement.materials);
+
+                // Bez samostatného textu pripravenosti ju pripíšeme za požiadavku.
+                if (!HasReadinessText(i))
+                {
+                    text += " - " + (controller.IsRoleAvailable(requirement)
+                        ? "Good"
+                        : "Risky");
+                }
+
+                requirementTexts[i].text = text;
             }
         }
+
+        RefreshReadiness(definition);
 
         if (requirementButtons != null)
         {
@@ -256,6 +286,59 @@ public class VipGuestCardUI : MonoBehaviour
                 controller.IsWaiting &&
                 allRequiredFulfilled;
         }
+    }
+
+    // Good = potrebná rola (manažér, špecialista alebo Spa) existuje, Risky = chýba.
+    private void RefreshReadiness(VipGuestDefinition definition)
+    {
+        if (readinessTexts == null)
+            return;
+
+        for (int i = 0; i < readinessTexts.Length; i++)
+        {
+            if (readinessTexts[i] == null)
+                continue;
+
+            if (i >= definition.requirements.Count)
+            {
+                readinessTexts[i].gameObject.SetActive(false);
+                continue;
+            }
+
+            bool good = controller.IsRoleAvailable(definition.requirements[i]);
+
+            readinessTexts[i].gameObject.SetActive(true);
+            readinessTexts[i].text = good ? "Good" : "Risky";
+            readinessTexts[i].color = good ? goodColor : riskyColor;
+        }
+    }
+
+    private bool HasReadinessText(int index)
+    {
+        return readinessTexts != null &&
+               index < readinessTexts.Length &&
+               readinessTexts[index] != null;
+    }
+
+    private static string GetDifficultyLabel(VipDifficulty difficulty)
+    {
+        switch (difficulty)
+        {
+            case VipDifficulty.Medium: return "Medium";
+            case VipDifficulty.Hard: return "Hard";
+            default: return "Easy";
+        }
+    }
+
+    // Rovnaké čísla ako S8: dolná hranica bez bonusu, horná s bonusom (Perfect Stay).
+    private static string FormatCoinRange(VipGuestDefinition definition)
+    {
+        definition.GetRewardRange(ResourceType.Coins, out int min, out int max);
+
+        if (max <= min)
+            return min.ToString("N0");
+
+        return min.ToString("N0") + " - " + max.ToString("N0");
     }
 
     private void OnDestroy()

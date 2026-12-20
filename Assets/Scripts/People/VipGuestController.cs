@@ -43,13 +43,26 @@ public sealed class VipVisitSave
     public List<VipRequirementTimerSave> activeTimers = new();
 }
 
+/// <summary>
+/// Jeden VIP hosť v poradí príchodov + číslo vlny, po ktorej príde.
+/// </summary>
+[Serializable]
+public sealed class VipGuestSlot
+{
+    public VipGuestDefinition definition;
+
+    [Tooltip("Hosť príde po tejto dokončenej vlne (a až keď skončil predchádzajúci hosť v zozname).")]
+    [Min(1)] public int arrivalAfterWave = 3;
+}
+
 public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
 {
     public const int SpeedUpEnergyCost = BuildingService.BoostEnergyCost;
     public const float MinSpeedUpRemainingSeconds = 0.5f;
 
-    [SerializeField] private VipGuestDefinition definition;
-    [SerializeField, Min(1)] private int arrivalAfterWave = 3;
+    [Header("VIP hostia (poradie = poradie príchodov)")]
+    [Tooltip("Hostia chodia jeden po druhom zhora nadol. Čísla vĺn by mali rásť (napr. 3, 5, 6, 8).")]
+    [SerializeField] private List<VipGuestSlot> guests = new();
     [SerializeField, Min(11)] private int vipReputationReward = 100;
     [SerializeField] private UnityEvent onVipArrived = new();
 
@@ -78,6 +91,10 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
     public event Action Changed;
     public event Action<int, int, int, List<VipReward>> VipCompleted;
 
+    /// <summary>
+    /// Hosť aktuálnej návštevy (čakajúci alebo práve skončený).
+    /// Pred prvým príchodom je to prvý hosť v zozname.
+    /// </summary>
     public VipGuestDefinition Definition => definition;
 
     public VipVisitSave CurrentVisit =>
@@ -95,6 +112,10 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
     public string SaveKey => "vip-guests.v1";
     public string LastError { get; private set; }
 
+    // Zvyšok skriptu používa "definition" ako doteraz, len už nie je z jedného poľa,
+    // ale z hosťa, ktorý je práve v návšteve (visit.guestId).
+    private VipGuestDefinition definition => DefinitionAt(CurrentGuestIndex);
+
     private VipVisitSave visit = new();
     private WaveSession session;
     private WorkerRoster subscribedRoster;
@@ -109,6 +130,104 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
     private readonly Dictionary<string, float> inProgressRemaining = new();
     private readonly Dictionary<string, float> inProgressDuration = new();
     private readonly List<string> finishedBuffer = new();
+
+    // =====================================================
+    // ZOZNAM HOSTÍ
+    // =====================================================
+
+    private VipGuestDefinition DefinitionAt(int index)
+    {
+        if (guests == null || index < 0 || index >= guests.Count)
+            return null;
+
+        return guests[index] != null ? guests[index].definition : null;
+    }
+
+    private int IndexOfGuest(string guestId)
+    {
+        if (guests == null || string.IsNullOrEmpty(guestId))
+            return -1;
+
+        for (int i = 0; i < guests.Count; i++)
+        {
+            var def = DefinitionAt(i);
+            if (def != null && def.guestId == guestId)
+                return i;
+        }
+
+        return -1;
+    }
+
+    // Index hosťa aktuálnej návštevy. Pred prvým príchodom (alebo pri neznámom id) = 0.
+    private int CurrentGuestIndex
+    {
+        get
+        {
+            int index = IndexOfGuest(visit.guestId);
+            return index < 0 ? 0 : index;
+        }
+    }
+
+    // Index hosťa, ktorý má prísť ako ďalší. -1 = nikto (čaká hosť, alebo už prišli všetci).
+    private int GetNextGuestIndex()
+    {
+        if (guests == null || guests.Count == 0)
+            return -1;
+
+        if (!visit.offered)
+            return 0;
+
+        if (visit.waiting)
+            return -1;
+
+        int current = IndexOfGuest(visit.guestId);
+        if (current < 0)
+            return -1;
+
+        int next = current + 1;
+        return next < guests.Count ? next : -1;
+    }
+
+    private void OnValidate()
+    {
+        if (guests == null) return;
+
+        var ids = new HashSet<string>();
+
+        for (int i = 0; i < guests.Count; i++)
+        {
+            var slot = guests[i];
+
+            if (slot == null || slot.definition == null)
+            {
+                Debug.LogWarning("VipGuestController: slot " + i + " nemá VIP hosťa.", this);
+                continue;
+            }
+
+            if (!slot.definition.IsValid())
+            {
+                Debug.LogWarning("VipGuestController: hosť '" + slot.definition.name +
+                    "' nie je platný (treba presne 3 bežné + 1 bonusovú požiadavku, unikátne id, materiály > 0). Nikdy nepríde.", this);
+            }
+
+            if (!ids.Add(slot.definition.guestId))
+            {
+                Debug.LogWarning("VipGuestController: duplicitné guestId '" +
+                    slot.definition.guestId + "' (slot " + i + ").", this);
+            }
+
+            if (i > 0 && guests[i - 1] != null &&
+                slot.arrivalAfterWave < guests[i - 1].arrivalAfterWave)
+            {
+                Debug.LogWarning("VipGuestController: slot " + i +
+                    " má nižšie číslo vlny ako predchádzajúci hosť.", this);
+            }
+        }
+    }
+
+    // =====================================================
+    // ŽIVOTNÝ CYKLUS
+    // =====================================================
 
     private IEnumerator Start()
     {
@@ -181,8 +300,8 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
     {
         if (!ready) return;
 
-        // 1. Kontrola príchodu VIP
-        if (!visit.offered && Time.unscaledTime >= retryAt)
+        // 1. Kontrola príchodu ďalšieho VIP (keď práve žiadny nečaká)
+        if (!visit.waiting && Time.unscaledTime >= retryAt)
         {
             retryAt = Time.unscaledTime + 1f;
             CheckArrival();
@@ -253,11 +372,13 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
 
     public int GetActiveStayStarCap()
     {
-        if (definition == null || definition.requirements == null)
+        var def = definition;
+
+        if (def == null || def.requirements == null)
             return 5;
 
         int lowestCap = 5;
-        foreach (var r in definition.requirements)
+        foreach (var r in def.requirements)
         {
             if (r == null || r.requiredRole == VipRequiredRole.None)
                 continue;
@@ -305,9 +426,11 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
 
     public int GetReadyCount()
     {
-        if (definition == null || definition.requirements == null) return 0;
+        var def = definition;
+
+        if (def == null || def.requirements == null) return 0;
         int count = 0;
-        foreach (var r in definition.requirements)
+        foreach (var r in def.requirements)
         {
             if (GetRequirementState(r) == VipRequirementState.Ready)
                 count++;
@@ -320,26 +443,38 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
         if (!ready ||
             transaction ||
             GamePersistence.IsRestoring ||
-            visit.offered ||
-            definition == null ||
-            !definition.IsValid())
+            visit.waiting)
+            return false;
+
+        int nextIndex = GetNextGuestIndex();
+        if (nextIndex < 0)
+            return false;
+
+        var slot = guests[nextIndex];
+        var nextGuest = DefinitionAt(nextIndex);
+
+        if (slot == null || nextGuest == null || !nextGuest.IsValid())
             return false;
 
         int completed = session.State == WaveState.Running
             ? session.WaveNumber - 1
             : session.WaveNumber;
 
-        if (completed < Mathf.Max(1, arrivalAfterWave))
+        if (completed < Mathf.Max(1, slot.arrivalAfterWave))
             return false;
 
         return Commit(
             () =>
             {
+                // Nová návšteva úplne nahradí tú predchádzajúcu (čisté fulfilled/completed/timery).
+                inProgressRemaining.Clear();
+                inProgressDuration.Clear();
+
                 visit = new VipVisitSave
                 {
                     offered = true,
                     waiting = true,
-                    guestId = definition.guestId,
+                    guestId = nextGuest.guestId,
                     afterWave = completed
                 };
 
@@ -347,7 +482,7 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
             },
             () =>
             {
-                GuestArrived?.Invoke(definition);
+                GuestArrived?.Invoke(nextGuest);
                 onVipArrived?.Invoke();
             });
     }
@@ -510,25 +645,28 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
     {
         if (!CanAct()) return false;
 
+        // Hosť tejto návštevy. Zostáva rovnaký aj po zápise waiting = false.
+        var guest = definition;
+
         var grantedRewards = new List<VipReward>();
         int completedTotal = 0;
-        int totalCount = definition.requirements.Count;
+        int totalCount = guest.requirements.Count;
         int satisfactionPercent = 0;
         int stars = 1;
 
         bool ok = Commit(() =>
         {
-            if (definition.requirements.Any(r => !r.bonus && GetRequirementState(r) != VipRequirementState.Completed))
+            if (guest.requirements.Any(r => !r.bonus && GetRequirementState(r) != VipRequirementState.Completed))
                 return false;
 
-            var rewards = new List<VipReward>(definition.rewards);
+            var rewards = new List<VipReward>(guest.rewards);
 
-            bool bonusDone = definition.requirements
+            bool bonusDone = guest.requirements
                 .Where(r => r.bonus)
                 .All(r => GetRequirementState(r) == VipRequirementState.Completed);
 
             if (bonusDone)
-                rewards.AddRange(definition.bonusRewards);
+                rewards.AddRange(guest.bonusRewards);
 
             rewards.Add(new VipReward
             {
@@ -543,7 +681,7 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
             }
 
             grantedRewards = rewards;
-            completedTotal = definition.requirements.Count(r => GetRequirementState(r) == VipRequirementState.Completed);
+            completedTotal = guest.requirements.Count(r => GetRequirementState(r) == VipRequirementState.Completed);
             int rawSatisfaction = CalculateSatisfactionPercent();
             int stayCap = GetActiveStayStarCap();
             stars = Mathf.Min(CalculateVipStars(rawSatisfaction), stayCap);
@@ -561,7 +699,7 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
             // S7 has already committed all VIP rewards at this point.
             // Prefer the real purple S8 prefab; do not grant any resources in S8.
             if (!S8VipFigmaPanel.TryShowCompleted(
-                    definition, CurrentVisit, satisfactionPercent, stars, grantedRewards))
+                    guest, CurrentVisit, satisfactionPercent, stars, grantedRewards))
             {
                 Debug.LogWarning("VIP: Purple S8 is unavailable; using the S4 results fallback.");
                 if (resultsUI == null)
@@ -584,7 +722,9 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
 
     public int CalculateSatisfactionPercent()
     {
-        if (definition == null || definition.requirements == null || definition.requirements.Count == 0)
+        var def = definition;
+
+        if (def == null || def.requirements == null || def.requirements.Count == 0)
             return 0;
 
         int requiredTotal = 0;
@@ -592,7 +732,7 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
         int bonusTotal = 0;
         int bonusDone = 0;
 
-        foreach (var r in definition.requirements)
+        foreach (var r in def.requirements)
         {
             if (r == null) continue;
             bool done = GetRequirementState(r) == VipRequirementState.Completed;
@@ -774,6 +914,10 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
             throw new ArgumentException("Invalid saved VIP visit.");
         }
 
+        // Časovače sa overujú voči hosťovi z uloženej návštevy (nie voči aktuálnemu stavu).
+        int savedGuestIndex = IndexOfGuest(saved.guestId);
+        var savedDefinition = DefinitionAt(savedGuestIndex < 0 ? 0 : savedGuestIndex);
+
         // Validate the full saved timer list before touching runtime state.
         var timerIds = new HashSet<string>();
         foreach (var timer in saved.activeTimers)
@@ -786,8 +930,8 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
                 timer.remainingSeconds > timer.durationSeconds ||
                 !saved.waiting || saved.rewarded ||
                 saved.completed.Contains(timer.requirementId) ||
-                definition == null || definition.requirements == null ||
-                !definition.requirements.Any(req => req != null &&
+                savedDefinition == null || savedDefinition.requirements == null ||
+                !savedDefinition.requirements.Any(req => req != null &&
                     req.id == timer.requirementId &&
                     (req.startsReady || saved.fulfilled.Contains(req.id))))
                 throw new ArgumentException("Invalid saved VIP requirement timer.");

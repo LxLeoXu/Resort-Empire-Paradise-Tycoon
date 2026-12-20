@@ -14,9 +14,17 @@ public sealed partial class SatisfactionTracker : MonoBehaviour
     [Tooltip("Násobič bonusu kvality z budovy (BuildingInfo -> Quality Bonus By Level). 1.0 = použije hodnoty z budovy.")]
     [Range(0f, 3f)] public float qualityBonusScale = 1f;
 
+    [Header("Váhy potrieb v spokojnosti vlny (SCRUM-549)")]
+    [Tooltip("Váha Ocean View (prémiová potreba) v spokojnosti vlny. Ostatné potreby majú váhu 1.")]
+    [Min(1)] public int oceanViewWeight = 2;
+
     private WaveSession session;
     private WaveS4Connector connector;
     private readonly List<(BuildingService service, Action<WaveNeed, int, float> handler)> serviceSubscriptions = new();
+
+    // total = súčet (spokojnosť hosťa × váha jeho potreby)
+    // count = súčet váh obslúžených hostí (pri váhe 1 je to obyčajný počet hostí)
+    // Obe hodnoty ukladá GameStateAdapters.cs, formát saveu sa preto nemení.
     private float total;
     private int count;
 
@@ -29,7 +37,17 @@ public sealed partial class SatisfactionTracker : MonoBehaviour
             return Mathf.Max(waveFloor, raw) * 100f;
         }
     }
+
+    // Vážený počet (Ocean View hosť = oceanViewWeight).
     public int LiveServedCount => count;
+
+    // Jediné miesto, kde sa určuje váha potreby. Ocean View vyššia, ostatné 1.
+    public int GetNeedWeight(NeedType type)
+    {
+        return type == NeedType.OceanView
+            ? Mathf.Max(1, oceanViewWeight)
+            : 1;
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     public static void EnsureExists()
@@ -114,8 +132,10 @@ public sealed partial class SatisfactionTracker : MonoBehaviour
         BuildingInfo info = service != null ? service.GetComponentInChildren<BuildingInfo>(true) : null;
         if (info == null && service != null) info = service.GetComponentInParent<BuildingInfo>();
 
-        total += GuestSatisfaction(waitedSeconds, info);
-        count++;
+        int weight = GetNeedWeight(need.Type);
+
+        total += GuestSatisfaction(waitedSeconds, info) * weight;
+        count += weight;
     }
 
     private void OnWaveEnded(int wave)
@@ -124,7 +144,7 @@ public sealed partial class SatisfactionTracker : MonoBehaviour
 
         float rawPercent = count > 0 ? (total / count * 100f) : 100f;
         int percent = Mathf.RoundToInt(Mathf.Max(waveFloor * 100f, rawPercent));
-        Debug.Log($"[SPOKOJNOST] Vlna {wave}: {percent}% ({count} hostí)");
+        Debug.Log($"[SPOKOJNOST] Vlna {wave}: {percent}% (súčet váh hostí: {count})");
 
         if (connector != null)
             connector.SetSatisfactionPercent(percent);
