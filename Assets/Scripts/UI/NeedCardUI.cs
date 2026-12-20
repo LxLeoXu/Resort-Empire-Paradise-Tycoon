@@ -16,6 +16,10 @@ public class NeedCardUI : MonoBehaviour
     [SerializeField] private Slider progressSlider;
     [SerializeField] private Image workerIndicator;
 
+    [Header("Prémiová potreba (SCRUM-549)")]
+    [Tooltip("Objekt s označením Premium (tag/ikona + text). Ukáže sa len pri Ocean View. Vypnutý ho nechaj v prefabe.")]
+    [SerializeField] private GameObject premiumBadge;
+
     [Header("Varovanie (Bottleneck)")]
     [SerializeField] private GameObject warningBox;
     [SerializeField] private TextMeshProUGUI warningText;
@@ -79,6 +83,8 @@ public class NeedCardUI : MonoBehaviour
             speedUpHint.text = speedUpHintMessage;
             speedUpHint.gameObject.SetActive(false);
         }
+
+        RefreshPremiumBadge();
     }
 
     private void Update()
@@ -129,9 +135,18 @@ public class NeedCardUI : MonoBehaviour
         if (titleText != null) titleText.text = displayName;
         if (iconImage != null && icon != null) iconImage.sprite = icon;
 
+        RefreshPremiumBadge();
+
         ShowStatus(NeedCardStatus.Ok, string.Empty);
         UpdateProgress(0, 0);
         SetWorkerPresent(false);
+    }
+
+    // Ocean View je prémiová potreba (vyššia váha v spokojnosti vlny).
+    private void RefreshPremiumBadge()
+    {
+        if (premiumBadge != null)
+            premiumBadge.SetActive(needType == NeedType.OceanView);
     }
 
     public void UpdateProgress(int served, int total)
