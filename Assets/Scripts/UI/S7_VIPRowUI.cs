@@ -1,12 +1,10 @@
 ﻿using System;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 public class S7_VIPRowUI : MonoBehaviour
 {
-    private const string TableName = "GameTexts";
 
     private static readonly Color ColorMissing = new Color(0.725f, 0.11f, 0.11f);     // #B91C1C
     private static readonly Color ColorReady = new Color(0.086f, 0.396f, 0.204f);     // #166534
@@ -84,7 +82,7 @@ public class S7_VIPRowUI : MonoBehaviour
 
         if (speedUpHint != null)
         {
-            speedUpHint.text = speedUpHintMessage;
+            speedUpHint.text = GameText.Get("vip_energy_hint", speedUpHintMessage);
             speedUpHint.gameObject.SetActive(false);
         }
     }
@@ -121,7 +119,7 @@ public class S7_VIPRowUI : MonoBehaviour
     {
         if (speedUpHint == null) return;
 
-        speedUpHint.text = speedUpHintMessage;
+        speedUpHint.text = GameText.Get("vip_energy_hint", speedUpHintMessage);
         hintUntil = Time.unscaledTime + speedUpHintSeconds;
         speedUpHint.gameObject.SetActive(true);
     }
@@ -164,12 +162,12 @@ public class S7_VIPRowUI : MonoBehaviour
             mainIcon.sprite = needIconSprite;
 
         if (requestNameText != null)
-            requestNameText.text = req.description;
+            requestNameText.text = GameText.Request(req);
 
         if (locationNameText != null)
             locationNameText.text = string.IsNullOrWhiteSpace(req.locationName)
                 ? GetDefaultLocationName(req.needType)
-                : req.locationName;
+                : GameText.Area(req.locationName);
 
         if (bonusBadge != null)
             bonusBadge.SetActive(req.bonus);
@@ -190,11 +188,11 @@ public class S7_VIPRowUI : MonoBehaviour
 
             if (showCap)
             {
-                string roleName = WorkerRoster.GetRoleDisplayName(req.requiredRole);
+                string roleName = GameText.Role(WorkerRoster.GetRoleDisplayName(req.requiredRole));
                 // Ak máš vedľa samostatnú hviezdičku StarIcon, nedávame znak ★ do textu:
                 string textFormat = starIconObject != null
-                    ? GetLocalized("vip_role_cap_no_star", "No {1} - max {0}", starCap, roleName)
-                    : GetLocalized("vip_role_cap", "No {1} - max {0}★", starCap, roleName);
+                    ? GameText.Get("vip_role_cap_no_star", "No {1} - max {0}", starCap, roleName)
+                    : GameText.Get("vip_role_cap", "No {1} - max {0}★", starCap, roleName);
 
                 roleCapText.text = textFormat;
                 roleCapText.color = roleCapColor;
@@ -208,28 +206,28 @@ public class S7_VIPRowUI : MonoBehaviour
         switch (state)
         {
             case VipRequirementState.Missing:
-                SetChip(chipMissing, statusMissing, GetLocalized("vip_state_missing", "MISSING"), ColorMissing);
+                SetChip(chipMissing, statusMissing, GameText.Get("vip_state_missing", "MISSING"), ColorMissing);
                 ShowFixAction(playerMaterials, req.materials);
                 HideProgressAction();
                 HideSpeedUpAction();
                 break;
 
             case VipRequirementState.Ready:
-                SetChip(chipReady, statusReady, GetLocalized("vip_state_ready", "READY"), ColorReady);
+                SetChip(chipReady, statusReady, GameText.Get("vip_state_ready", "READY"), ColorReady);
                 HideFixAction();
                 HideProgressAction();
                 HideSpeedUpAction();
                 break;
 
             case VipRequirementState.InProgress:
-                SetChip(chipInProgress, statusInProgress, GetLocalized("vip_state_in_progress", "IN PROGRESS"), ColorInProgress);
+                SetChip(chipInProgress, statusInProgress, GameText.Get("vip_state_in_progress", "IN PROGRESS"), ColorInProgress);
                 HideFixAction();
                 ShowProgressAction(remainingSec, totalDurationSec);
                 ShowSpeedUpAction(remainingSec);
                 break;
 
             case VipRequirementState.Completed:
-                SetChip(chipCompleted, statusCompleted, GetLocalized("vip_state_completed", "DONE"), ColorCompleted);
+                SetChip(chipCompleted, statusCompleted, GameText.Get("vip_state_completed", "DONE"), ColorCompleted);
                 HideFixAction();
                 HideProgressAction();
                 HideSpeedUpAction();
@@ -361,27 +359,9 @@ public class S7_VIPRowUI : MonoBehaviour
 
     private static string GetDefaultLocationName(NeedType type) => type switch
     {
-        NeedType.Rooms => "Reception",
-        NeedType.Food => "Restaurant",
-        NeedType.Drinks => "Beach Bar",
-        NeedType.Relax => "Pool",
-        NeedType.OceanView => "Bungalow",
-        _ => "Resort"
+        NeedType.OceanView => GameText.Get("building_bungalow", "Bungalow"),
+        NeedType.None => GameText.Get("common_resort", "Resort"),
+        _ => GameText.Building(type)
     };
 
-    private static string GetLocalized(string key, string fallback, params object[] args)
-    {
-        try
-        {
-            string s = LocalizationSettings.StringDatabase.GetLocalizedString(TableName, key, args);
-            if (!string.IsNullOrWhiteSpace(s) &&
-                !s.StartsWith("No translation found", StringComparison.OrdinalIgnoreCase))
-            {
-                return s;
-            }
-        }
-        catch { }
-
-        return string.Format(fallback, args);
-    }
 }

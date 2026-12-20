@@ -156,7 +156,7 @@ public class UnlockCelebration : MonoBehaviour
         shineRt.localRotation = Quaternion.Euler(0f, 0f, -22f);
         var t = Node("Title", banner, new Vector2(0f, 9f));
         t.sizeDelta = new Vector2(RibbonWidth - 200f, 80f);
-        label = Text(t, string.Format(s.titleFormat, title).ToUpperInvariant(), 40f);
+        label = Text(t, GameText.Get("s9_unlocked", s.titleFormat, GameText.Area(title)).ToUpperInvariant(), 40f);
         label.enableAutoSizing = true;
         label.fontSizeMin = 24f;
         label.fontSizeMax = 40f;

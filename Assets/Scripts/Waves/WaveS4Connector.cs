@@ -1,4 +1,3 @@
-using UnityEngine.Localization.Settings;
 using UnityEngine;
 
 public class WaveS4Connector : MonoBehaviour
@@ -142,13 +141,14 @@ BuildFeedback(session, queueDelayThresholdSeconds, out string positiveFeedback, 
 
 resultsDisplayed = resultsUI.ShowWaveResults(
     waveId,
-    completedNeeds,
-    totalNeeds,
+    session.GuestsServed,
+    session.GuestTotal,
     satisfaction,
     positiveFeedback: positiveFeedback,
     negativeFeedback: negativeFeedback,
     restoreExistingReward: true,
-    vipServed: vipServed
+    vipServed: vipServed,
+    servedNeeds: completedNeeds
 );
 
         if (resultsDisplayed)
@@ -182,62 +182,11 @@ resultsDisplayed = resultsUI.ShowWaveResults(
         NeedType best = source.GetBestServedNeedType();
         NeedType delayed = source.HasBottleneckMeasurements ? source.GetRecommendedNeed() : source.GetMostDelayedNeed(threshold);
         positive = best == NeedType.None
-            ? GetFeedbackText("WaveFeedback_NoData", "Not enough data yet")
-            : GetFeedbackText("WaveFeedback_Positive", "{0} went great!", GetNeedDisplayName(best));
+            ? GameText.Get("WaveFeedback_NoData", "Not enough data yet")
+            : GameText.Get("WaveFeedback_Positive", "{0} went great!", GameText.Need(best));
         negative = delayed == NeedType.None
-            ? GetFeedbackText("WaveFeedback_Smooth", "Everything ran smoothly")
-            : GetFeedbackText("WaveFeedback_Improvement", "{0} capacity needs improvement", GetBuildingDisplayName(delayed));
+            ? GameText.Get("WaveFeedback_Smooth", "Everything ran smoothly")
+            : GameText.Get("WaveFeedback_Improvement", "{0} capacity needs improvement", GameText.Building(delayed));
     }
 
-    // SCRUM-431: Nazov najlepsie obsluzenej potreby.
-private static string GetNeedDisplayName(NeedType type)
-{
-    return type switch
-    {
-        NeedType.Rooms => "Rooms",
-        NeedType.Drinks => "Drinks",
-        NeedType.Food => "Food",
-        NeedType.Relax => "Relax",
-        NeedType.OceanView => "Ocean View",
-        _ => "Unknown"
-    };
-}
-
-// SCRUM-395: Nazov budovy s najdlhsim cakanim.
-private static string GetBuildingDisplayName(NeedType type)
-{
-    return type switch
-    {
-        NeedType.Rooms => "Reception",
-        NeedType.Drinks => "Beach Bar",
-        NeedType.Food => "Restaurant",
-        NeedType.Relax => "Pool",
-        NeedType.OceanView => "Bungalows",
-        _ => "Building"
-    };
-}
-
-// SCRUM-467: Nacitanie textu z GameTexts.
-private static string GetFeedbackText(
-    string key,
-    string fallback,
-    params object[] args)
-{
-    try
-    {
-        string localized =
-            LocalizationSettings.StringDatabase
-                .GetLocalizedString("GameTexts", key, args);
-
-        if (!string.IsNullOrWhiteSpace(localized))
-            return localized;
-    }
-    catch (System.Exception exception)
-    {
-        Debug.LogWarning(
-            $"Wave Feedback localization: {exception.Message}");
-    }
-
-    return string.Format(fallback, args);
-}
 }

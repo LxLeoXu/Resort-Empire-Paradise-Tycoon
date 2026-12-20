@@ -240,8 +240,12 @@ public class WorkerAssignUI : MonoBehaviour
         string key = !freeSpot ? "s3_hint_full"
             : selectedSourceBuilding != null ? "s3_hint_target"
             : "s3_hint_pick";
-        hintText.text = UnityEngine.Localization.Settings.LocalizationSettings.StringDatabase
-            .GetLocalizedString("GameTexts", key);
+        hintText.text = GameText.Get(key, key switch
+        {
+            "s3_hint_full" => "No free spot to move to. Upgrade a building for more spots.",
+            "s3_hint_target" => "Now tap a building with a free spot.",
+            _ => "Tap a worker, then tap a building with a free spot to move them."
+        });
     }
 
     // =====================================================

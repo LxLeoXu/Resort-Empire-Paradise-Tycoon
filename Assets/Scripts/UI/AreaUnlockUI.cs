@@ -2,7 +2,6 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using UnityEngine.Localization.Settings;
 
 public enum AreaUnlockState
 {
@@ -14,7 +13,6 @@ public enum AreaUnlockState
 
 public class AreaUnlockUI : MonoBehaviour
 {
-    private const string TableName = "GameTexts";
 
     [Header("Dynamický obsah")]
     [SerializeField] private TMP_Text headerBadgeText;
@@ -86,18 +84,24 @@ public class AreaUnlockUI : MonoBehaviour
         currentUnlockAction = onConfirmAction;
         currentCost = cost; currentBuilt = isBuilt; currentEligible = isEligible;
 
-        if (titleText != null) titleText.text = title;
+        if (titleText != null) titleText.text = GameText.Area(title);
         if (previewImage != null && preview != null) previewImage.sprite = preview;
         if (priceText != null) priceText.text = cost.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
 
         if (demandText != null)
-            demandText.text = $"Adds {demand}";
+            demandText.text = demand switch
+            {
+                "Spa requests for VIP guests" => GameText.Get("s9_demand_vip", "Adds: Spa requests for VIP guests"),
+                "Relax Demand" => GameText.Get("s9_adds_demand", "Adds {0}", GameText.Get("s9_demand_relax", demand)),
+                "Ocean View Demand" => GameText.Get("s9_adds_demand", "Adds {0}", GameText.Get("s9_demand_ocean_view", demand)),
+                _ => GameText.Get("s9_adds_demand", "Adds {0}", demand)
+            };
 
         if (satisfactionText != null)
-            satisfactionText.text = GetLocalized("s9_feature_satisfaction", "Higher satisfaction potential");
+            satisfactionText.text = GameText.Get("s9_feature_satisfaction", "Higher satisfaction potential");
 
         if (workerText != null)
-            workerText.text = GetLocalized("s9_feature_worker", "+1 Worker");
+            workerText.text = GameText.Get("s9_feature_worker", "+1 Worker");
 
         RefreshState(cost, isBuilt, isEligible, playerCoins);
     }
@@ -108,44 +112,32 @@ public class AreaUnlockUI : MonoBehaviour
         if (isBuilt)
         {
             unlockButton.interactable = false;
-            unlockButtonText.text = GetLocalized("s9_btn_already_built", "ALREADY BUILT");
+            unlockButtonText.text = GameText.Get("s9_btn_already_built", "ALREADY BUILT");
             if (headerBadgeText != null) 
-                headerBadgeText.text = GetLocalized("s9_badge_available", "NEW AREA AVAILABLE!");
+                headerBadgeText.text = GameText.Get("s9_badge_available", "NEW AREA AVAILABLE!");
         }
         else if (!isEligible || cost <= 0 || ResourceManager.Instance == null)
         {
             unlockButton.interactable = false;
-            unlockButtonText.text = GetLocalized("s9_btn_locked", "LOCKED");
+            unlockButtonText.text = GameText.Get("s9_btn_locked", "LOCKED");
             if (headerBadgeText != null) 
-                headerBadgeText.text = GetLocalized("s9_badge_locked", "AREA LOCKED");
+                headerBadgeText.text = GameText.Get("s9_badge_locked", "AREA LOCKED");
         }
         else if (playerCoins < cost)
         {
             unlockButton.interactable = false;
             int missing = cost - playerCoins;
-            unlockButtonText.text = GetLocalized("s9_btn_missing_coins", "NEED {0:N0} MORE", missing);
+            unlockButtonText.text = GameText.Get("s9_btn_missing_coins", "NEED {0:N0} MORE", missing);
             if (headerBadgeText != null) 
-                headerBadgeText.text = GetLocalized("s9_badge_available", "NEW AREA AVAILABLE!");
+                headerBadgeText.text = GameText.Get("s9_badge_available", "NEW AREA AVAILABLE!");
         }
         else
         {
             unlockButton.interactable = true;
-            unlockButtonText.text = GetLocalized("s9_btn_unlock", "UNLOCK & EXPAND");
+            unlockButtonText.text = GameText.Get("s9_btn_unlock", "UNLOCK & EXPAND");
             if (headerBadgeText != null) 
-                headerBadgeText.text = GetLocalized("s9_badge_available", "NEW AREA AVAILABLE!");
+                headerBadgeText.text = GameText.Get("s9_badge_available", "NEW AREA AVAILABLE!");
         }
     }
 
-    private string GetLocalized(string key, string fallback, params object[] args)
-    {
-        try
-        {
-            string localized = LocalizationSettings.StringDatabase.GetLocalizedString(TableName, key, args);
-            return string.IsNullOrEmpty(localized) ? string.Format(fallback, args) : localized;
-        }
-        catch
-        {
-            return string.Format(fallback, args);
-        }
-    }
 }

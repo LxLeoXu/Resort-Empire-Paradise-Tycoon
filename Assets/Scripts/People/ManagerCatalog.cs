@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.Localization.Settings;
 
 [CreateAssetMenu(menuName = "Resort/Manager Catalog")]
 public sealed class ManagerCatalog : ScriptableObject
@@ -18,10 +17,10 @@ public sealed class ManagerCatalog : ScriptableObject
 
         public string GetHireLabel(bool hired)
         {
-            var strings = LocalizationSettings.StringDatabase;
-            string role = strings.GetLocalizedString("GameTexts", displayName);
-            return strings.GetLocalizedString("GameTexts", hired ? "s3_manager_hired" : "s3_manager_hire",
-                new object[] { role, speedMultiplier, coinPrice });
+            string role = GameText.Role(displayName);
+            return GameText.Get(hired ? "s3_manager_hired" : "s3_manager_hire",
+                hired ? "{0} (\u00d7{1:0.##}) \u2022 Hired" : "Hire {0} (\u00d7{1:0.##}) \u2022 {2} coins",
+                role, speedMultiplier, coinPrice);
         }
     }
 

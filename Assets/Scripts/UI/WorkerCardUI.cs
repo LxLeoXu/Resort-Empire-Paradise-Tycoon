@@ -105,7 +105,7 @@ public class WorkerCardUI : MonoBehaviour, IPointerDownHandler, IBeginDragHandle
         var info = building.GetComponentInChildren<BuildingInfo>(true);
         if (buildingName != null)
             buildingName.text = info != null && !string.IsNullOrEmpty(info.buildingName)
-                ? info.buildingName
+                ? GameText.Building(info.offeredNeed, info.buildingName)
                 : building.name.Replace("(Clone)", string.Empty).Trim();
 
         if (buildingIcon != null && info != null && info.buildingIcon != null)
@@ -176,12 +176,11 @@ public class WorkerCardUI : MonoBehaviour, IPointerDownHandler, IBeginDragHandle
             managerPortrait.sprite = offer?.portrait;
             managerPortrait.gameObject.SetActive(managerPortrait.sprite != null);
         }
-        var strings = UnityEngine.Localization.Settings.LocalizationSettings.StringDatabase;
         if (managerName != null)
-            managerName.text = strings.GetLocalizedString("GameTexts", offer != null ? offer.displayName : "s5_no_manager");
+            managerName.text = offer != null ? GameText.Role(offer.displayName) : GameText.Get("s5_no_manager", "No manager available");
         if (managerNote != null)
             managerNote.text = offer != null
-                ? strings.GetLocalizedString("GameTexts", "s3_manager_note", new object[] { offer.speedMultiplier })
+                ? GameText.Get("s3_manager_note", "Manager, \u00d7{0:0.##} speed", offer.speedMultiplier)
                 : string.Empty;
         Update();
     }

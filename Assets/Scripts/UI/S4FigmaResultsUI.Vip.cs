@@ -137,7 +137,7 @@ public partial class S4FigmaResultsUI
             if (text != null)
             {
                 text.gameObject.SetActive(true);
-                text.text = "+" + amount + " Gems";
+                text.text = GameText.Get("reward_gems", "+{0} Gems", amount);
             }
 
             LayoutRewards(
@@ -388,7 +388,7 @@ private static void SetOrdinaryRewardPosition(
             "VIPPerfectStayBannerText";
 
         bannerText.text =
-            "PERFECT STAY BONUS UNLOCKED";
+            GameText.Get("s8_perfect_bonus", "PERFECT STAY BONUS UNLOCKED");
 
         bannerText.color = Color.white;
         bannerText.fontSize = 25;
@@ -432,22 +432,22 @@ private static void SetOrdinaryRewardPosition(
 
         SetNamedText(
             "TitleText",
-            "VIP VISIT COMPLETE!"
+            GameText.Get("s8_visit_complete", "VIP VISIT COMPLETE!")
         );
 
         SetNamedText(
             "PerformanceTitle",
-            result.guestName + "'S FEEDBACK"
+            GameText.Get("s8_guest_feedback", "{0}'S FEEDBACK", GameText.Guest(result.guestName))
         );
 
         SetNamedText(
             "GuestsLabel",
-            "Required fulfilled"
+            GameText.Get("s8_required_fulfilled", "Required fulfilled")
         );
 
         SetNamedText(
             "SatisfactionLabel",
-            "VIP rating"
+            GameText.Get("s8_vip_rating", "VIP rating")
         );
 
         // Rename reward heading if it exists.
@@ -457,7 +457,7 @@ private static void SetOrdinaryRewardPosition(
         if (rewardsTitle != null)
         {
             rewardsTitle.text =
-                "PREMIUM REWARDS";
+                GameText.Get("s8_premium_rewards", "PREMIUM REWARDS");
 
             rewardsTitle.color = VipPurple;
         }
@@ -483,7 +483,7 @@ private static void SetOrdinaryRewardPosition(
             statusLine1Text.gameObject.SetActive(true);
 
             statusLine1Text.text =
-                string.Join("\n", result.requirements);
+                string.Join("\n", GameText.SavedRequests(result.requirements));
 
             statusLine1Text.rectTransform.anchoredPosition =
                 new Vector2(0, -60);
@@ -502,8 +502,8 @@ private static void SetOrdinaryRewardPosition(
 
             statusLine2Text.text =
                 result.perfectStay
-                    ? "PERFECT STAY!"
-                    : "STAY COMPLETE";
+                    ? GameText.Get("s8_perfect_stay", "PERFECT STAY!")
+                    : GameText.Get("s8_stay_complete", "STAY COMPLETE");
 
             statusLine2Text.color =
                 result.perfectStay
@@ -542,8 +542,7 @@ private static void SetOrdinaryRewardPosition(
         if (reputation != null)
         {
             reputation.text =
-                "+" + result.rewards.reputation +
-                " Reputation";
+                GameText.Get("reward_reputation", "+{0} Reputation", result.rewards.reputation);
 
             reputation.color =
                 new Color32(190, 65, 0, 255);
@@ -552,8 +551,7 @@ private static void SetOrdinaryRewardPosition(
         if (coinsRewardText != null)
         {
             coinsRewardText.text =
-                "+" + result.rewards.coins +
-                " Coins";
+                GameText.Get("reward_coins", "+{0} Coins", result.rewards.coins);
 
             coinsRewardText.color =
                 new Color32(0, 175, 30, 255);
@@ -562,8 +560,7 @@ private static void SetOrdinaryRewardPosition(
         if (energyRewardText != null)
         {
             energyRewardText.text =
-                "+" + result.rewards.energy +
-                " Energy";
+                GameText.Get("reward_energy", "+{0} Energy", result.rewards.energy);
 
             energyRewardText.color =
                 new Color32(0, 175, 210, 255);
@@ -572,8 +569,7 @@ private static void SetOrdinaryRewardPosition(
         if (materialsRewardText != null)
         {
             materialsRewardText.text =
-                "+" + result.rewards.materials +
-                " Materials";
+                GameText.Get("reward_materials", "+{0} Materials", result.rewards.materials);
 
             materialsRewardText.color =
                 VipPurple;
@@ -582,8 +578,7 @@ private static void SetOrdinaryRewardPosition(
         if (resortValueRewardText != null)
         {
             resortValueRewardText.text =
-                "+" + result.rewards.resortValue +
-                " Resort Value";
+                GameText.Get("s5_resort_gain", "+{0} Resort Value", result.rewards.resortValue);
 
             resortValueRewardText.color =
                 new Color32(240, 170, 0, 255);

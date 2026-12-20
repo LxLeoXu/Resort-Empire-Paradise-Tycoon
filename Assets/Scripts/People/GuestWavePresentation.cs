@@ -20,11 +20,16 @@ public sealed partial class GuestWavePresentation : MonoBehaviour
     private bool departing;
     private readonly Dictionary<int, GuestAgent> guests = new();
     private readonly List<BuildingService> services = new();
+    private readonly Queue<GuestAgent> waitingOnBoat = new();
+    private readonly List<GuestAgent> visibleGuests = new();
+    private const float ExitInterval = 0.21f;
+    private float nextExit;
     private Transform visualRoot;
 
     public bool BoatDocked { get; private set; } = true;
     public int GuestCount => guests.Count;
     public bool TripInProgress => boat != null;
+    public event System.Action TripFinished;
     public bool AllGuestsBoarded
     {
         get
@@ -44,13 +49,13 @@ public sealed partial class GuestWavePresentation : MonoBehaviour
         }
     }
 
-    public bool IsAtDestination(int id) => guests.TryGetValue(id, out var guest) && guest != null && guest.AtDestination;
-    public bool IsAtQueuePosition(int id, Vector3 position) => guests.TryGetValue(id, out var guest) &&
+    public bool IsAtDestination(int id) => guests.TryGetValue(session.GuestForNeed(id), out var guest) && guest != null && guest.AtDestination;
+    public bool IsAtQueuePosition(int id, Vector3 position) => guests.TryGetValue(session.GuestForNeed(id), out var guest) &&
         guest != null && guest.AtDestination && !guest.Boarded && Vector3.Distance(guest.transform.position, position) < 0.025f;
 
     public void JoinQueue(int id)
     {
-        if (guests.TryGetValue(id, out var guest) && guest != null) guest.JoinQueue();
+        if (guests.TryGetValue(session.GuestForNeed(id), out var guest) && guest != null) guest.JoinQueue();
     }
 
     private void Start()
@@ -69,10 +74,13 @@ public sealed partial class GuestWavePresentation : MonoBehaviour
         visualRoot.SetParent(null);
         session.WaveStarted += OnWaveStarted;
         session.NeedArrived += OnNeedArrived;
+        session.VisitorArrived += OnVisitorArrived;
     }
 
     private void OnWaveStarted(int wave)
     {
+        waitingOnBoat.Clear();
+        nextExit = 0f;
         foreach (Transform child in visualRoot) Destroy(child.gameObject);
         guests.Clear();
         guestTypes.Clear();
@@ -95,81 +103,132 @@ public sealed partial class GuestWavePresentation : MonoBehaviour
     {
         if (Time.deltaTime <= 0 || GamePersistence.IsRestoring) return;
         if (boat == null) return;
-        if (!departing && BoatDocked && session.ArrivalsEnded && session.PendingCount == 0 && AllGuestsBoarded)
+        if (waitingOnBoat.Count > 0 && Time.time >= nextExit)
         {
+            waitingOnBoat.Dequeue().gameObject.SetActive(true);
+            nextExit = Time.time + ExitInterval;
+        }
+        for (int i = 1; i <= session.VisitorsArrived; i++)
+            if (guests.TryGetValue(-i, out var visitor) && visitor.AtDestination)
+                visitor.ReturnToBoat(pierEntrance.position, guestExit.position, boatDock.position);
+        if (!departing && BoatDocked && session.ArrivalsEnded && session.PendingCount == 0)
+        {
+            // Release S4 independently of the visual return, including restored trips.
+            if (session.State == WaveState.Running)
+                session.SetGuestReturnPending(false);
+
+            if (!AllGuestsBoarded) return;
             departing = true;
             BoatDocked = false;
-            session.SetGuestReturnPending(false);
         }
         Vector3 target = departing ? boatDepart.position : boatDock.position;
         boat.transform.position = Vector3.MoveTowards(boat.transform.position, target, boatSpeed * Time.deltaTime);
-        if (Vector3.Distance(boat.transform.position, target) > 0.01f) return;
+        if (boat.transform.position != target) return;
         if (departing)
         {
             Destroy(boat);
             boat = null;
+            TripFinished?.Invoke();
         }
         else BoatDocked = true;
     }
 
     private void LateUpdate()
     {
-        if (Time.deltaTime <= 0 || GamePersistence.IsRestoring) return;
+        if (Time.deltaTime <= 0 || GamePersistence.IsRestoring || boat == null) return;
+        visibleGuests.Clear();
+        foreach (var guest in guests.Values)
+        {
+            if (!guest.gameObject.activeSelf) continue;
+            guest.PrepareSpacing();
+            visibleGuests.Add(guest);
+        }
         foreach (var service in services)
         {
             if (service == null || service.Seats == 0) continue;
             int index = 0;
             foreach (var need in service.QueuedNeeds)
             {
-                if (guests.TryGetValue(need.Id, out var guest) && guest != null)
-                    guest.MoveTo(service.QueuePosition(index));
+                if (guests.TryGetValue(session.GuestForNeed(need.Id), out var guest) && guest != null)
+                    MoveToQueue(guest, service, index);
                 index++;
             }
             foreach (var need in service.ApproachingNeeds)
             {
-                if (guests.TryGetValue(need.Id, out var guest) && guest != null)
-                    guest.MoveTo(service.QueuePosition(index));
+                if (guests.TryGetValue(session.GuestForNeed(need.Id), out var guest) && guest != null)
+                    MoveToQueue(guest, service, index);
                 index++;
             }
         }
+        SpaceGuests();
     }
 
-private void OnNeedArrived(WaveNeed need)
-{
-    // Tick moze vytvorit posledneho hosta
-    // a ukoncit prichody v rovnakom frame.
-    session.HoldArrivalsOpen = true;
+    private static void MoveToQueue(GuestAgent guest, BuildingService service, int index)
+    {
+        guest.MoveTo(service.QueuePosition(index));
+        if (guest.AtDestination)
+            guest.DisplayPosition = guest.transform.position + service.QueueDisplayOffset(index);
+    }
 
-    var instance = Instantiate(
-        guestPrefab,
-        boatDock.position,
-        Quaternion.identity,
-        visualRoot
-    );
+    // Only the sprites yield. Queue admission, service and boarding always use the route.
+    private void SpaceGuests()
+    {
+        const float gap = 0.30f;
+        for (int i = 0; i < visibleGuests.Count; i++)
+        {
+            var a = visibleGuests[i];
+            for (int j = i + 1; j < visibleGuests.Count; j++)
+            {
+                var b = visibleGuests[j];
+                Vector3 delta = a.DisplayPosition - b.DisplayPosition;
+                if (delta.sqrMagnitude >= gap * gap) continue;
+                float distance = delta.magnitude;
+                Vector3 direction = distance > 0.001f ? delta / distance : Vector3.right;
+                Vector3 shift = direction * ((gap - distance) * 0.5f);
+                a.DisplayPosition += shift;
+                b.DisplayPosition -= shift;
+            }
+            a.ApplySpacing();
+        }
+    }
 
-    // SCRUM-474: Rozlisenie VIP hosti
-    instance.name = need.IsVip
-        ? $"VIP_Guest_{need.Id}_{need.Type}"
-        : $"Guest_{need.Id}_{need.Type}";
+    private void ScheduleExit(GuestAgent guest)
+    {
+        if (waitingOnBoat.Count == 0 && Time.time >= nextExit)
+            nextExit = Time.time + ExitInterval;
+        else
+        {
+            guest.gameObject.SetActive(false);
+            waitingOnBoat.Enqueue(guest);
+        }
+    }
 
-    var guest = instance.GetComponent<GuestAgent>();
+    private void OnNeedArrived(WaveNeed need)
+    {
+        if (session.IsFirstNeed(need.Id))
+            Spawn(session.GuestForNeed(need.Id), need.Type, need.IsVip);
+    }
 
-    guest.Disembark(
-        guestExit.position,
-        pierEntrance.position,
-        islandPaths != null
-            ? islandPaths.GetRoute(need.Type)
-            : null
-    );
+    private void OnVisitorArrived(int id) => Spawn(id, NeedType.None, false);
 
-    guests.Add(need.Id, guest);
-    guestTypes.Add(need.Id, need.Type);
-}
+    private void Spawn(int id, NeedType type, bool vip)
+    {
+        session.HoldArrivalsOpen = true;
+        var instance = Instantiate(guestPrefab, boatDock.position, Quaternion.identity, visualRoot);
+        instance.name = vip ? $"VIP_Guest_{id}_{type}" : $"Guest_{id}_{type}";
+        var guest = instance.GetComponent<GuestAgent>();
+        guest.IsVip = vip;
+        guest.Disembark(guestExit.position, pierEntrance.position,
+            islandPaths != null && type != NeedType.None ? islandPaths.GetRoute(type) : null);
+        guests.Add(id, guest);
+        guestTypes.Add(id, type);
+        ScheduleExit(guest);
+    }
 
     private void OnSeated(WaveNeed need, int seat, float waited)
     {
         foreach (var service in services)
-            if (service.Need == need.Type && guests.TryGetValue(need.Id, out var guest))
+            if (service.Need == need.Type && guests.TryGetValue(session.GuestForNeed(need.Id), out var guest))
             {
                 guest.BeginService(service.SeatPosition(seat), service.GetServiceApproach());
                 break;
@@ -178,7 +237,15 @@ private void OnNeedArrived(WaveNeed need)
 
     private void OnServiceCompleted(WaveNeed need, int seat)
     {
-        if (guests.TryGetValue(need.Id, out var guest))
+        int owner = session.GuestForNeed(need.Id);
+        if (!guests.TryGetValue(owner, out var guest)) return;
+        var next = session.FollowingNeed(need.Id);
+        if (next != NeedType.None)
+        {
+            guestTypes[owner] = next;
+            guest.ContinueTo(islandPaths != null ? islandPaths.GetRoute(next) : null);
+        }
+        else
             guest.ReturnToBoat(pierEntrance.position, guestExit.position, boatDock.position);
     }
 
@@ -200,6 +267,7 @@ private void OnNeedArrived(WaveNeed need)
         {
             session.WaveStarted -= OnWaveStarted;
             session.NeedArrived -= OnNeedArrived;
+            session.VisitorArrived -= OnVisitorArrived;
         }
         if (visualRoot != null) Destroy(visualRoot.gameObject);
     }

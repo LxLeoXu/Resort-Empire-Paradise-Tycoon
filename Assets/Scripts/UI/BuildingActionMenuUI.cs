@@ -58,7 +58,8 @@ public class BuildingActionMenuUI : MonoBehaviour
         selectedBuilding = building;
 
         if (titleText != null)
-            titleText.text = $"{building.buildingName} (Lv. {building.currentLevel})";
+            titleText.text = GameText.Get("building_level", "{0} (Lv. {1})",
+                GameText.Building(building.offeredNeed, building.buildingName), building.currentLevel);
 
         if (menuRoot != null)
             menuRoot.SetActive(true);

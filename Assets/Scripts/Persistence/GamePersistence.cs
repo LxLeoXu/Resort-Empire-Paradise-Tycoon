@@ -87,7 +87,7 @@ public sealed class GamePersistence : MonoBehaviour
                 yield return TryRestore(backup);
             if (!string.IsNullOrEmpty(LastError))
             {
-                SetRecoveryMessage("Uložený postup sa nepodarilo obnoviť. Začína nová hra; pôvodné uloženie bolo odložené.");
+                SetRecoveryMessage(GameText.Get("save_recovery_new_game", "Your progress could not be restored. A new game has started. Your original save has been archived."));
                 ArchiveBrokenSaves();
                 foreach (var spot in FindObjectsByType<BuildingSpot>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                     if (spot.SpawnedBuilding != null) spot.ResetRestoredBuilding();
@@ -98,7 +98,7 @@ public sealed class GamePersistence : MonoBehaviour
         {
             if (!string.IsNullOrEmpty(store.LastError))
             {
-                SetRecoveryMessage("Uloženie ani záloha sa nedajú načítať. Začína nová hra; poškodené súbory boli odložené.");
+                SetRecoveryMessage(GameText.Get("save_recovery_corrupted", "Neither your save nor its backup could be loaded. A new game has started. The damaged files have been archived."));
                 ArchiveBrokenSaves();
             }
             manager.StartFreshProgress();
@@ -283,9 +283,9 @@ public sealed class GamePersistence : MonoBehaviour
                 if (data.wave.state == WaveState.Running)
                 {
                     manager.RestartSavedWave(data.wave);
-                    SetRecoveryMessage("Rozbehnutú vlnu sa nepodarilo obnoviť. Tá istá vlna začína odznova; meny, budovy a pracovníci zostali zachovaní.");
+                    SetRecoveryMessage(GameText.Get("save_recovery_wave_restart", "Your wave could not be restored and will restart. Your currencies, buildings and workers have been preserved."));
                 }
-                else SetRecoveryMessage("Postup bol obnovený; nekompatibilné údaje hostí boli vyčistené.");
+                else SetRecoveryMessage(GameText.Get("save_recovery_guests_reset", "Your progress has been restored. Incompatible guest data has been cleared."));
                 Debug.LogWarning("Wave recovery: " + waveError, this);
             }
             retainedExtensions = data.extensions ?? new List<SaveExtension>();

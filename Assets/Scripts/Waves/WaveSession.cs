@@ -38,6 +38,14 @@ public sealed partial class WaveSession
     private readonly Dictionary<int, WaveNeed> pending = new();
     private readonly HashSet<int> inService = new();
     private readonly HashSet<int> inTransit = new();
+    // A slot is one scheduled need. Guest IDs are stable even if a rush inserts slots.
+    private readonly List<int> guestOwners = new();
+    private readonly Dictionary<NeedType, int> scheduledByType = new();
+    private readonly Dictionary<int, int> previousNeed = new();
+    private readonly Dictionary<int, int> nextNeed = new();
+    private int visitorsWithoutNeeds;
+    public int VisitorsArrived => visitorsArrived;
+    private int visitorsArrived;
     private int nextId;
     private bool endingArrivals;
     private bool guestReturnPending;
@@ -61,6 +69,58 @@ public int VipServedCount { get; private set; }
     // Docasne pravidlo pre testovanie: kazdy piaty host je VIP
     public int VipEveryNthGuest { get; set; } = 5;
     public int ScheduledCount => arrivals.Count;
+    public int ScheduledFor(NeedType type) => scheduledByType.TryGetValue(type, out int count) ? count : 0;
+    public int GuestTotal { get; private set; }
+    public int GuestsServed { get; private set; }
+    public event Action<int> VisitorArrived;
+
+    private int FirstNeedId => nextId - EmittedCount + 1;
+    public int GuestForNeed(int id)
+    {
+        int slot = id - FirstNeedId;
+        return slot >= 0 && slot < EmittedCount ? guestOwners[slot] : 0;
+    }
+    public bool IsFirstNeed(int id) => !previousNeed.ContainsKey(id);
+    public bool IsCurrentNeed(int id) =>
+        !previousNeed.TryGetValue(id, out int previous) || !pending.ContainsKey(previous);
+
+    public NeedType FollowingNeed(int id) => nextNeed.TryGetValue(id, out int next)
+        ? arrivals[next - FirstNeedId] : NeedType.None;
+
+    private void PlanGuests()
+    {
+        guestOwners.Clear();
+        GuestTotal = Math.Max(1, CurrentWave.guests);
+        GuestsServed = visitorsArrived = 0;
+        visitorsWithoutNeeds = Math.Max(0, GuestTotal - arrivals.Count);
+        int assigned = Math.Min(GuestTotal, arrivals.Count);
+        // Consecutive slots form balanced itineraries. First visits span the entire wave.
+        for (int i = 0; i < arrivals.Count; i++)
+            guestOwners.Add(1 + (int)((long)i * assigned / arrivals.Count));
+        LinkVisits();
+    }
+
+    private void LinkVisits()
+    {
+        scheduledByType.Clear();
+        previousNeed.Clear();
+        nextNeed.Clear();
+        var last = new Dictionary<int, int>();
+        for (int i = 0; i < guestOwners.Count; i++)
+        {
+            var type = arrivals[i];
+            scheduledByType[type] = ScheduledFor(type) + 1;
+            int id = FirstNeedId + i;
+            int owner = guestOwners[i];
+            if (last.TryGetValue(owner, out int previous))
+            {
+                previousNeed[id] = previous;
+                nextNeed[previous] = id;
+            }
+            last[owner] = id;
+        }
+    }
+
     public bool HoldArrivalsOpen { get; set; }
     public IEnumerable<WaveNeed> PendingNeeds => pending.Values;
     public WaveDefinition CurrentWave { get; private set; }
@@ -109,6 +169,7 @@ public int VipServedCount { get; private set; }
         ArrivalDuration = duration;
         Elapsed = 0;
         EmittedCount = 0;
+        PlanGuests();
         ArrivalsEnded = false;
         pending.Clear();
         inService.Clear();
@@ -179,6 +240,16 @@ public int VipServedCount { get; private set; }
 
         Elapsed = Math.Min(ArrivalDuration, Elapsed + deltaTime);
 
+        // Filtering unavailable buildings may leave some visitors without a service.
+        // They still visit the pier, but never generate synthetic needs or rewards.
+        while (visitorsArrived < visitorsWithoutNeeds &&
+               (visitorsArrived + 0.5) * ArrivalDuration / visitorsWithoutNeeds <= Elapsed)
+        {
+            GuestsServed++;
+            visitorsArrived++;
+            VisitorArrived?.Invoke(-visitorsArrived);
+        }
+
         if (arrivals.Count == 0 && Elapsed >= ArrivalDuration && !HoldArrivalsOpen)
         {
             ArrivalsEnded = true;
@@ -223,22 +294,31 @@ NeedArrived?.Invoke(need);
 
     public bool BeginService(int id)
     {
-        return State == WaveState.Running && pending.ContainsKey(id) && !inTransit.Contains(id) && inService.Add(id);
+        return State == WaveState.Running && pending.ContainsKey(id) && IsCurrentNeed(id) && !inTransit.Contains(id) && inService.Add(id);
     }
 
     public bool MarkInTransit(int id) => State == WaveState.Running && pending.ContainsKey(id)
         && !inService.Contains(id) && inTransit.Add(id);
 
-    public bool JoinQueue(int id) => State == WaveState.Running && inTransit.Remove(id);
+    public bool JoinQueue(int id) => State == WaveState.Running && IsCurrentNeed(id) && inTransit.Remove(id);
 
     /// <summary>SCRUM-22: sudden rush. `count` extra needs of one type arrive right now, on top of the schedule.
     /// They are inserted into the schedule so saving, S2 totals and the wave end all stay consistent.</summary>
     public int EmitRush(NeedType type, int count)
     {
         if (State != WaveState.Running || ArrivalsEnded || count <= 0 || type == NeedType.None) return 0;
+        // Insert both lists before notifying listeners. A rush can split an itinerary.
+        int lastOwner = 0;
+        foreach (int owner in guestOwners) lastOwner = Math.Max(lastOwner, owner);
+        GuestTotal += count;
         for (int i = 0; i < count; i++)
         {
-            arrivals.Insert(EmittedCount, type);
+            arrivals.Insert(EmittedCount + i, type);
+            guestOwners.Insert(EmittedCount + i, ++lastOwner);
+        }
+        LinkVisits();
+        for (int i = 0; i < count; i++)
+        {
             var need = new WaveNeed(++nextId, WaveNumber, arrivals[EmittedCount++], Elapsed);
             pending.Add(need.Id, need);
             NeedArrived?.Invoke(need);
@@ -263,6 +343,7 @@ public bool ResolveNeed(int id)
             pending.Remove(id);
 
             ServedCount++;
+            if (!nextNeed.ContainsKey(id)) GuestsServed++;
 
             servedByType.TryGetValue(
                 need.Type,

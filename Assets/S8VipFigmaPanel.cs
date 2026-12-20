@@ -155,7 +155,7 @@ public sealed class S8VipFigmaPanel : MonoBehaviour
             if (req == null) continue;
             bool done = completed.Contains(req.id);
             lines.Add((done ? "[x] " : "[ ] ") +
-                (string.IsNullOrWhiteSpace(req.description) ? req.id : req.description));
+                (string.IsNullOrWhiteSpace(req.description) ? req.id : GameText.Request(req)));
             if (req.bonus)
                 bonusCompleted = done;
             else
@@ -189,9 +189,9 @@ public sealed class S8VipFigmaPanel : MonoBehaviour
             perfectStay, lines, reputation, coins, energy, materials, resortValue);
 
         if (requestsAnswered != null)
-            requestsAnswered.text = requiredCompleted + "/" + requiredTotal + " Served";
+            requestsAnswered.text = GameText.Get("s8_requests_served", "{0}/{1} Served", requiredCompleted, requiredTotal);
         if (stayRating != null)
-            stayRating.text = rating + "/5 Stars";
+            stayRating.text = GameText.Get("s8_stars", "{0}/{1} Stars", rating, 5);
         Debug.Log("[S8] Showing saved VIP result: " + guest.displayName +
             ", satisfaction=" + Mathf.Clamp(satisfactionPercent, 0, 100) +
             "%, stars=" + rating + ". No additional rewards are granted.");
@@ -207,7 +207,7 @@ public sealed class S8VipFigmaPanel : MonoBehaviour
         claimSource = existingClaim;
         if (previewWatermark != null) previewWatermark.gameObject.SetActive(false);
         Apply(result.guestName, result.requiredCompleted, result.stars,
-            result.perfectStay, result.requirements,
+            result.perfectStay, GameText.SavedRequests(result.requirements),
             result.rewards.reputation, result.rewards.coins,
             result.rewards.energy, result.rewards.materials,
             result.rewards.resortValue);
@@ -252,10 +252,11 @@ public sealed class S8VipFigmaPanel : MonoBehaviour
         int energy, int materials, int resortValue)
     {
         if (guestHeading != null)
-            guestHeading.text = (string.IsNullOrWhiteSpace(guest) ? "VIP GUEST" : guest.ToUpperInvariant()) + "'S FEEDBACK";
-        if (requestsAnswered != null) requestsAnswered.text = answered + "/3 Served";
+            guestHeading.text = GameText.Get("s8_guest_feedback", "{0}'S FEEDBACK",
+                string.IsNullOrWhiteSpace(guest) ? GameText.Get("vip_guest_title", "VIP GUEST") : GameText.Guest(guest).ToUpperInvariant());
+        if (requestsAnswered != null) requestsAnswered.text = GameText.Get("s8_requests_served", "{0}/{1} Served", answered, 3);
         // VIP result currently has a star rating, not a separate percentage.
-        if (stayRating != null) stayRating.text = rating + "/5 Stars";
+        if (stayRating != null) stayRating.text = GameText.Get("s8_stars", "{0}/{1} Stars", rating, 5);
         if (requirements != null)
             requirements.text = requirementLines == null ? "" : string.Join("\n", requirementLines);
         if (perfectBanner != null) perfectBanner.SetActive(perfect);
@@ -265,11 +266,11 @@ public sealed class S8VipFigmaPanel : MonoBehaviour
                 if (stars[i] != null) stars[i].color = i < rating ? Gold : MutedStar;
         if (rewardRows != null && rewardRows.Length >= 5)
         {
-            SetRow(0, "+" + reputation.ToString("N0") + " Reputation");
-            SetRow(1, "+" + coins.ToString("N0") + " Coins");
-            SetRow(2, "+" + energy.ToString("N0") + " Energy");
-            SetRow(3, "+" + materials.ToString("N0") + " Materials");
-            SetRow(4, "+" + resortValue.ToString("N0") + " Resort Value");
+            SetRow(0, GameText.Get("reward_reputation", "+{0} Reputation", reputation.ToString("N0")));
+            SetRow(1, GameText.Get("reward_coins", "+{0} Coins", coins.ToString("N0")));
+            SetRow(2, GameText.Get("reward_energy", "+{0} Energy", energy.ToString("N0")));
+            SetRow(3, GameText.Get("reward_materials", "+{0} Materials", materials.ToString("N0")));
+            SetRow(4, GameText.Get("s5_resort_gain", "+{0} Resort Value", resortValue.ToString("N0")));
         }
     }
 
