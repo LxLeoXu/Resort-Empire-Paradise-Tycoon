@@ -76,10 +76,15 @@ public sealed partial class WaveManager : MonoBehaviour
         if (Session.State == WaveState.Running)
         {
             if (bottleneckPanel == null) bottleneckPanel = FindFirstObjectByType<WaveNeedsPanel>(FindObjectsInactive.Include);
-            foreach (var service in FindObjectsByType<BuildingService>(FindObjectsSortMode.None))
+            var services = BuildingService.All;   // tie isté ako FindObjectsByType<BuildingService>, bez hľadania v scéne
+            for (int i = 0; i < services.Count; i++)
+            {
+                var service = services[i];
+                if (!service.gameObject.activeInHierarchy) continue;
                 Session.UpdateBottleneck(service.Need, service.MaxWaitTime, service.QueueCount, Time.deltaTime,
                     bottleneckPanel != null ? bottleneckPanel.warningWaitTimeThreshold : 3f,
                     bottleneckPanel != null ? bottleneckPanel.warningDelay : 1.5f);
+            }
         }
         Session.Tick(Time.deltaTime);
     }
@@ -106,22 +111,23 @@ public sealed partial class WaveManager : MonoBehaviour
         WaveDefinition waveToRun = CalculateAdaptedWave(waveIndex, availableNeeds, logDetails: true);
 
         // Automatický násobič: 1. a 2. vlna 1.5x, každá ďalšia +0.25x (vynásobený prípadným tuningom)
-        float currentMult = GetWaveMultiplier(waveIndex + 1) * waveScaleMultiplier;
-
-        int sGuests = Mathf.Max(1, Mathf.RoundToInt(waveToRun.guests * currentMult));
-        int sRooms = waveToRun.rooms > 0 ? Mathf.Max(1, Mathf.RoundToInt(waveToRun.rooms * currentMult)) : 0;
-        int sDrinks = waveToRun.drinks > 0 ? Mathf.Max(1, Mathf.RoundToInt(waveToRun.drinks * currentMult)) : 0;
-        int sFood = waveToRun.food > 0 ? Mathf.Max(1, Mathf.RoundToInt(waveToRun.food * currentMult)) : 0;
-        int sRelax = waveToRun.relax > 0 ? Mathf.Max(1, Mathf.RoundToInt(waveToRun.relax * currentMult)) : 0;
-        int sOcean = waveToRun.oceanView > 0 ? Mathf.Max(1, Mathf.RoundToInt(waveToRun.oceanView * currentMult)) : 0;
-
-        waveToRun = new WaveDefinition(sGuests, sRooms, sDrinks, sFood, sRelax, sOcean);
+        float currentMult = WaveScale(waveIndex);
+        waveToRun = Scale(waveToRun, currentMult);
         lastExecutedWave = waveToRun;
 
         Debug.Log($"<color=cyan>[ŠTART VLNY {waveIndex + 1}]</color> Násobič vlny: {currentMult:0.00}× | Hostia: {waveToRun.guests} | Izby: {waveToRun.rooms}, Drinky: {waveToRun.drinks}, Jedlo: {waveToRun.food}");
 
         Session.StartWave(arrivalDuration, availableNeeds, waveToRun);
     }
+
+    // Násobič vlny s indexom waveIndex (0 = 1. vlna) vrátane tuningu
+    private float WaveScale(int waveIndex) => GetWaveMultiplier(waveIndex + 1) * waveScaleMultiplier;
+
+    private static int ScaleCount(int count, float mult) => count > 0 ? Mathf.Max(1, Mathf.RoundToInt(count * mult)) : 0;
+
+    private static WaveDefinition Scale(WaveDefinition wave, float mult) => new WaveDefinition(
+        Mathf.Max(1, Mathf.RoundToInt(wave.guests * mult)), ScaleCount(wave.rooms, mult), ScaleCount(wave.drinks, mult),
+        ScaleCount(wave.food, mult), ScaleCount(wave.relax, mult), ScaleCount(wave.oceanView, mult));
 
     public WaveDefinition CalculateAdaptedWave(int waveIndex, HashSet<NeedType> availableNeeds, bool logDetails = false)
     {
@@ -200,15 +206,18 @@ public sealed partial class WaveManager : MonoBehaviour
         return baseWave;
     }
 
-    public WaveDefinition GetUpcomingWave()
+    public WaveDefinition GetUpcomingWave() => GetUpcomingWave(GetBuiltBuildingNeeds());
+
+    public WaveDefinition GetUpcomingWave(HashSet<NeedType> availableNeeds)
     {
         if (Session == null || catalog == null) return null;
 
         int index = useTestWave ? testWaveNumber - 1 : Session.WaveNumber;
         if (index < 0 || index >= catalog.Count) return null;
 
-        HashSet<NeedType> availableNeeds = GetBuiltBuildingNeeds();
-        return CalculateAdaptedWave(index, availableNeeds, logDetails: false);
+        // Náhľad ukazuje počty tak, ako ich spustí StartWave (s násobičom vlny)
+        WaveDefinition wave = CalculateAdaptedWave(index, availableNeeds, logDetails: false);
+        return wave != null ? Scale(wave, WaveScale(index)) : null;
     }
 
     private void OnWaveFinishedInternal(int waveNumber)
@@ -249,7 +258,7 @@ public sealed partial class WaveManager : MonoBehaviour
     public HashSet<NeedType> GetBuiltBuildingNeeds()
     {
         HashSet<NeedType> availableNeeds = new HashSet<NeedType>();
-        BuildingInfo[] allBuildings = FindObjectsOfType<BuildingInfo>();
+        BuildingInfo[] allBuildings = FindObjectsByType<BuildingInfo>(FindObjectsSortMode.None);
 
         foreach (BuildingInfo building in allBuildings)
         {

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.Localization.Settings;
 
 [RequireComponent(typeof(CanvasGroup))]
 public class WaveNeedsPanel : MonoBehaviour
@@ -37,7 +36,6 @@ public class WaveNeedsPanel : MonoBehaviour
     private class NeedState
     {
         public int totalNeeded;
-        public int arrivedCount;
         public int servedCount;
         public BuildingService building;
         public NeedCardStatus status;
@@ -54,8 +52,6 @@ public class WaveNeedsPanel : MonoBehaviour
     private Vector2 ClosedPosition => new Vector2(openedPosition.x + panelRect.rect.width + 50f, openedPosition.y);
     private bool isCollapsed = false;
 
-    private int totalWaveNeeds;
-    private int totalServedNeeds;
 
     // SCRUM-92: Stav prechodu S2 -> S4.
     private bool waitingForClaim;
@@ -118,6 +114,8 @@ public class WaveNeedsPanel : MonoBehaviour
 
             waveManager.Session.NeedServed -= OnNeedServed;
             waveManager.Session.NeedServed += OnNeedServed;
+            waveManager.Session.VisitorArrived -= OnVisitorArrived;
+            waveManager.Session.VisitorArrived += OnVisitorArrived;
 
             waveManager.Session.ArrivalEnded -= OnArrivalEnded;
             waveManager.Session.ArrivalEnded += OnArrivalEnded;
@@ -168,6 +166,7 @@ public class WaveNeedsPanel : MonoBehaviour
             waveManager.Session.StateRestored -= OnStateRestored;
             waveManager.Session.WaveEnded -= OnWaveEnded;
             waveManager.Session.NeedArrived -= OnNeedArrived;
+            waveManager.Session.VisitorArrived -= OnVisitorArrived;
             waveManager.Session.NeedServed -= OnNeedServed;
             waveManager.Session.ArrivalEnded -= OnArrivalEnded;
         }
@@ -202,7 +201,7 @@ public class WaveNeedsPanel : MonoBehaviour
             if (status == state.status) continue;
             state.status = status;
             string buildingName = status == NeedCardStatus.Bottleneck || status == NeedCardStatus.Recovering
-                ? LocalizationSettings.StringDatabase.GetLocalizedString("GameTexts", $"building_{type}")
+                ? GameText.Building(type)
                 : string.Empty;
             card.ShowStatus(status, buildingName);
         }
@@ -215,7 +214,15 @@ public class WaveNeedsPanel : MonoBehaviour
         if (need == displayedComplaint || complaintRow == null || complaintText == null) return;
         displayedComplaint = need;
         if (need != NeedType.None)
-            complaintText.text = LocalizationSettings.StringDatabase.GetLocalizedString("GameTexts", $"s2_complaint_{need}");
+            complaintText.text = GameText.Get($"s2_complaint_{need}", need switch
+            {
+                NeedType.Rooms => "Check-in is taking too long.",
+                NeedType.Food => "We are still waiting for food.",
+                NeedType.Drinks => "Where are our drinks?",
+                NeedType.Relax => "The pool line is too long.",
+                NeedType.OceanView => "We are waiting for an ocean view.",
+                _ => string.Empty
+            });
         complaintRow.SetActive(need != NeedType.None);
     }
 
@@ -257,17 +264,9 @@ public class WaveNeedsPanel : MonoBehaviour
         }
 
         OnWaveStarted(session.WaveNumber);
-        totalServedNeeds = session.ServedCount;
         foreach (var entry in states)
         {
             entry.Value.servedCount = session.GetServedCount(entry.Key);
-            entry.Value.arrivedCount = entry.Value.servedCount;
-            foreach (var need in session.PendingNeeds) if (need.Type == entry.Key) entry.Value.arrivedCount++;
-            if (entry.Value.arrivedCount > entry.Value.totalNeeded)
-            {
-                totalWaveNeeds += entry.Value.arrivedCount - entry.Value.totalNeeded;
-                entry.Value.totalNeeded = entry.Value.arrivedCount;
-            }
             GetCard(entry.Key)?.UpdateProgress(entry.Value.servedCount, entry.Value.totalNeeded);
         }
         UpdateGuestsBadge();
@@ -285,9 +284,6 @@ public class WaveNeedsPanel : MonoBehaviour
         states.Clear();
         SetComplaint(NeedType.None);
 
-        totalServedNeeds = 0;
-        totalWaveNeeds = 0;
-
         panelRect.anchoredPosition = openedPosition;
         isCollapsed = false;
         if (overlayButton != null) overlayButton.gameObject.SetActive(true);
@@ -304,9 +300,6 @@ public class WaveNeedsPanel : MonoBehaviour
             }
         }
 
-        var waveDef =
-            waveManager.Session.GetCurrentWaveDefinition();
-
         foreach (var card in needCards)
         {
             if (card == null)
@@ -318,19 +311,14 @@ public class WaveNeedsPanel : MonoBehaviour
 
             if (isBuilt)
             {
-                int countForThisWave = waveDef != null
-                    ? waveDef.GetCount(card.needType)
-                    : 0;
+                int countForThisWave = waveManager.Session.ScheduledFor(card.needType);
 
                 states[card.needType] = new NeedState
                 {
                     totalNeeded = countForThisWave,
-                    arrivedCount = 0,
                     servedCount = 0,
                     building = builtNeeds[card.needType]
                 };
-
-                totalWaveNeeds += countForThisWave;
 
                 card.UpdateProgress(0, countForThisWave);
                 card.ShowStatus(NeedCardStatus.Ok, string.Empty);
@@ -344,12 +332,14 @@ public class WaveNeedsPanel : MonoBehaviour
         UpdateGuestsBadge();
     }
 
-    public void CollapsePanel()
-    {
-        if (waveManager == null || waveManager.Session == null || waveManager.Session.State != WaveState.Running)
-            return;
+    public void CollapsePanel() => TryCollapsePanel();
 
-        if (isCollapsed) return;
+    public bool TryCollapsePanel()
+    {
+        if (!isActiveAndEnabled || !canvasGroup.interactable || isCollapsed ||
+            waveManager == null || waveManager.Session == null || waveManager.Session.State != WaveState.Running)
+            return false;
+
         isCollapsed = true;
 
         if (overlayButton != null) overlayButton.gameObject.SetActive(false);
@@ -357,6 +347,7 @@ public class WaveNeedsPanel : MonoBehaviour
 
         if (slideCoroutine != null) StopCoroutine(slideCoroutine);
         slideCoroutine = StartCoroutine(AnimateSlide(ClosedPosition, true));
+        return true;
     }
 
     public void ExpandPanel()
@@ -422,13 +413,11 @@ public class WaveNeedsPanel : MonoBehaviour
     {
         if (states.TryGetValue(need.Type, out var state))
         {
-            state.arrivedCount++;
-
-            // SCRUM-22: a sudden rush brings more guests than the wave table says.
-            if (state.arrivedCount > state.totalNeeded)
+            // The whole rush is scheduled before its first arrival notification.
+            int scheduled = waveManager.Session.ScheduledFor(need.Type);
+            if (state.totalNeeded != scheduled)
             {
-                totalWaveNeeds += state.arrivedCount - state.totalNeeded;
-                state.totalNeeded = state.arrivedCount;
+                state.totalNeeded = scheduled;
                 UpdateGuestsBadge();
             }
 
@@ -452,7 +441,6 @@ public class WaveNeedsPanel : MonoBehaviour
         if (states.TryGetValue(need.Type, out var state))
         {
             state.servedCount++;
-            totalServedNeeds++;
 
             NeedCardUI card = GetCard(need.Type);
 
@@ -530,6 +518,8 @@ public class WaveNeedsPanel : MonoBehaviour
     // UI - POCET HOSTI / POTRIEB
     // =====================================
 
+    private void OnVisitorArrived(int id) => UpdateGuestsBadge();
+
     private void UpdateGuestsBadge()
     {
         if (guestsBadgeText == null ||
@@ -538,11 +528,12 @@ public class WaveNeedsPanel : MonoBehaviour
             return;
 
         string status = waveManager.Session.ArrivalsEnded
-            ? "All guests arrived"
-            : "Guests arriving...";
+            ? GameText.Get("s2_all_guests_arrived", "All guests arrived")
+            : GameText.Get("s2_guests_arriving", "Guests arriving...");
 
         guestsBadgeText.text =
-            $"{status}\nGUESTS: {totalServedNeeds}/{totalWaveNeeds}";
+            GameText.Get("s2_guests_status", "{0}\nGUESTS: {1}/{2}", status,
+                waveManager.Session.GuestsServed, waveManager.Session.GuestTotal);
     }
 
     private void OnArrivalEnded(int waveNumber)
@@ -552,8 +543,12 @@ public class WaveNeedsPanel : MonoBehaviour
 
     private NeedCardUI GetCard(NeedType type)
     {
-        return needCards.Find(
-            c => c != null && c.needType == type);
+        for (int i = 0; i < needCards.Count; i++)   // volá sa každý snímok pre každú potrebu: bez lambdy a jej alokácie
+        {
+            NeedCardUI c = needCards[i];
+            if (c != null && c.needType == type) return c;
+        }
+        return null;
     }
 
     // =====================================

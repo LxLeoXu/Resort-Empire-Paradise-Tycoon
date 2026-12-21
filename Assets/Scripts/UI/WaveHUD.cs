@@ -12,6 +12,7 @@ public sealed class WaveHUD : MonoBehaviour
     [SerializeField] private LocalizeStringEvent statusLocalization;
 
     private WaveSession session;
+    private ClaimRewards claim;
 
     private void OnEnable()
     {
@@ -36,6 +37,9 @@ public sealed class WaveHUD : MonoBehaviour
     private void Bind()
     {
         session.StateChanged += Refresh;
+        claim = ClaimRewards.FindOrdinaryClaim();
+        if (claim != null) claim.OnClaimed += RefreshStartButton;
+        if (manager.Guests != null) manager.Guests.TripFinished += RefreshStartButton;
         startWave.onClick.AddListener(manager.StartWave);
         Refresh();
     }
@@ -44,12 +48,21 @@ public sealed class WaveHUD : MonoBehaviour
     {
         if (session == null) return;
         session.StateChanged -= Refresh;
+        if (claim != null) claim.OnClaimed -= RefreshStartButton;
+        if (manager != null && manager.Guests != null) manager.Guests.TripFinished -= RefreshStartButton;
         startWave.onClick.RemoveListener(manager.StartWave);
+    }
+
+    private void RefreshStartButton()
+    {
+        // StartWave can reopen an unpaid result even while the boat is still at the pier.
+        bool busy = manager.Guests != null && manager.Guests.enabled && manager.Guests.TripInProgress;
+        startWave.interactable = session.CanStartWave && (!busy || (claim != null && claim.HasPendingReward));
     }
 
     private void Refresh()
     {
-        startWave.interactable = session.CanStartWave;
+        RefreshStartButton();
         startLocalization.StringReference.SetReference("GameTexts", "welcome_guests");
         statusLocalization.StringReference.SetReference("GameTexts", session.State == WaveState.Running
             ? "wave_in_progress" : session.CanStartWave ? "ready_for_guests" : "all_waves_complete");

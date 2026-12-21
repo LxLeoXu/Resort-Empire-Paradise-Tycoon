@@ -100,10 +100,30 @@ public sealed class GameState
             servedTotal += count.count;
         }
         if (servedTotal != wave.served || wave.nextId < wave.emitted) return false;
+        bool hasOwners = wave.guestOwners != null && wave.guestOwners.Count > 0;
+        int firstNeed = wave.nextId - wave.emitted + 1;
+        if (wave.visitorsArrived < 0 || wave.visitorsArrived > wave.visitorsWithoutNeeds) return false;
+        if (hasOwners)
+        {
+            if (wave.guestOwners.Count != wave.arrivals.Count) return false;
+            foreach (int owner in wave.guestOwners) if (owner <= 0) return false;
+            foreach (int id in ids) if (id < firstNeed) return false;
+        }
         var service = new HashSet<int>();
         foreach (int id in wave.inService) if (!ids.Contains(id) || !service.Add(id)) return false;
         var transit = new HashSet<int>();
         foreach (int id in wave.inTransit) if (!ids.Contains(id) || service.Contains(id) || !transit.Add(id)) return false;
+        if (hasOwners)
+        {
+            // A guest may have several pending stops but only one in a queue or seat.
+            var busy = new HashSet<int>();
+            for (int i = 0; i < wave.emitted; i++)
+            {
+                int id = firstNeed + i;
+                if (ids.Contains(id) && !busy.Add(wave.guestOwners[i]) && !transit.Contains(id))
+                    return false;
+            }
+        }
         foreach (var need in wave.arrivals) if (!ValidNeed(need)) return false;
         var buildingLevels = new Dictionary<string, int>();
         var assigned = new Dictionary<string, int>();
@@ -148,7 +168,7 @@ public sealed class GameState
             var guests = new HashSet<int>();
             foreach (var g in presentation.guests)
             {
-                if (g == null || !guests.Add(g.id) || !ValidNeed(g.need) || !Finite(g.position) || !Finite(g.destination) ||
+                if (g == null || !guests.Add(g.id) || !(g.id < 0 ? g.need == NeedType.None : ValidNeed(g.need)) || !Finite(g.position) || !Finite(g.destination) ||
                     g.waypoints == null || g.islandRoute == null || g.serviceApproach == null || g.disembarkSteps < 0 ||
                     !Finite(g.speed) || g.speed <= 0) return false;
                 foreach (var p in g.waypoints) if (!Finite(p)) return false;
@@ -156,7 +176,15 @@ public sealed class GameState
                 foreach (var p in g.serviceApproach) if (!Finite(p)) return false;
             }
             if (wave.state == WaveState.Running)
-                foreach (int id in ids) if (!guests.Contains(id)) return false;
+            {
+                foreach (int id in ids)
+                    if (!guests.Contains(hasOwners ? wave.guestOwners[id - firstNeed] : id)) return false;
+                if (hasOwners)
+                    for (int i = 0; i < wave.emitted; i++)
+                        if (!guests.Contains(wave.guestOwners[i])) return false;
+                for (int i = 1; i <= wave.visitorsArrived; i++)
+                    if (!guests.Contains(-i)) return false;
+            }
         }
         return true;
     }
@@ -214,11 +242,13 @@ public sealed class QueueWaitSave
     public bool boostUsed;
     public bool hasManager;
 }
-[Serializable] public sealed class WorkerSave { public string buildingId; }
+[Serializable] public sealed class WorkerSave { public bool purchased; public string buildingId; }
 [Serializable] public sealed class WaveSave
 {
     public WaveState state; public int number, nextId, emitted, served;
     public int vipServed, vipEveryNthGuest;
+    public List<int> guestOwners = new();
+    public int visitorsWithoutNeeds, visitorsArrived;
     public bool hasVipState; // Missing in legacy saves; keep the existing default cadence for those.
     public double duration, elapsed; public bool arrivalsEnded, holdArrivals, guestReturnPending;
     public WaveDefinition definition;
@@ -231,7 +261,7 @@ public sealed class QueueWaitSave
 [Serializable] public sealed class GuestSave
 {
     public int id; public NeedType need; public Vector3 position, destination; public float speed;
-    public bool returning, disembarked, boarded, waiting; public int disembarkSteps;
+    public bool returning, disembarked, boarded, waiting, vip; public int disembarkSteps;
     public List<Vector3> waypoints = new(), islandRoute = new(), serviceApproach = new();
 }
 [Serializable] public sealed class GuestPresentationSave

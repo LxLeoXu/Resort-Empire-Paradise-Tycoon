@@ -63,8 +63,6 @@ public class BuildingClickHandler : MonoBehaviour
 
     private void OnBuildingClicked()
     {
-        Debug.Log($"<color=green>[KLIK FUNGUJE!]</color> Ťukol si na budovu: {(buildingInfo != null ? buildingInfo.buildingName : gameObject.name)}");
-
         if (buildingInfo == null || !buildingInfo.isBuilt)
         {
             Debug.LogWarning("Budova buď nemá BuildingInfo, alebo ešte nie je postavená!");

@@ -343,6 +343,482 @@ MonoBehaviour:
     m_Key: s5_royal
     m_Metadata:
       m_Items: []
+  - m_Id: 17420335136628736
+    m_Key: tut_welcome
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191154688
+    m_Key: tut_needs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191154689
+    m_Key: tut_pick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191154690
+    m_Key: tut_drop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191154691
+    m_Key: tut_close_staff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191154692
+    m_Key: tut_serve
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191154693
+    m_Key: tut_claim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191154694
+    m_Key: tut_upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191154695
+    m_Key: tut_continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191154696
+    m_Key: tut_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191154697
+    m_Key: tut_skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191154698
+    m_Key: tut_skip_question
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191154699
+    m_Key: tut_skip_yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191154700
+    m_Key: tut_skip_no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191155100
+    m_Key: s5_select_building
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191155101
+    m_Key: s5_staff_building
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191155102
+    m_Key: s5_worker_limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191155103
+    m_Key: s5_hire_worker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191155104
+    m_Key: s5_manager_coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191155105
+    m_Key: s5_no_manager
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191155106
+    m_Key: s5_staff_hired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17420335191155107
+    m_Key: s5_pay_gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19046058003783680
+    m_Key: s5_worker_count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19328683058651136
+    m_Key: s3_manager_note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224438190080
+    m_Key: s3_hint_pick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493248
+    m_Key: s3_hint_target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493249
+    m_Key: s3_hint_full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493250
+    m_Key: WaveSatisfaction_Label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493251
+    m_Key: common_claim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493252
+    m_Key: common_claim_rewards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493253
+    m_Key: common_hired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493254
+    m_Key: common_speed_up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493255
+    m_Key: common_ignore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493256
+    m_Key: common_not_enough_energy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493257
+    m_Key: common_resort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493258
+    m_Key: resource_coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493259
+    m_Key: reward_coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493260
+    m_Key: reward_energy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493261
+    m_Key: reward_materials
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493262
+    m_Key: reward_reputation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493263
+    m_Key: reward_gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493264
+    m_Key: role_worker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493265
+    m_Key: role_manager
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493266
+    m_Key: role_butler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493267
+    m_Key: role_captain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493268
+    m_Key: building_spa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493269
+    m_Key: building_bungalow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493270
+    m_Key: building_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493271
+    m_Key: building_move_worker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493272
+    m_Key: building_upgrade_hire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493273
+    m_Key: building_recovering
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493274
+    m_Key: s2_satisfaction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493275
+    m_Key: s2_all_guests_arrived
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493276
+    m_Key: s2_guests_arriving
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493277
+    m_Key: s2_guests_status
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493278
+    m_Key: s2_energy_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493279
+    m_Key: s3_assign_staff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493280
+    m_Key: s4_wave_complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493281
+    m_Key: s4_performance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493282
+    m_Key: s4_guests_served
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493283
+    m_Key: s4_rewards_earned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493284
+    m_Key: s5_staff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493285
+    m_Key: s5_workers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493286
+    m_Key: s5_vip_specialist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493287
+    m_Key: s5_hire_role
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493288
+    m_Key: vip_guest_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493289
+    m_Key: vip_guest_travel_blogger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493290
+    m_Key: vip_request
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493291
+    m_Key: vip_maybe_later
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493292
+    m_Key: vip_decline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493293
+    m_Key: vip_open_requests
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493294
+    m_Key: vip_requests_progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493295
+    m_Key: vip_request_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493296
+    m_Key: vip_request_cost_completed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493297
+    m_Key: vip_request_welcome_basket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493298
+    m_Key: vip_request_room_preparation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493299
+    m_Key: vip_request_photo_spot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493300
+    m_Key: vip_request_local_souvenirs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493301
+    m_Key: vip_role_cap_no_star
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493302
+    m_Key: vip_energy_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493303
+    m_Key: s8_visit_complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493304
+    m_Key: s8_perfect_bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493305
+    m_Key: s8_guest_feedback
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493306
+    m_Key: s8_requests_answered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493307
+    m_Key: s8_stay_rating
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493308
+    m_Key: s8_requests_served
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493309
+    m_Key: s8_stars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493310
+    m_Key: s8_premium_rewards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493311
+    m_Key: s8_vip_rating
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493312
+    m_Key: s8_visit_completed_message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493313
+    m_Key: s9_adds_demand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493314
+    m_Key: s9_demand_relax
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493315
+    m_Key: s9_demand_ocean_view
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493316
+    m_Key: s9_demand_vip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493317
+    m_Key: s9_locked_reputation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493318
+    m_Key: s9_locked_between_waves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493319
+    m_Key: s9_unlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493320
+    m_Key: daily_reward_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493321
+    m_Key: daily_reward_tomorrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493322
+    m_Key: rush_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493323
+    m_Key: rush_move_worker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493324
+    m_Key: rush_already_sped_up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493325
+    m_Key: next_wave_summary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493326
+    m_Key: quit_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493327
+    m_Key: quit_confirmation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493328
+    m_Key: quit_button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493329
+    m_Key: save_recovery_new_game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493330
+    m_Key: save_recovery_corrupted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493331
+    m_Key: save_recovery_wave_restart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493332
+    m_Key: save_recovery_guests_reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493333
+    m_Key: s8_required_fulfilled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493334
+    m_Key: s8_perfect_stay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493335
+    m_Key: s8_stay_complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493336
+    m_Key: resource_energy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493337
+    m_Key: resource_reputation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493338
+    m_Key: resource_materials
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493339
+    m_Key: resource_stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493340
+    m_Key: resource_gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19374224509493341
+    m_Key: resource_resort_value
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

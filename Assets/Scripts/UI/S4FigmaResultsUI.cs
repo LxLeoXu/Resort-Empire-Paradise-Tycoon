@@ -1,9 +1,6 @@
-using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using System.Globalization;
-using UnityEngine.Localization.Settings;
 
 public partial class S4FigmaResultsUI : MonoBehaviour
 {
@@ -103,7 +100,8 @@ public partial class S4FigmaResultsUI : MonoBehaviour
         string positiveFeedback = null,
         string negativeFeedback = null,
         bool restoreExistingReward = false,
-        int vipServed = 0)
+        int vipServed = 0,
+        int? servedNeeds = null)
     {
         if (waveId < 0)
             return false;
@@ -129,6 +127,8 @@ public partial class S4FigmaResultsUI : MonoBehaviour
         }
 
         int guests = Mathf.Max(0, servedGuests);
+        // Keep rewards and the coin breakdown based on completed services.
+        int rewardNeeds = Mathf.Max(0, servedNeeds ?? servedGuests);
 
         int satisfaction = Mathf.Clamp(
             satisfactionPercent,
@@ -137,7 +137,7 @@ public partial class S4FigmaResultsUI : MonoBehaviour
 
         WaveRewardsData calculated =
             WaveRewardCalculator.CalculateRewards(
-                guests,
+                rewardNeeds,
                 satisfaction);
 
         int currentEnergy =
@@ -187,6 +187,12 @@ public partial class S4FigmaResultsUI : MonoBehaviour
                 : guests.ToString();
         }
 
+        if (!IsVipVariant)
+        {
+            SetWaveHeadings();
+            SetNamedText("SatisfactionLabel", GetWaveSatisfactionLabel());
+        }
+
         if (satisfactionText != null)
             satisfactionText.text = satisfaction + "%";
 
@@ -195,27 +201,27 @@ public partial class S4FigmaResultsUI : MonoBehaviour
 
         if (coinsRewardText != null)
             coinsRewardText.text =
-                "+" + rewards.coins + " Coins";
+                GameText.Get("reward_coins", "+{0} Coins", rewards.coins);
             // SCRUM-531: Rozpis musi zodpovedat pripravenej odmene.
 ShowCoinsBreakdown(
-    guests,
+    rewardNeeds,
     satisfaction,
     rewards.coins);
 
         if (energyRewardText != null)
-            energyRewardText.text = "+" + rewards.energy + " Energy";
+            energyRewardText.text = GameText.Get("reward_energy", "+{0} Energy", rewards.energy);
 
         if (resortValueRewardText != null)
             resortValueRewardText.text =
-                "+" + rewards.resortValue + " Resort Value";
+                GameText.Get("s5_resort_gain", "+{0} Resort Value", rewards.resortValue);
 
         if (materialsRewardText != null)
             materialsRewardText.text =
-                "+" + rewards.materials + " Materials";
+                GameText.Get("reward_materials", "+{0} Materials", rewards.materials);
 
         if (reputationRewardText != null)
             reputationRewardText.text =
-                "+" + rewards.reputation + " Reputation";
+                GameText.Get("reward_reputation", "+{0} Reputation", rewards.reputation);
 
         ShowGemReward(rewards.gems);
         UpdateStars(satisfaction);
@@ -236,6 +242,18 @@ ShowCoinsBreakdown(
 
         return true;
     }
+
+    private void SetWaveHeadings()
+    {
+        SetNamedText("TitleText", GameText.Get("s4_wave_complete", "WAVE COMPLETE!"));
+        SetNamedText("PerformanceTitle", GameText.Get("s4_performance", "PERFORMANCE"));
+        SetNamedText("GuestsLabel", GameText.Get("s4_guests_served", "Guests Served"));
+        SetNamedText("RewardsTitle", GameText.Get("s4_rewards_earned", "REWARDS EARNED"));
+    }
+
+    private static string GetWaveSatisfactionLabel() =>
+        GameText.Get("WaveSatisfaction_Label", "Wave Satisfaction");
+
 // SCRUM-531 + SCRUM-532 + SCRUM-533
 private void ShowCoinsBreakdown(
     int servedNeeds,
@@ -287,37 +305,7 @@ private void ShowCoinsBreakdown(
         }
         : new object[] { actualCoins };
 
-    string template = fallback;
-
-    try
-    {
-        string localized = LocalizationSettings.StringDatabase
-            .GetLocalizedString("GameTexts", key);
-
-        if (!string.IsNullOrWhiteSpace(localized))
-            template = localized;
-    }
-    catch (Exception exception)
-    {
-        Debug.LogWarning(
-            "[S4 Coins Breakdown] Localization: " +
-            exception.Message);
-    }
-
-    try
-    {
-        coinsBreakdownText.text = string.Format(
-            CultureInfo.CurrentCulture,
-            template,
-            arguments);
-    }
-    catch (FormatException)
-    {
-        coinsBreakdownText.text = string.Format(
-            CultureInfo.CurrentCulture,
-            fallback,
-            arguments);
-    }
+    coinsBreakdownText.text = GameText.Get(key, fallback, arguments);
 }
     private void UpdateStars(int satisfaction)
     {
@@ -372,6 +360,8 @@ private void ShowCoinsBreakdown(
             claimRewards.PrepareVipDisplayOnly();
 
         // The fallback reuses S4: ordinary-wave rows must not leak into VIP results.
+        if (!IsVipVariant) SetWaveHeadings();
+        SetNamedText("SatisfactionLabel", GameText.Get("s8_vip_rating", "VIP rating"));
         if (coinsBreakdownText != null) coinsBreakdownText.gameObject.SetActive(false);
         if (gemsRewardText != null) gemsRewardText.gameObject.SetActive(false);
 
@@ -381,7 +371,7 @@ private void ShowCoinsBreakdown(
         if (satisfactionText != null)
             satisfactionText.text = $"{satisfactionPercent}%";
 
-        SetFeedback(statusLine1Text, "VIP Visit Completed!");
+        SetFeedback(statusLine1Text, GameText.Get("s8_visit_completed_message", "VIP Visit Completed!"));
         SetFeedback(statusLine2Text, null);
 
         int coins = 0, energy = 0, resort = 0, materials = 0, reputation = 0;
@@ -400,11 +390,11 @@ private void ShowCoinsBreakdown(
             }
         }
 
-        if (coinsRewardText != null) coinsRewardText.text = $"+{coins} Coins";
-        if (energyRewardText != null) energyRewardText.text = $"+{energy} Energy";
-        if (resortValueRewardText != null) resortValueRewardText.text = $"+{resort} Resort Value";
-        if (materialsRewardText != null) materialsRewardText.text = $"+{materials} Materials";
-        if (reputationRewardText != null) reputationRewardText.text = $"+{reputation} Reputation";
+        if (coinsRewardText != null) coinsRewardText.text = GameText.Get("reward_coins", "+{0} Coins", coins);
+        if (energyRewardText != null) energyRewardText.text = GameText.Get("reward_energy", "+{0} Energy", energy);
+        if (resortValueRewardText != null) resortValueRewardText.text = GameText.Get("s5_resort_gain", "+{0} Resort Value", resort);
+        if (materialsRewardText != null) materialsRewardText.text = GameText.Get("reward_materials", "+{0} Materials", materials);
+        if (reputationRewardText != null) reputationRewardText.text = GameText.Get("reward_reputation", "+{0} Reputation", reputation);
 
         if (starImages != null)
         {

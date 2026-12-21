@@ -44,7 +44,8 @@ public class BuildingInfo : MonoBehaviour
     [Header("Need")]
     public NeedType offeredNeed;
 
-    public bool IsSpa => isSpa || HasSpaWord(buildingName) || HasSpaWord(saveKey);
+    public bool IsSpa => isSpa || SpaWord(buildingName, ref spaNameChecked, ref spaNameHit)
+                              || SpaWord(saveKey, ref spaKeyChecked, ref spaKeyHit);
     public int EffectiveMaxLevel => IsSpa ? 1 : MaxLevel;
 
     // Kapacita miest podľa Build dokumentu (3 -> 5 -> 7 -> 7 -> 10)
@@ -224,6 +225,20 @@ public class BuildingInfo : MonoBehaviour
         Array.Resize(ref arr, expectedLength);
         for (int i = oldLen; i < expectedLength; i++)
             arr[i] = defaultFor1BasedLevel(i + 1);
+    }
+
+    // IsSpa sa číta každý snímok (BuildingLevels.Update): slovo "spa" sa hľadá znova, len keď sa reťazec zmení.
+    private string spaNameChecked, spaKeyChecked;
+    private bool spaNameHit, spaKeyHit;
+
+    private static bool SpaWord(string value, ref string checkedValue, ref bool hit)
+    {
+        if (!ReferenceEquals(value, checkedValue))
+        {
+            checkedValue = value;
+            hit = HasSpaWord(value);
+        }
+        return hit;
     }
 
     private static bool HasSpaWord(string value)

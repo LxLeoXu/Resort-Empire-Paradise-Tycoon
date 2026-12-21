@@ -16,10 +16,13 @@ public class WorkerCardUI : MonoBehaviour, IPointerDownHandler, IBeginDragHandle
     private TMP_Text buildingName;
     private GameObject noManagerBadge;
     private Button hireButton;
-    private TMP_Text hireText;
+    private TMP_Text hireText, gemHireText;
+    private Button gemHireButton;
     private GameObject managerBadge;
     private TMP_Text managerBadgeText;
     private Transform workerBadge;
+    private Image managerPortrait;
+    private TMP_Text managerName, managerNote;
 
     private readonly List<Image> slotIcons = new();
     private Sprite occupiedSprite;
@@ -48,6 +51,26 @@ public class WorkerCardUI : MonoBehaviour, IPointerDownHandler, IBeginDragHandle
         {
             hireButton = noManagerBadge.GetComponent<Button>() ?? noManagerBadge.AddComponent<Button>();
             hireButton.targetGraphic = noManagerBadge.GetComponent<Image>();
+            var gemBadge = transform.Find("ManagerGemPrice");
+            if (gemBadge == null)
+            {
+                var rect = (RectTransform)noManagerBadge.transform;
+                var copy = Instantiate(noManagerBadge, transform);
+                copy.name = "ManagerGemPrice";
+                gemBadge = copy.transform;
+                float height = rect.rect.height;
+                rect.sizeDelta -= new Vector2(0f, height * .45f);
+                rect.anchoredPosition += Vector2.up * height * .22f;
+                var gemRect = (RectTransform)gemBadge;
+                gemRect.sizeDelta -= new Vector2(0f, height * .57f);
+                gemRect.anchoredPosition -= Vector2.up * height * .29f;
+            }
+            gemHireButton = gemBadge.GetComponent<Button>();
+            gemHireText = gemBadge.GetComponentInChildren<TMP_Text>(true);
+            gemHireButton.onClick.AddListener(() =>
+            {
+                if (cardBuilding != null && cardBuilding.TryHireManager(ResourceType.Gems)) RefreshManager();
+            });
             hireButton.onClick.AddListener(HireManager);
             hireText = noManagerBadge.GetComponentInChildren<TMP_Text>(true);
         }
@@ -55,6 +78,9 @@ public class WorkerCardUI : MonoBehaviour, IPointerDownHandler, IBeginDragHandle
         if (managerBadge != null)
             managerBadgeText = managerBadge.GetComponentInChildren<TMP_Text>(true);
         workerBadge = transform.Find("WorkerBadge");
+        managerPortrait = transform.Find("ManagerPortrait")?.GetComponent<Image>();
+        managerName = transform.Find("ManagerName")?.GetComponent<TMP_Text>();
+        managerNote = transform.Find("ManagerNote")?.GetComponent<TMP_Text>();
 
         if (workerBadge != null)
         {
@@ -79,7 +105,7 @@ public class WorkerCardUI : MonoBehaviour, IPointerDownHandler, IBeginDragHandle
         var info = building.GetComponentInChildren<BuildingInfo>(true);
         if (buildingName != null)
             buildingName.text = info != null && !string.IsNullOrEmpty(info.buildingName)
-                ? info.buildingName
+                ? GameText.Building(info.offeredNeed, info.buildingName)
                 : building.name.Replace("(Clone)", string.Empty).Trim();
 
         if (buildingIcon != null && info != null && info.buildingIcon != null)
@@ -139,18 +165,30 @@ public class WorkerCardUI : MonoBehaviour, IPointerDownHandler, IBeginDragHandle
         bool hired = cardBuilding.HasManager;
         if (managerBadge != null) managerBadge.SetActive(hired);
         if (noManagerBadge != null) noManagerBadge.SetActive(!hired && offer != null);
-        var label = hired ? managerBadgeText : hireText;
-        if (offer != null && label != null)
+        if (gemHireButton != null) gemHireButton.gameObject.SetActive(!hired && offer != null);
+        if (offer != null)
         {
-            label.enableAutoSizing = true;
-            label.fontSizeMin = 12;
-            label.text = offer.GetHireLabel(hired);
+            if (hireText != null) hireText.text = offer.coinPrice.ToString();
+            if (gemHireText != null) gemHireText.text = offer.gemPrice.ToString();
         }
+        if (managerPortrait != null)
+        {
+            managerPortrait.sprite = offer?.portrait;
+            managerPortrait.gameObject.SetActive(managerPortrait.sprite != null);
+        }
+        if (managerName != null)
+            managerName.text = offer != null ? GameText.Role(offer.displayName) : GameText.Get("s5_no_manager", "No manager available");
+        if (managerNote != null)
+            managerNote.text = offer != null
+                ? GameText.Get("s3_manager_note", "Manager, \u00d7{0:0.##} speed", offer.speedMultiplier)
+                : string.Empty;
         Update();
     }
 
     private void Update()
     {
+        if (gemHireButton != null)
+            gemHireButton.interactable = cardBuilding != null && cardBuilding.CanHireManagerWith(ResourceType.Gems);
         if (hireButton != null)
             hireButton.interactable = cardBuilding != null && cardBuilding.CanHireManager;
     }

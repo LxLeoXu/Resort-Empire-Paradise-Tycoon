@@ -82,10 +82,13 @@ public sealed partial class WaveSession
     public void UpdateBottleneck(NeedType type, float oldestWait, float deltaTime, float threshold, float delay)
         => UpdateBottleneck(type, oldestWait, 0, deltaTime, threshold, delay);
 
+    // Enum.IsDefined by každý snímok pre každú budovu alokoval (boxing).
+    private static readonly HashSet<NeedType> DefinedNeeds = new HashSet<NeedType>((NeedType[])Enum.GetValues(typeof(NeedType)));
+
     public void UpdateBottleneck(NeedType type, float oldestWait, int queueCount, float deltaTime,
         float threshold, float delay, float regrowSeconds = 3f)
     {
-        if (State != WaveState.Running || type == NeedType.None || !Enum.IsDefined(typeof(NeedType), type) ||
+        if (State != WaveState.Running || type == NeedType.None || !DefinedNeeds.Contains(type) ||
             !Finite(oldestWait) || !Finite(deltaTime) || !Finite(threshold) || !Finite(delay) || deltaTime <= 0) return;
         if (!bottlenecks.TryGetValue(type, out var state)) bottlenecks[type] = state = new BottleneckSave { type = type };
         state.currentWait = oldestWait;

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -10,6 +11,10 @@ public class WorkerAssignUI : MonoBehaviour
     [SerializeField] private Transform cardsContainer;
     [SerializeField] private WorkerCardUI cardTemplate;
     [SerializeField] private bool closeAfterMove = false;
+
+    [Header("Pokyn pod nadpisom")]
+    [Tooltip("Text pod nadpisom, ktorý hovorí, čo má hráč urobiť (inak sa nájde Window/Hint).")]
+    [SerializeField] private TMP_Text hintText;
 
     [Header("Animácia Unroll (Okno)")]
     [Tooltip("Sem môžeš pretiahnuť objekt Window (inak sa nájde sám).")]
@@ -66,6 +71,9 @@ public class WorkerAssignUI : MonoBehaviour
         if (cardsContainer == null)
             cardsContainer = transform.Find("Window/BuildingCards");
 
+        if (hintText == null)
+            hintText = transform.Find("Window/Hint")?.GetComponent<TMP_Text>();
+
         if (cardTemplate == null && cardsContainer != null)
             cardTemplate = cardsContainer.GetComponentInChildren<WorkerCardUI>(true);
 
@@ -88,7 +96,7 @@ public class WorkerAssignUI : MonoBehaviour
         dragAvatar.transform.SetParent(transform, false);
 
         dragAvatarRect = dragAvatar.GetComponent<RectTransform>();
-        dragAvatarRect.sizeDelta = new Vector2(46f, 46f);
+        dragAvatarRect.sizeDelta = new Vector2(96f, 96f);
 
         dragAvatarImage = dragAvatar.GetComponent<Image>();
         dragAvatarImage.raycastTarget = false;
@@ -213,6 +221,31 @@ public class WorkerAssignUI : MonoBehaviour
             if (active)
                 cardPool[i].Bind(buildings[i], selectedSourceBuilding, roster, this);
         }
+
+        UpdateHint(buildings);
+    }
+
+    // Pokyn pod nadpisom podľa stavu: nič nie je vybraté / pracovník je vybratý / nikam sa nedá presunúť.
+    private void UpdateHint(List<BuildingService> buildings)
+    {
+        if (hintText == null) return;
+
+        bool freeSpot = false;
+        foreach (var b in buildings)
+        {
+            if (b == null || b == selectedSourceBuilding) continue;
+            if (roster.CountIn(b) < b.MaxWorkers) { freeSpot = true; break; }
+        }
+
+        string key = !freeSpot ? "s3_hint_full"
+            : selectedSourceBuilding != null ? "s3_hint_target"
+            : "s3_hint_pick";
+        hintText.text = GameText.Get(key, key switch
+        {
+            "s3_hint_full" => "No free spot to move to. Upgrade a building for more spots.",
+            "s3_hint_target" => "Now tap a building with a free spot.",
+            _ => "Tap a worker, then tap a building with a free spot to move them."
+        });
     }
 
     // =====================================================

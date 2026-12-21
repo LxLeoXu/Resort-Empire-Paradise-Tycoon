@@ -43,11 +43,11 @@ public class WorkerRelocationFeedbackUI : MonoBehaviour
         BuildingInfo info = destination.GetComponentInChildren<BuildingInfo>(true);
 
         string buildingName = info != null && !string.IsNullOrEmpty(info.buildingName)
-            ? info.buildingName
+            ? GameText.Building(info.offeredNeed, info.buildingName)
             : destination.name;
 
         if (messageText != null)
-            messageText.text = buildingName + " is catching up";
+            messageText.text = GameText.Get("s2_catching_up", "{0} is catching up", buildingName);
 
         messageRoot.SetActive(true);
 

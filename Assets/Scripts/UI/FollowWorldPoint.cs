@@ -5,7 +5,6 @@ using UnityEngine;
 /// building at any resolution while keeping its constant pixel size. Put it on the element's RectTransform in a
 /// Screen Space - Overlay canvas.
 /// </summary>
-[ExecuteAlways]
 [RequireComponent(typeof(RectTransform))]
 public class FollowWorldPoint : MonoBehaviour
 {

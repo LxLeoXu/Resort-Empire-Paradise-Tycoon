@@ -1,7 +1,6 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.Localization.Settings;
 
 [RequireComponent(typeof(LayoutElement))]
 public class NeedCardUI : MonoBehaviour
@@ -15,6 +14,10 @@ public class NeedCardUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI countText;
     [SerializeField] private Slider progressSlider;
     [SerializeField] private Image workerIndicator;
+
+    [Header("Prémiová potreba (SCRUM-549)")]
+    [Tooltip("Objekt s označením Premium (tag/ikona + text). Ukáže sa len pri Ocean View. Vypnutý ho nechaj v prefabe.")]
+    [SerializeField] private GameObject premiumBadge;
 
     [Header("Varovanie (Bottleneck)")]
     [SerializeField] private GameObject warningBox;
@@ -55,6 +58,7 @@ public class NeedCardUI : MonoBehaviour
 
     private void Awake()
     {
+        if (titleText != null) titleText.text = GameText.Need(needType);
         if (warningBox != null)
             warningIcon = warningBox.transform.Find("Icon")?.GetComponent<Image>();
         cardButton = GetComponent<Button>();
@@ -76,9 +80,11 @@ public class NeedCardUI : MonoBehaviour
         }
         if (speedUpHint != null)
         {
-            speedUpHint.text = speedUpHintMessage;
+            speedUpHint.text = GameText.Get("s2_energy_hint", speedUpHintMessage);
             speedUpHint.gameObject.SetActive(false);
         }
+
+        RefreshPremiumBadge();
     }
 
     private void Update()
@@ -126,12 +132,21 @@ public class NeedCardUI : MonoBehaviour
     {
         needType = type;
         service = null;
-        if (titleText != null) titleText.text = displayName;
+        if (titleText != null) titleText.text = GameText.Need(type);
         if (iconImage != null && icon != null) iconImage.sprite = icon;
+
+        RefreshPremiumBadge();
 
         ShowStatus(NeedCardStatus.Ok, string.Empty);
         UpdateProgress(0, 0);
         SetWorkerPresent(false);
+    }
+
+    // Ocean View je prémiová potreba (vyššia váha v spokojnosti vlny).
+    private void RefreshPremiumBadge()
+    {
+        if (premiumBadge != null)
+            premiumBadge.SetActive(needType == NeedType.OceanView);
     }
 
     public void UpdateProgress(int served, int total)
@@ -173,21 +188,18 @@ public class NeedCardUI : MonoBehaviour
             warningText.color = color;
             warningText.text = status switch
             {
-                NeedCardStatus.Full => Localize("s2_full"),
-                NeedCardStatus.NoWorker => Localize("s2_no_worker"),
-                _ => Localize("s2_waiting_too_long", buildingName)
+                NeedCardStatus.Full => GameText.Get("s2_full", "Full - upgrade after wave"),
+                NeedCardStatus.NoWorker => GameText.Get("s2_no_worker", "No worker - assign staff"),
+                _ => GameText.Get("s2_waiting_too_long", "{0} Waiting Too Long", buildingName)
             };
         }
         if ((recovering || satisfied) && recoveringText != null)
         {
             recoveringText.color = color;
-            recoveringText.text = satisfied ? Localize("s2_satisfied") : Localize("s2_catching_up", buildingName);
+            recoveringText.text = satisfied ? GameText.Get("s2_satisfied", "SATISFIED") : GameText.Get("s2_catching_up", "{0} is catching up", buildingName);
         }
         SetCardHeight(status == NeedCardStatus.Ok ? normalHeight : warningHeight);
     }
-
-    private static string Localize(string key, params object[] args)
-        => LocalizationSettings.StringDatabase.GetLocalizedString("GameTexts", key, args);
 
     private void SetCardHeight(float height)
     {

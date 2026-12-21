@@ -21,6 +21,13 @@ public enum VipRequiredRole
     Spa = 20
 }
 
+public enum VipDifficulty
+{
+    Easy = 0,
+    Medium = 1,
+    Hard = 2
+}
+
 [Serializable]
 public sealed class VipRequirement
 {
@@ -60,9 +67,40 @@ public sealed class VipGuestDefinition : ScriptableObject
     public string guestId = "travel-blogger";
     public string displayName = "Travel Blogger";
     public Sprite portrait;
+
+    [Header("Obtiažnosť (S6 karta)")]
+    public VipDifficulty difficulty = VipDifficulty.Easy;
+
     public List<VipRequirement> requirements = new();
     public List<VipReward> rewards = new();
     public List<VipReward> bonusRewards = new();
+
+    /// <summary>
+    /// Rozsah odmeny pre jeden zdroj (napr. mince) pre kartu S6.
+    /// min = splnené len povinné požiadavky, max = aj bonusová (Perfect Stay).
+    /// Rovnaké čísla ako výsledok na S8 (rewards + bonusRewards).
+    /// </summary>
+    public void GetRewardRange(ResourceType resource, out int min, out int max)
+    {
+        min = SumRewards(rewards, resource);
+        max = min + SumRewards(bonusRewards, resource);
+    }
+
+    private static int SumRewards(List<VipReward> list, ResourceType resource)
+    {
+        int total = 0;
+
+        if (list == null)
+            return total;
+
+        foreach (var r in list)
+        {
+            if (r != null && r.resource == resource)
+                total += r.amount;
+        }
+
+        return total;
+    }
 
     public bool IsValid()
     {

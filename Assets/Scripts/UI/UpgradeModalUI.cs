@@ -48,11 +48,18 @@ public class UpgradeModalUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI laterButtonLabel;
     private bool presentationCaptured;
     private TMP_Text messageLabel, upgradeButtonLabel;
-    private Vector2 originalWindowSize, originalHeaderSize, originalButtonMin, originalButtonMax, originalButtonPosition, originalButtonSize, originalButtonPivot;
+    private Vector2 originalWindowSize, originalHeaderSize;
+    private HorizontalAlignmentOptions originalTitleAlignment;
     private bool[] originalContentVisible;
-    private bool originalButlerVisible, originalSecondRowVisible;
-    private Vector3 originalButtonRowScale;
-    private float originalLaterFontSize;
+
+    [Header("Hiring")]
+    [SerializeField] private Button buildingSelector, hireWorkerButton, hireManagerButton, managerGemsButton;
+    [SerializeField] private Button butlerGemsButton, captainGemsButton;
+    [SerializeField] private Image managerPortrait;
+    [SerializeField] private TMP_Text workerNote, managerName, managerNote;
+    private string managerNameDefault, managerNoteDefault;
+    private BuildingService staffBuilding;
+    private readonly System.Collections.Generic.List<BuildingService> staffBuildings = new();
 
     [Header("S9 Area Unlock Reťazec")]
     [SerializeField] private WaveManager waveManager;
@@ -62,6 +69,7 @@ public class UpgradeModalUI : MonoBehaviour
     private bool purchaseInProgress, purchaseCompleted;
     private ResourceManager observedResources;
     private WorkerRoster observedRoster;
+    private WaveSession observedSession;
     private ModalWindow modalWindow;
     private BuildingInfo targetBuilding;
     public BuildingInfo TargetBuilding => targetBuilding;
@@ -84,6 +92,12 @@ public class UpgradeModalUI : MonoBehaviour
         if (hireCaptainButton != null)
             hireCaptainButton.onClick.AddListener(OnHireCaptainClicked);
 
+        if (buildingSelector != null) buildingSelector.onClick.AddListener(SelectNextBuilding);
+        if (hireWorkerButton != null) hireWorkerButton.onClick.AddListener(() => WorkerRoster.Instance.TryHireWorker(staffBuilding));
+        if (hireManagerButton != null) hireManagerButton.onClick.AddListener(() => HireManager(ResourceType.Coins));
+        if (managerGemsButton != null) managerGemsButton.onClick.AddListener(() => HireManager(ResourceType.Gems));
+        if (butlerGemsButton != null) butlerGemsButton.onClick.AddListener(() => WorkerRoster.Instance.TryHireSpecialist(VipRequiredRole.Butler, ResourceType.Gems));
+        if (captainGemsButton != null) captainGemsButton.onClick.AddListener(() => WorkerRoster.Instance.TryHireSpecialist(VipRequiredRole.Captain, ResourceType.Gems));
         FindReferencesIfMissing();
     }
 
@@ -93,47 +107,33 @@ public class UpgradeModalUI : MonoBehaviour
         presentationCaptured = true;
         if (noUpgradeContent != null) messageLabel = noUpgradeContent.GetComponent<TMP_Text>();
         if (upgradeButton != null) upgradeButtonLabel = upgradeButton.GetComponentInChildren<TMP_Text>(true);
-        if (windowTitle != null) originalHeaderSize = windowTitle.rectTransform.sizeDelta;
-        if (laterButtonLabel != null) originalLaterFontSize = laterButtonLabel.fontSize;
+        if (windowTitle != null)
+        {
+            originalHeaderSize = windowTitle.rectTransform.sizeDelta;
+            originalTitleAlignment = windowTitle.horizontalAlignment;
+        }
         if (windowRect != null) originalWindowSize = windowRect.sizeDelta;
+        if (managerName != null) managerNameDefault = managerName.text;
+        if (managerNote != null) managerNoteDefault = managerNote.text;
         originalContentVisible = new bool[upgradeOnlyContent != null ? upgradeOnlyContent.Length : 0];
         for (int i = 0; i < originalContentVisible.Length; i++)
             originalContentVisible[i] = upgradeOnlyContent[i] != null && upgradeOnlyContent[i].activeSelf;
-        originalButlerVisible = hireButlerButton != null && hireButlerButton.gameObject.activeSelf;
-        originalSecondRowVisible = hireCaptainButton != null && hireCaptainButton.transform.parent != null &&
-            hireCaptainButton.transform.parent.gameObject.activeSelf;
-        if (laterButton == null) return;
-        var rect = (RectTransform)laterButton.transform;
-        originalButtonRowScale = rect.parent.localScale;
-        originalButtonMin = rect.anchorMin; originalButtonMax = rect.anchorMax; originalButtonPivot = rect.pivot;
-        originalButtonPosition = rect.anchoredPosition; originalButtonSize = rect.sizeDelta;
     }
 
     private void SetRecommendationPresentation(bool hasRecommendation)
     {
         CapturePresentation();
-        if (windowTitle != null) windowTitle.rectTransform.sizeDelta = hasRecommendation ? originalHeaderSize :
-            new Vector2(Mathf.Max(originalHeaderSize.x, originalWindowSize.x - 100), originalHeaderSize.y);
-        if (windowRect != null) windowRect.sizeDelta = hasRecommendation ? originalWindowSize : new Vector2(originalWindowSize.x, 320f);
+        if (windowTitle != null)
+        {
+            windowTitle.rectTransform.sizeDelta = hasRecommendation ? originalHeaderSize :
+                new Vector2(Mathf.Max(originalHeaderSize.x, originalWindowSize.x - 100), originalHeaderSize.y);
+            windowTitle.horizontalAlignment = hasRecommendation ? originalTitleAlignment : HorizontalAlignmentOptions.Center;
+        }
+        if (windowRect != null) windowRect.sizeDelta = originalWindowSize;
         for (int i = 0; i < originalContentVisible.Length; i++)
             if (upgradeOnlyContent[i] != null) upgradeOnlyContent[i].SetActive(hasRecommendation && originalContentVisible[i]);
         if (upgradeButton != null) upgradeButton.gameObject.SetActive(hasRecommendation);
-        if (hireButlerButton != null) hireButlerButton.gameObject.SetActive(hasRecommendation && originalButlerVisible);
-        if (hireCaptainButton != null && hireCaptainButton.transform.parent != null)
-            hireCaptainButton.transform.parent.gameObject.SetActive(hasRecommendation && originalSecondRowVisible);
         if (noUpgradeContent != null) noUpgradeContent.SetActive(!hasRecommendation);
-        if (laterButtonLabel != null) laterButtonLabel.fontSize = hasRecommendation ? originalLaterFontSize : 36;
-        if (laterButton == null) return;
-        bool singleBottomButton = !hasRecommendation && (hireButlerButton == null || !hireButlerButton.gameObject.activeSelf);
-        var rect = (RectTransform)laterButton.transform;
-        rect.parent.localScale = hasRecommendation ? originalButtonRowScale : Vector3.one;
-        rect.anchorMin = !singleBottomButton ? originalButtonMin : new Vector2(.5f, .5f);
-        rect.anchorMax = !singleBottomButton ? originalButtonMax : new Vector2(.5f, .5f);
-        rect.pivot = !singleBottomButton ? originalButtonPivot : new Vector2(.5f, .5f);
-        rect.anchoredPosition = !singleBottomButton ? originalButtonPosition : Vector2.zero;
-        rect.sizeDelta = !singleBottomButton ? originalButtonSize : new Vector2(240, 70);
-        if (singleBottomButton && windowRect != null)
-            rect.position = windowRect.TransformPoint(new Vector3(0, windowRect.rect.yMin + 65, 0));
     }
 
     private void FindReferencesIfMissing()
@@ -159,19 +159,19 @@ public class UpgradeModalUI : MonoBehaviour
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         observedResources = ResourceManager.Instance;
         if (observedResources != null) observedResources.OnResourceChanged += OnResourceChanged;
+        observedSession = waveManager != null ? waveManager.Session : null;
+        if (observedSession != null) observedSession.StateChanged += RefreshHiringButtons;
         observedRoster = WorkerRoster.Instance;
-        if (observedRoster != null) observedRoster.SpecialistsChanged += RefreshSpecialistButtons;
+        if (observedRoster != null) observedRoster.Changed += RefreshHiringButtons;
         RefreshAffordability();
-        RefreshSpecialistButtons();
+        RefreshHiringButtons();
     }
 
     private void OnResourceChanged(ResourceType type, int amount)
     {
         if (type == ResourceType.Coins || type == ResourceType.Materials)
-        {
             RefreshAffordability();
-            if (type == ResourceType.Coins) RefreshSpecialistButtons();
-        }
+        if (type == ResourceType.Coins || type == ResourceType.Gems) RefreshHiringButtons();
     }
 
     private void OnDisable()
@@ -179,8 +179,10 @@ public class UpgradeModalUI : MonoBehaviour
         LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
         if (observedResources != null) observedResources.OnResourceChanged -= OnResourceChanged;
         observedResources = null;
-        if (observedRoster != null) observedRoster.SpecialistsChanged -= RefreshSpecialistButtons;
+        if (observedRoster != null) observedRoster.Changed -= RefreshHiringButtons;
         observedRoster = null;
+        if (observedSession != null) observedSession.StateChanged -= RefreshHiringButtons;
+        observedSession = null;
         targetBuilding = null;
         if (spotToOpenAfterClose != null)
         {
@@ -241,48 +243,33 @@ public class UpgradeModalUI : MonoBehaviour
     {
         if (purchaseInProgress) return;
         purchaseCompleted = false;
+        staffBuildings.Clear();
+        staffBuildings.AddRange(WorkerRoster.GetOrderedBuildings(FindObjectsByType<BuildingService>(FindObjectsSortMode.None)));
+        staffBuilding = building == null ? null : staffBuildings.Find(b => b.GetComponentInChildren<BuildingInfo>(true) == building);
+        if (staffBuilding == null && building == null && staffBuildings.Count > 0) staffBuilding = staffBuildings[0];
         targetBuilding = building;
         SetRecommendationPresentation(building != null && building.CanUpgrade);
         if (modalWindow != null) modalWindow.Open(); else gameObject.SetActive(true);
         RefreshContent();
     }
 
-    private static string Text(string key, params object[] args) =>
-        LocalizationSettings.StringDatabase.GetLocalizedString("GameTexts", key, args);
-
-    private static string TextWithFallback(string key, string fallbackFormat, params object[] args)
-    {
-        try
-        {
-            string value = LocalizationSettings.StringDatabase.GetLocalizedString("GameTexts", key, args);
-            if (!string.IsNullOrWhiteSpace(value) &&
-                !value.StartsWith("No translation found", System.StringComparison.OrdinalIgnoreCase))
-            {
-                return value;
-            }
-        }
-        catch { }
-
-        return string.Format(fallbackFormat, args);
-    }
-
     private void OnLocaleChanged(Locale locale) => RefreshContent();
 
     private void RefreshContent()
     {
-        RefreshSpecialistButtons();
+        RefreshHiringButtons();
 
         var building = targetBuilding;
         bool offerUpgrade = building != null && building.CanUpgrade;
-        string bName = building == null ? null : string.IsNullOrEmpty(building.buildingName) ? building.gameObject.name : building.buildingName;
-        if (laterButtonLabel != null) laterButtonLabel.text = Text(offerUpgrade ? "s5_later" : "s5_continue");
+        string bName = building == null ? null : GameText.Building(building.offeredNeed, building.buildingName);
+        if (laterButtonLabel != null) laterButtonLabel.text = offerUpgrade ? GameText.Get("s5_later", "LATER") : GameText.Get("s5_continue", "CONTINUE");
         if (buildingIcon != null) buildingIcon.enabled = building != null && building.buildingIcon != null;
         if (!offerUpgrade)
         {
             bool atMax = building != null && building.currentLevel >= building.EffectiveMaxLevel;
-            if (windowTitle != null) windowTitle.text = Text(atMax ? "s5_max_level" : "s5_no_upgrade_needed");
+            if (windowTitle != null) windowTitle.text = atMax ? GameText.Get("s5_max_level", "MAX LEVEL REACHED") : GameText.Get("s5_no_upgrade_needed", "NO UPGRADE NEEDED");
             if (messageLabel != null)
-                messageLabel.text = atMax ? Text("s5_max_level_message", bName) : Text("s5_no_upgrade_message");
+                messageLabel.text = atMax ? GameText.Get("s5_max_level_message", "{0} is already at its maximum level.", bName) : GameText.Get("s5_no_upgrade_message", "All buildings kept up with demand this wave.");
             if (missingCoinsText != null) missingCoinsText.gameObject.SetActive(false);
             SetSlotsRowVisible(false);
             SetMaterialCostVisible(false);
@@ -291,14 +278,14 @@ public class UpgradeModalUI : MonoBehaviour
             return;
         }
 
-        if (windowTitle != null) windowTitle.text = Text("s5_upgrade_available");
-        if (upgradeButtonLabel != null) upgradeButtonLabel.text = Text("s5_upgrade_now");
+        if (windowTitle != null) windowTitle.text = GameText.Get("s5_upgrade_available", "UPGRADE AVAILABLE!");
+        if (upgradeButtonLabel != null) upgradeButtonLabel.text = GameText.Get("s5_upgrade_now", "UPGRADE NOW");
         if (buildingTitle != null) buildingTitle.text = bName;
         if (buildingIcon != null && building.buildingIcon != null) buildingIcon.sprite = building.buildingIcon;
 
         string description = building.NextCapacity > building.CurrentCapacity
-            ? Text("s5_upgrade_description")
-            : TextWithFallback("s5_upgrade_description_slots", "Upgrade to add a worker slot and improve quality.");
+            ? GameText.Get("s5_upgrade_description", "Upgrade to add more seats.")
+            : GameText.Get("s5_upgrade_description_slots", "Upgrade to add a worker slot and improve quality.");
 
         bool slotsIncrease = building.NextWorkerSlots > building.CurrentWorkerSlots;
         SetSlotsRowVisible(slotsIncrease);
@@ -310,7 +297,7 @@ public class UpgradeModalUI : MonoBehaviour
         }
         else if (slotsIncrease)
         {
-            string slotsLine = TextWithFallback(
+            string slotsLine = GameText.Get(
                 "s5_worker_slots_change",
                 "Worker slots: {0} -> {1}",
                 building.CurrentWorkerSlots,
@@ -321,11 +308,11 @@ public class UpgradeModalUI : MonoBehaviour
         if (buildingDescription != null)
             buildingDescription.text = description;
 
-        if (capacityLabel != null) capacityLabel.text = Text("s5_capacity", bName);
+        if (capacityLabel != null) capacityLabel.text = GameText.Get("s5_capacity", "{0} Seats", bName);
         if (capacityBefore != null) capacityBefore.text = $"{building.CurrentCapacity}";
         if (capacityAfter != null) capacityAfter.text = $"{building.NextCapacity}";
 
-        if (qualityLabel != null) qualityLabel.text = Text("s5_quality", Text("need_" + building.offeredNeed));
+        if (qualityLabel != null) qualityLabel.text = GameText.Get("s5_quality", "{0} Quality", GameText.Need(building.offeredNeed));
         if (qualityBefore != null) qualityBefore.text = FormatQualityTier(building.currentLevel);
         if (qualityAfter != null) qualityAfter.text = FormatQualityTier(building.currentLevel + 1);
 
@@ -342,11 +329,11 @@ public class UpgradeModalUI : MonoBehaviour
         else if (costText != null)
         {
             costText.text = materialCost > 0
-                ? TextWithFallback("s5_cost_coins_materials", "{0} + {1} Materials", cost, materialCost)
+                ? GameText.Get("s5_cost_coins_materials", "{0} + {1} Materials", cost, materialCost)
                 : $"{cost}";
         }
 
-        if (resortValueText != null) resortValueText.text = Text("s5_resort_gain", gain);
+        if (resortValueText != null) resortValueText.text = GameText.Get("s5_resort_gain", "+{0} Resort Value", gain);
 
         RefreshAffordability();
         RebuildRightSideLayouts();
@@ -396,16 +383,9 @@ public class UpgradeModalUI : MonoBehaviour
     private void SetMaterialCostVisible(bool visible)
     {
         if (materialCostText == null) return;
-        Transform leftSide = materialCostText.transform.parent;
-        if (leftSide == null)
-        {
-            materialCostText.gameObject.SetActive(visible);
-            return;
-        }
-
-        // Skryjeme len grafiku v LeftSide, aby RightSide (+100 Resort Value) ostalo pevne vpravo.
-        foreach (var graphic in leftSide.GetComponentsInChildren<Graphic>(true))
-            graphic.enabled = visible;
+        // Materiály sú vlastná skupina (ikona + číslo) v tlačidle UPGRADE NOW.
+        Transform group = materialCostText.transform.parent;
+        (group != null ? group.gameObject : materialCostText.gameObject).SetActive(visible);
     }
 
     // =====================================================
@@ -419,20 +399,85 @@ public class UpgradeModalUI : MonoBehaviour
             return false;
 
         RefreshAffordability();
-        RefreshSpecialistButtons();
+        RefreshHiringButtons();
         return true;
     }
 
     public void OnHireButlerClicked() => TryHireSpecialist(VipRequiredRole.Butler);
     public void OnHireCaptainClicked() => TryHireSpecialist(VipRequiredRole.Captain);
 
-    private void RefreshSpecialistButtons()
+    private void RefreshHiringButtons()
     {
         var roster = observedRoster != null ? observedRoster : WorkerRoster.Instance;
         if (roster == null) return;
 
         RefreshSingleSpecialistButton(roster, VipRequiredRole.Butler, hireButlerButton);
         RefreshSingleSpecialistButton(roster, VipRequiredRole.Captain, hireCaptainButton);
+        if (hireWorkerButton == null) return;
+        var offer = staffBuilding != null ? staffBuilding.ManagerOffer : null;
+        bool hired = staffBuilding != null && staffBuilding.HasManager;
+        bool atLimit = roster.Workers.Count >= roster.WorkerLimit;
+        SetAction(buildingSelector, staffBuilding == null ? GameText.Get("s5_select_building", "Select building") :
+            GameText.Building(staffBuilding.Need), staffBuildings.Count > 1 || (targetBuilding != null && staffBuilding == null));
+        // Riadky personálu: na tlačidle je len cena (ikona mince je v prefabe), stav ide do popisu riadku.
+        SetAction(hireWorkerButton, $"{roster.WorkerPrice}", roster.CanHireWorker(staffBuilding));
+        hireWorkerButton.gameObject.SetActive(!atLimit);
+        if (workerNote != null)
+            workerNote.text = atLimit ? GameText.Get("s5_worker_limit", "Upgrade buildings to open more shifts") : GameText.Get("s5_worker_count", "{0} / {1} hired", roster.Workers.Count, roster.WorkerLimit);
+        SetAction(hireManagerButton, offer != null ? $"{offer.coinPrice}" : string.Empty, offer != null && staffBuilding.CanHireManager);
+        if (hireManagerButton != null) hireManagerButton.gameObject.SetActive(offer != null && !hired);
+        SetHiredBadge(hireManagerButton, hired);
+        if (managerName != null) managerName.text = offer != null ? GameText.Role(offer.displayName) : GameText.Get("role_manager", managerNameDefault);
+        if (managerNote != null) managerNote.text = offer != null ? GameText.Get("role_manager", managerNoteDefault) : GameText.Get("s5_no_manager", "No manager available");
+        if (managerPortrait != null)
+        {
+            managerPortrait.sprite = offer?.portrait;
+            managerPortrait.gameObject.SetActive(managerPortrait.sprite != null);
+        }
+        SetGemAction(managerGemsButton, offer != null && !hired, offer?.gemPrice ?? 0,
+            offer != null && staffBuilding.CanHireManagerWith(ResourceType.Gems));
+        RefreshSpecialistGems(roster, VipRequiredRole.Butler, butlerGemsButton);
+        RefreshSpecialistGems(roster, VipRequiredRole.Captain, captainGemsButton);
+    }
+
+    private static void RefreshSpecialistGems(WorkerRoster roster, VipRequiredRole role, Button button)
+    {
+        var specialist = roster.GetSpecialist(role);
+        SetGemAction(button, specialist != null && !specialist.hired, specialist?.gemPrice ?? 0,
+            roster.CanHireSpecialist(role, ResourceType.Gems));
+    }
+
+    private static void SetGemAction(Button button, bool visible, int cost, bool available)
+    {
+        if (button == null) return;
+        button.gameObject.SetActive(visible);
+        SetAction(button, $"{cost}", available);
+    }
+
+    // Odznak "Hired" je súrodenec tlačidla (rovnaký kontajner), ukáže sa namiesto cien.
+    private static void SetHiredBadge(Button button, bool hired)
+    {
+        var badge = button != null && button.transform.parent != null ? button.transform.parent.Find("Hired") : null;
+        if (badge != null) badge.gameObject.SetActive(hired);
+    }
+
+    private void SelectNextBuilding()
+    {
+        if (staffBuildings.Count == 0) return;
+        var next = staffBuildings[(staffBuildings.IndexOf(staffBuilding) + 1) % staffBuildings.Count];
+        OpenForBuilding(next.GetComponentInChildren<BuildingInfo>(true));
+    }
+
+    private void HireManager(ResourceType currency)
+    {
+        if (staffBuilding != null && staffBuilding.TryHireManager(currency)) RefreshHiringButtons();
+    }
+
+    private static void SetAction(Button button, string label, bool available)
+    {
+        if (button == null) return;
+        button.GetComponentInChildren<TMP_Text>(true).text = label;
+        button.interactable = available;
     }
 
     private static void RefreshSingleSpecialistButton(WorkerRoster roster, VipRequiredRole role, Button button)
@@ -441,10 +486,12 @@ public class UpgradeModalUI : MonoBehaviour
 
         bool hired = roster.HasSpecialist(role);
         bool canHire = roster.CanHireSpecialist(role);
-        string name = roster.GetSpecialistName(role);
+        string name = GameText.Role(roster.GetSpecialistName(role));
         int cost = roster.GetSpecialistHireCost(role);
 
         button.interactable = !hired && canHire;
+        button.gameObject.SetActive(!hired);
+        SetHiredBadge(button, hired);
 
         TMP_Text costLabel = null;
         TMP_Text titleLabel = null;
@@ -459,19 +506,19 @@ public class UpgradeModalUI : MonoBehaviour
             coinIcon.gameObject.SetActive(!hired);
 
         if (titleLabel != null)
-            titleLabel.text = hired ? name.ToUpperInvariant() : $"HIRE {name.ToUpperInvariant()}";
+            titleLabel.text = hired ? name.ToUpperInvariant() : GameText.Get("s5_hire_role", "HIRE {0}", name.ToUpperInvariant());
 
         if (costLabel != null)
-            costLabel.text = hired ? "HIRED" : $"{cost}";
+            costLabel.text = hired ? GameText.Get("common_hired", "HIRED") : $"{cost}";
     }
 
     private static string FormatQualityTier(int level) => level switch
     {
-        1 => Text("s5_basic"),
-        2 => Text("s5_improved"),
-        3 => Text("s5_premium"),
-        4 => TextWithFallback("s5_luxurious", "Luxurious"),
-        _ => TextWithFallback("s5_royal", "Royal")
+        1 => GameText.Get("s5_basic", "Basic"),
+        2 => GameText.Get("s5_improved", "Improved"),
+        3 => GameText.Get("s5_premium", "Premium"),
+        4 => GameText.Get("s5_luxurious", "Luxurious"),
+        _ => GameText.Get("s5_royal", "Royal")
     };
 
     private void RefreshAffordability()
@@ -508,16 +555,16 @@ public class UpgradeModalUI : MonoBehaviour
 
         if (showCoins && showMats)
         {
-            string missingMatText = TextWithFallback("s5_missing_materials", "Missing: {0} Materials", missingMaterials);
-            missingCoinsText.text = $"{Text("s5_missing_coins", missingCoins)}\n{missingMatText}";
+            string missingMatText = GameText.Get("s5_missing_materials", "Missing: {0} Materials", missingMaterials);
+            missingCoinsText.text = $"{GameText.Get("s5_missing_coins", "Missing: {0} Coins", missingCoins)}\n{missingMatText}";
         }
         else if (showCoins)
         {
-            missingCoinsText.text = Text("s5_missing_coins", missingCoins);
+            missingCoinsText.text = GameText.Get("s5_missing_coins", "Missing: {0} Coins", missingCoins);
         }
         else if (showMats)
         {
-            missingCoinsText.text = TextWithFallback("s5_missing_materials", "Missing: {0} Materials", missingMaterials);
+            missingCoinsText.text = GameText.Get("s5_missing_materials", "Missing: {0} Materials", missingMaterials);
         }
     }
 

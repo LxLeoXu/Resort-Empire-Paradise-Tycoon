@@ -12,6 +12,7 @@ public static class GuestWaveVerification
         var catalog = ScriptableObject.CreateInstance<WaveCatalog>();
         try
         {
+            VerifyGuestItineraries(catalog);
             for (int wave = 0; wave < catalog.Count; wave++)
             {
                 var session = new WaveSession(catalog);
@@ -81,6 +82,74 @@ public static class GuestWaveVerification
             Debug.Log("[GuestWaveVerification] PASS: persistent queues in all 8 waves, empty wave, return to boat, and separate travelling/queued/serving counts.");
         }
         finally { UnityEngine.Object.DestroyImmediate(catalog); }
+    }
+
+    private static void VerifyGuestItineraries(WaveCatalog catalog)
+    {
+        var wave = new WaveSession(catalog);
+        wave.SetWaveIndex(1);
+        // Scaled wave 2, with a rush midway through the schedule.
+        var definition = new WaveDefinition(27, 18, 24, 15, 0, 0);
+        Check(wave.StartWave(90, null, definition), "Scaled wave failed to start.");
+        wave.SetGuestReturnPending(true);
+        var spawned = new System.Collections.Generic.HashSet<int>();
+        void Arrive(WaveNeed need)
+        {
+            int guest = wave.GuestForNeed(need.Id);
+            Check(spawned.Add(guest) == wave.IsFirstNeed(need.Id), "Guest spawned twice.");
+            Check(wave.MarkInTransit(need.Id), "Missing transit record.");
+        }
+        wave.NeedArrived += Arrive;
+        wave.Tick(45);
+        int before = spawned.Count;
+        Check(before > 0 && before < 27, "Guests must arrive gradually.");
+        Check(wave.EmitRush(NeedType.Food, 6) == 6 && spawned.Count == before + 6 &&
+              wave.GuestTotal == 33 && wave.ScheduledCount == 63 && wave.ScheduledFor(NeedType.Food) == 21, "Rush must add six independent guests.");
+        var first = wave.PendingNeeds.OrderBy(n => n.Id).First();
+        Check(wave.JoinQueue(first.Id) && wave.BeginService(first.Id) && wave.ResolveNeed(first.Id) &&
+              wave.GuestsServed == 0, "A multi-stop guest cannot leave after the first service.");
+
+        var saved = wave.CaptureState();
+        wave = new WaveSession(catalog);
+        wave.RestoreState(saved);
+        wave.NeedArrived += Arrive;
+        wave.Tick(45);
+        Check(spawned.Count == 33 && wave.EmittedCount == 63 && wave.GuestTotal == 33,
+            "Restored guest plan changed.");
+        while (wave.PendingCount > 0)
+        {
+            var ready = wave.PendingNeeds.Where(n => wave.IsCurrentNeed(n.Id)).ToArray();
+            Check(ready.Length > 0 && ready.Select(n => wave.GuestForNeed(n.Id)).Distinct().Count() == ready.Length,
+                "No progress or simultaneous stops for a single guest.");
+            foreach (var n in ready)
+                Check(wave.JoinQueue(n.Id) && wave.BeginService(n.Id) && wave.ResolveNeed(n.Id),
+                    "A scheduled stop was blocked.");
+        }
+        Check(wave.GuestsServed == 33 && wave.ServedCount == 63 && wave.State == WaveState.Running,
+            "Guest, service or boarding count mismatch.");
+        wave.SetGuestReturnPending(false);
+        Check(wave.State == WaveState.Result, "Boarding must release the result.");
+
+        var filtered = new WaveSession(catalog);
+        int visitors = 0;
+        filtered.VisitorArrived += _ => visitors++;
+        filtered.StartWave(10, new[] { NeedType.Rooms }, new WaveDefinition(4, 1, 5, 0, 0, 0));
+        filtered.Tick(10);
+        var only = filtered.PendingNeeds.Single();
+        Check(visitors == 3 && filtered.BeginService(only.Id) && filtered.ResolveNeed(only.Id) &&
+            filtered.GuestsServed == 4 && filtered.ServedCount == 1, "Visitors must not inflate rewards.");
+
+        // Before SCRUM-669 saved agents were keyed by need ID, even in later waves.
+        var old = new WaveSession(catalog);
+        old.StartWave(10, null, new WaveDefinition(1, 2, 0, 0, 0, 0));
+        old.Tick(10);
+        var legacy = old.CaptureState();
+        legacy.guestOwners = null;
+        old.RestoreState(legacy);
+        foreach (var n in old.PendingNeeds.ToArray())
+            Check(old.GuestForNeed(n.Id) == n.Id && old.BeginService(n.Id) && old.ResolveNeed(n.Id),
+                "A legacy agent lost its seat or pending service.");
+        Check(old.StartWave(10, null, definition) && old.GuestTotal == 27, "New wave kept legacy ownership.");
     }
 
     private static void Check(bool condition, string message)

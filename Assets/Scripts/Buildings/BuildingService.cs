@@ -49,7 +49,7 @@ public sealed partial class BuildingService : MonoBehaviour
 
     public float MaxWaitTime => queue.Count > 0 ? (Time.time - queue.Peek().queuedAt) : 0f;
 
-    private readonly Queue<WaveNeed> approaching = new();
+    private readonly List<WaveNeed> approaching = new();
     private int workers;
     private SpeedBoostEffect speedBoost;
     private bool boostUsedThisWave;
@@ -68,21 +68,30 @@ public sealed partial class BuildingService : MonoBehaviour
     public bool HasWorker => workers > 0;
     public ManagerCatalog.Entry ManagerOffer { get; private set; }
     public bool HasManager { get; private set; }
-    public bool CanHireManager => session != null && session.State != WaveState.Running &&
-        !GamePersistence.IsRestoring && !HasManager && info != null && info.isBuilt &&
-        ManagerOffer != null && ResourceManager.Instance != null &&
-        ResourceManager.Instance.HasEnough(ResourceType.Coins, ManagerOffer.coinPrice);
+    public bool CanHireManager => CanHireManagerWith(ResourceType.Coins);
 
-    public bool TryHireManager()
+    public bool CanHireManagerWith(ResourceType currency)
     {
-        if (!CanHireManager) return false;
+        if (currency != ResourceType.Coins && currency != ResourceType.Gems) return false;
+        if (session == null || session.State == WaveState.Running || GamePersistence.IsRestoring ||
+            HasManager || info == null || !info.isBuilt || ManagerOffer == null) return false;
+        int cost = currency == ResourceType.Gems ? ManagerOffer.gemPrice : ManagerOffer.coinPrice;
+        return cost > 0 && ResourceManager.Instance != null && ResourceManager.Instance.HasEnough(currency, cost);
+    }
 
+    public bool TryHireManager() => TryHireManager(ResourceType.Coins);
+
+    public bool TryHireManager(ResourceType currency)
+    {
+        if (!CanHireManagerWith(currency)) return false;
+        int cost = currency == ResourceType.Gems ? ManagerOffer.gemPrice : ManagerOffer.coinPrice;
         HasManager = true;
-        if (!ResourceManager.Instance.SpendResource(ResourceType.Coins, ManagerOffer.coinPrice))
+        if (!ResourceManager.Instance.SpendResource(currency, cost))
         {
             HasManager = false;
             return false;
         }
+        WorkerRoster.Instance.CompleteHire();
         Changed?.Invoke();
         return true;
     }
@@ -128,16 +137,30 @@ public sealed partial class BuildingService : MonoBehaviour
 
     public IEnumerable<WaveNeed> ApproachingNeeds
     {
-        get { foreach (var need in approaching) yield return need; }
+        get { foreach (var need in approaching) if (session.IsCurrentNeed(need.Id)) yield return need; }
     }
 
     public Vector3 QueuePosition(int index)
     {
-        var anchor = transform.Find("GuestQueue");
+        if (!queueAnchorSearched)   // volá sa pre každého hosťa v rade každý snímok
+        {
+            queueAnchor = transform.Find("GuestQueue");
+            queueAnchorSearched = true;
+        }
+        var anchor = queueAnchor;
         Vector3 front = anchor != null ? anchor.position : SeatPosition(0) + new Vector3(-0.3f, -0.35f, 0f);
 
         Vector2 offset = queueStep * (index % 6) + queueRowStep * (index / 6);
         return front + new Vector3(offset.x, offset.y, 0f);
+    }
+
+    // Keep the admission targets unchanged. Stagger the visible rows and leave more
+    // room between bodies, especially at the horizontal bar queue.
+    public Vector3 QueueDisplayOffset(int index)
+    {
+        int row = index / 6;
+        float column = index % 6 + (row % 2) * 0.45f;
+        return queueStep * (column * 1.12f - index % 6) + queueRowStep * (Mathf.Min(row, 3) * 0.35f);
     }
 
     public Vector3[] GetServiceApproach()
@@ -195,8 +218,19 @@ public sealed partial class BuildingService : MonoBehaviour
         Changed?.Invoke();
     }
 
+    private Transform queueAnchor;
+    private bool queueAnchorSearched;
+
+    // Všetky BuildingService v hre (aj vypnuté komponenty), aby ich WaveManager nehľadal v scéne každý snímok.
+    private static readonly List<BuildingService> all = new List<BuildingService>();
+    public static IReadOnlyList<BuildingService> All => all;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetAll() => all.Clear();   // Play mode bez domain reloadu
+
     private void Awake()
     {
+        all.Add(this);
         info = GetComponentInChildren<BuildingInfo>(true);
         if (info != null && !info.IsSpa)
             ManagerOffer = Resources.Load<ManagerCatalog>("ManagerCatalog")?.ForBuilding(info.offeredNeed);
@@ -229,6 +263,7 @@ public sealed partial class BuildingService : MonoBehaviour
 
     private void OnDestroy()
     {
+        all.Remove(this);
         if (session == null) return;
 
         session.NeedArrived -= OnNeedArrived;
@@ -277,7 +312,7 @@ public sealed partial class BuildingService : MonoBehaviour
         {
             if (!session.MarkInTransit(need.Id)) return;
 
-            approaching.Enqueue(need);
+            approaching.Add(need);
             return;
         }
 
@@ -341,9 +376,15 @@ public sealed partial class BuildingService : MonoBehaviour
 
     private void AdmitApproachingGuests()
     {
-        while (approaching.Count > 0)
+        // Later stops are already scheduled, but must not block other guests.
+        for (int i = 0; i < approaching.Count;)
         {
-            var need = approaching.Peek();
+            var need = approaching[i];
+            if (!session.IsCurrentNeed(need.Id))
+            {
+                i++;
+                continue;
+            }
 
             if (manager.Guests != null && manager.Guests.enabled &&
                 !manager.Guests.IsAtQueuePosition(need.Id, QueuePosition(queue.Count)))
@@ -351,7 +392,7 @@ public sealed partial class BuildingService : MonoBehaviour
 
             if (!session.JoinQueue(need.Id)) return;
 
-            approaching.Dequeue();
+            approaching.RemoveAt(i);
             queue.Enqueue((need, Time.time));
 
             if (manager.Guests != null && manager.Guests.enabled)
