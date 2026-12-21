@@ -189,7 +189,7 @@ public class VipGuestCardUI : MonoBehaviour
             portraitImage.sprite = definition.portrait;
 
         if (guestNameText != null)
-            guestNameText.text = definition.displayName;
+            guestNameText.text = GameText.Guest(definition.displayName);
 
         if (difficultyText != null)
             difficultyText.text = "Difficulty: " + GetDifficultyLabel(definition.difficulty);
@@ -207,11 +207,8 @@ public class VipGuestCardUI : MonoBehaviour
             int completed = definition.requirements.Count(
                 r => visit.fulfilled.Contains(r.id));
 
-            requestSummaryText.text =
-                "REQUESTS " +
-                completed +
-                "/" +
-                definition.requirements.Count;
+            requestSummaryText.text = GameText.Get("vip_requests_progress", "REQUESTS {0}/{1}",
+                completed, definition.requirements.Count);
         }
 
         if (requirementTexts != null)
@@ -234,12 +231,10 @@ public class VipGuestCardUI : MonoBehaviour
 
                 requirementTexts[i].gameObject.SetActive(true);
 
-                string text =
-                    requirement.description +
-                    " - " +
-                    requirement.materials +
-                    " Materials" +
-                    (fulfilled ? " - COMPLETED" : "");
+                string text = GameText.Get(
+                    fulfilled ? "vip_request_cost_completed" : "vip_request_cost",
+                    fulfilled ? "{0} - {1} Materials - COMPLETED" : "{0} - {1} Materials",
+                    GameText.Request(requirement), requirement.materials);
 
                 // Bez samostatného textu pripravenosti ju pripíšeme za požiadavku.
                 if (!HasReadinessText(i))

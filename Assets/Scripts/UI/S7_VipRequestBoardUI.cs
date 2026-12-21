@@ -1,12 +1,10 @@
 ﻿using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 public class S7_VipRequestBoardUI : MonoBehaviour
 {
-    private const string TableName = "GameTexts";
 
     private static readonly Color ColorReadySummary = new Color(0.086f, 0.396f, 0.204f); // #166534
     private static readonly Color ColorError = new Color(0.725f, 0.11f, 0.11f);         // #B91C1C
@@ -156,7 +154,7 @@ public class S7_VipRequestBoardUI : MonoBehaviour
             portraitImage.sprite = def.portrait;
 
         if (guestNameText != null)
-            guestNameText.text = def.displayName;
+            guestNameText.text = GameText.Guest(def.displayName);
 
         int playerMaterials = ResourceManager.Instance != null
             ? ResourceManager.Instance.GetResource(ResourceType.Materials)
@@ -220,7 +218,7 @@ public class S7_VipRequestBoardUI : MonoBehaviour
 
         if (have < req.materials)
         {
-            errorMessage = GetLocalized("vip_not_enough_materials", $"Need {req.materials} Materials (have {have})", have, req.materials);
+            errorMessage = GameText.Get("vip_not_enough_materials", $"Need {req.materials} Materials (have {have})", have, req.materials);
             errorMessageUntil = Time.unscaledTime + 2.5f;
             UpdateSummaryText(controller.GetReadyCount());
             return;
@@ -275,7 +273,7 @@ public class S7_VipRequestBoardUI : MonoBehaviour
         }
         else
         {
-            servingAmountText.text = GetLocalized("vip_ready_to_serve", $"{readyCount} ready to serve", readyCount);
+            servingAmountText.text = GameText.Get("vip_ready_to_serve", $"{readyCount} ready to serve", readyCount);
             servingAmountText.color = ColorReadySummary;
         }
     }
@@ -305,13 +303,4 @@ public class S7_VipRequestBoardUI : MonoBehaviour
         _ => drinksIcon
     };
 
-    private static string GetLocalized(string key, string fallback, params object[] args)
-    {
-        try
-        {
-            string s = LocalizationSettings.StringDatabase.GetLocalizedString(TableName, key, args);
-            return string.IsNullOrEmpty(s) ? string.Format(fallback, args) : s;
-        }
-        catch { return string.Format(fallback, args); }
-    }
 }

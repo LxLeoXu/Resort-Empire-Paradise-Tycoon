@@ -124,7 +124,7 @@ public sealed class SuddenRushPanel : MonoBehaviour
         pointing = building != null && FindBadge(building, out badgeAt);
         panelRest = pointing ? Place(building) : panelHome;
         AimPointer();
-        titleText = string.Format(CultureInfo.InvariantCulture, titleFormat, buildingName);
+        titleText = GameText.Get("rush_title", titleFormat, buildingName);
         title.text = titleText;
         refusedAt = -1f;
         energyCost.text = energyPrice.ToString(CultureInfo.InvariantCulture);

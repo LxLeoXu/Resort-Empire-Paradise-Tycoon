@@ -120,7 +120,7 @@ public sealed class SuddenRushController : MonoBehaviour, IGameSaveParticipant
         target = PickBuilding();
         if (target == null) return;
         if (session.EmitRush(target.Need, rushGuests) == 0) return;
-        panel.Show(DisplayName(target), BuildingService.BoostEnergyCost, target.transform);
+        panel.Show(GameText.Building(target.Need, DisplayName(target)), BuildingService.BoostEnergyCost, target.transform);
     }
 
     // Nájde postavenú budovu bez pracovníka (alebo s najmenej pracovníkmi)
@@ -189,6 +189,8 @@ public sealed class SuddenRushController : MonoBehaviour, IGameSaveParticipant
         }
 
         // Zrýchlenie nešlo: panel ostane otvorený a povie prečo (ako karta potreby v S2)
-        panel.Refuse(target.BoostUsedThisWave ? alreadyBoostedText : notEnoughEnergyText);
+        panel.Refuse(target.BoostUsedThisWave
+            ? GameText.Get("rush_already_sped_up", alreadyBoostedText)
+            : GameText.Get("common_not_enough_energy", notEnoughEnergyText));
     }
 }

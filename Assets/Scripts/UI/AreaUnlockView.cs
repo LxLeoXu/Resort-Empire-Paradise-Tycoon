@@ -1,7 +1,6 @@
 using System;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 /// <summary>
@@ -32,7 +31,6 @@ public class AreaUnlockView : MonoBehaviour
         public bool noWorker;
     }
 
-    private const string TableName = "GameTexts";
 
     [Tooltip("AreaUnlockUI's preview image: the spot puts its postcard there")]
     [SerializeField] private Image previewImage;
@@ -163,7 +161,7 @@ public class AreaUnlockView : MonoBehaviour
         if (rows.Length > WorkerRow && rows[WorkerRow] != null && rows[WorkerRow].gameObject.activeSelf == noWorker)
             rows[WorkerRow].gameObject.SetActive(!noWorker);
         if (spot != null && spot.IsVipOnly && demandText != null)
-            demandText.text = GetLocalized("s9_demand_vip", "Adds: Spa requests for VIP guests");
+            demandText.text = GameText.Get("s9_demand_vip", "Adds: Spa requests for VIP guests");
         rowOffset = new Vector2[rows.Length];                 // no worker: the two rows round it close up, centred
         if (noWorker)
         {
@@ -240,25 +238,10 @@ public class AreaUnlockView : MonoBehaviour
 
         int missing = Mathf.Max(0, required - current);
         lockedCaption.text = missing > 0
-            ? GetLocalized("s9_locked_reputation", "Need {0} more Reputation ({1}/{2})", missing, current, required)
-            : GetLocalized("s9_locked_between_waves", "Available between waves");
+            ? GameText.Get("s9_locked_reputation", "Need {0} more Reputation ({1}/{2})", missing, current, required)
+            : GameText.Get("s9_locked_between_waves", "Available between waves");
     }
 
-    private static string GetLocalized(string key, string fallback, params object[] args)
-    {
-        try
-        {
-            string localized = LocalizationSettings.StringDatabase.GetLocalizedString(TableName, key, args);
-            if (!string.IsNullOrWhiteSpace(localized) &&
-                !localized.StartsWith("No translation found", StringComparison.OrdinalIgnoreCase))
-            {
-                return localized;
-            }
-        }
-        catch { }
-
-        return string.Format(fallback, args);
-    }
 
     /// <summary>Icon and label sit in the button's middle as one group, whatever the label's length.</summary>
     private void CentreIconAndLabel()

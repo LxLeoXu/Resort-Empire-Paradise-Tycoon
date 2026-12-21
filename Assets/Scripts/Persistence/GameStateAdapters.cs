@@ -14,6 +14,8 @@ public sealed partial class WaveSession
             served = ServedCount, vipServed = VipServedCount, vipEveryNthGuest = VipEveryNthGuest, hasVipState = true,
             duration = ArrivalDuration, elapsed = Elapsed, arrivalsEnded = ArrivalsEnded,
             holdArrivals = HoldArrivalsOpen, guestReturnPending = guestReturnPending, definition = CurrentWave,
+            guestOwners = new List<int>(guestOwners), visitorsWithoutNeeds = visitorsWithoutNeeds,
+            visitorsArrived = visitorsArrived,
             arrivals = new List<NeedType>(arrivals), inService = new List<int>(inService), inTransit = new List<int>(inTransit) };
         foreach (var need in pending.Values) data.pending.Add(new NeedSave(need));
         foreach (var entry in servedByType) data.servedByType.Add(new CountSave { type = entry.Key, count = entry.Value });
@@ -32,6 +34,24 @@ public sealed partial class WaveSession
         HoldArrivalsOpen = data.holdArrivals; guestReturnPending = data.guestReturnPending; CurrentWave = data.definition;
         arrivals.Clear(); arrivals.AddRange(data.arrivals);
         pending.Clear(); foreach (var need in data.pending) pending.Add(need.id, need.ToNeed());
+        guestOwners.Clear();
+        if (data.guestOwners == null || data.guestOwners.Count == 0)
+        {
+            // Legacy saves already have one physical agent per need (including occupied seats).
+            // Finish that trip unchanged; the next StartWave uses the new itineraries.
+            for (int i = 0; i < arrivals.Count; i++) guestOwners.Add(FirstNeedId + i);
+        }
+        else guestOwners.AddRange(data.guestOwners);
+        visitorsWithoutNeeds = data.visitorsWithoutNeeds;
+        visitorsArrived = data.visitorsArrived;
+        GuestTotal = new HashSet<int>(guestOwners).Count + visitorsWithoutNeeds;
+        LinkVisits();
+        GuestsServed = visitorsArrived;
+        for (int i = 0; i < EmittedCount; i++)
+        {
+            int id = FirstNeedId + i;
+            if (!pending.ContainsKey(id) && !nextNeed.ContainsKey(id)) GuestsServed++;
+        }
         inService.Clear(); foreach (int id in data.inService) inService.Add(id);
         inTransit.Clear(); foreach (int id in data.inTransit) inTransit.Add(id);
         servedByType.Clear(); foreach (var count in data.servedByType) servedByType.Add(count.type, count.count);
@@ -121,7 +141,7 @@ public sealed partial class BuildingService
         foreach (int id in data.approaching)
         {
             if (!session.TryGetNeed(id, out var need)) throw new InvalidOperationException("Incoming need is missing.");
-            approaching.Enqueue(need);
+            approaching.Add(need);
         }
         foreach (var saved in data.seats)
         {
@@ -224,7 +244,8 @@ public sealed partial class GuestAgent
 {
     public GuestSave CaptureState(int id, NeedType need) => new()
     {
-        id = id, need = need, position = transform.position, destination = destination, speed = speed,
+        id = id, need = need, vip = IsVip,
+        position = transform.position, destination = destination, speed = speed,
         returning = returningToBoat, disembarked = Disembarked, boarded = Boarded, waiting = IsWaitingInQueue,
         disembarkSteps = disembarkStepsRemaining, waypoints = new List<Vector3>(waypoints),
         islandRoute = new List<Vector3>(islandRoute), serviceApproach = new List<Vector3>(serviceApproach)
@@ -257,15 +278,21 @@ public sealed partial class GuestWavePresentation
         if (visualRoot == null) visualRoot = new GameObject("WaveGuests").transform;
         foreach (Transform child in visualRoot) { child.gameObject.SetActive(false); Destroy(child.gameObject); }
         guests.Clear(); guestTypes.Clear(); boat = null;
+        waitingOnBoat.Clear();
+        nextExit = 0f;
         BoatDocked = data.docked; departing = data.departing;
         if (data.boatExists) boat = Instantiate(boatPrefab, data.boatPosition, Quaternion.identity, visualRoot);
         foreach (var saved in data.guests)
         {
             var instance = Instantiate(guestPrefab, saved.position, Quaternion.identity, visualRoot);
-            bool isVip = session != null && session.TryGetNeed(saved.id, out var need) && need.IsVip;
+            bool isVip = saved.vip || (session != null && session.TryGetNeed(saved.id, out var need) &&
+                session.GuestForNeed(saved.id) == saved.id && need.IsVip);
             instance.name = isVip ? $"VIP_Guest_{saved.id}_{saved.need}" : $"Guest_{saved.id}_{saved.need}";
-            var guest = instance.GetComponent<GuestAgent>(); guest.RestoreState(saved);
+            var guest = instance.GetComponent<GuestAgent>(); guest.RestoreState(saved); guest.IsVip = isVip;
             guests.Add(saved.id, guest); guestTypes.Add(saved.id, saved.need);
+            // Waiting agents are already saved at the dock in spawn order.
+            if (!saved.disembarked && !saved.boarded && !saved.returning && saved.position == boatDock.position)
+                ScheduleExit(guest);
         }
     }
 }

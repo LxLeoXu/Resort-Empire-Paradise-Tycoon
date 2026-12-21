@@ -49,7 +49,7 @@ public sealed partial class BuildingService : MonoBehaviour
 
     public float MaxWaitTime => queue.Count > 0 ? (Time.time - queue.Peek().queuedAt) : 0f;
 
-    private readonly Queue<WaveNeed> approaching = new();
+    private readonly List<WaveNeed> approaching = new();
     private int workers;
     private SpeedBoostEffect speedBoost;
     private bool boostUsedThisWave;
@@ -137,7 +137,7 @@ public sealed partial class BuildingService : MonoBehaviour
 
     public IEnumerable<WaveNeed> ApproachingNeeds
     {
-        get { foreach (var need in approaching) yield return need; }
+        get { foreach (var need in approaching) if (session.IsCurrentNeed(need.Id)) yield return need; }
     }
 
     public Vector3 QueuePosition(int index)
@@ -152,6 +152,15 @@ public sealed partial class BuildingService : MonoBehaviour
 
         Vector2 offset = queueStep * (index % 6) + queueRowStep * (index / 6);
         return front + new Vector3(offset.x, offset.y, 0f);
+    }
+
+    // Keep the admission targets unchanged. Stagger the visible rows and leave more
+    // room between bodies, especially at the horizontal bar queue.
+    public Vector3 QueueDisplayOffset(int index)
+    {
+        int row = index / 6;
+        float column = index % 6 + (row % 2) * 0.45f;
+        return queueStep * (column * 1.12f - index % 6) + queueRowStep * (Mathf.Min(row, 3) * 0.35f);
     }
 
     public Vector3[] GetServiceApproach()
@@ -303,7 +312,7 @@ public sealed partial class BuildingService : MonoBehaviour
         {
             if (!session.MarkInTransit(need.Id)) return;
 
-            approaching.Enqueue(need);
+            approaching.Add(need);
             return;
         }
 
@@ -367,9 +376,15 @@ public sealed partial class BuildingService : MonoBehaviour
 
     private void AdmitApproachingGuests()
     {
-        while (approaching.Count > 0)
+        // Later stops are already scheduled, but must not block other guests.
+        for (int i = 0; i < approaching.Count;)
         {
-            var need = approaching.Peek();
+            var need = approaching[i];
+            if (!session.IsCurrentNeed(need.Id))
+            {
+                i++;
+                continue;
+            }
 
             if (manager.Guests != null && manager.Guests.enabled &&
                 !manager.Guests.IsAtQueuePosition(need.Id, QueuePosition(queue.Count)))
@@ -377,7 +392,7 @@ public sealed partial class BuildingService : MonoBehaviour
 
             if (!session.JoinQueue(need.Id)) return;
 
-            approaching.Dequeue();
+            approaching.RemoveAt(i);
             queue.Enqueue((need, Time.time));
 
             if (manager.Guests != null && manager.Guests.enabled)

@@ -4,7 +4,6 @@ using System.Reflection;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -36,7 +35,6 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
     }
 
     private const string ResourceName = "FirstPlayTutorial";
-    private const string Table = "GameTexts";
     private const int DotCount = 5;
     private const BindingFlags Fields = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 
@@ -556,8 +554,8 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
         if (key == null) { shownText = null; return; }
         string text = arg switch
         {
-            TextArg.Need => Localize(key, Localize("need_" + need)),
-            TextArg.Building => Localize(key, Localize("building_" + need)),
+            TextArg.Need => Localize(key, GameText.Need(need)),
+            TextArg.Building => Localize(key, GameText.Building(need)),
             _ => Localize(key),
         };
         if (text == shownText) return;
@@ -761,12 +759,25 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
 
     private static string Localize(string key, params object[] args)
     {
-        try { return LocalizationSettings.StringDatabase.GetLocalizedString(Table, key, args); }
-        catch (Exception error)
+        string fallback = key switch
         {
-            Debug.LogWarning("[Tutorial] Text " + key + ": " + error.Message);
-            return key;
-        }
+            "tut_welcome" => "Guests are waiting! Tap Welcome Guests.",
+            "tut_needs" => "No one is serving {0} yet. Tap the card.",
+            "tut_pick" => "Tap {0} to take one of its workers.",
+            "tut_drop" => "Now tap {0} to move the worker there.",
+            "tut_close_staff" => "Great! Close the panel to watch your guests.",
+            "tut_serve" => "Your staff is serving the guests. Watch the wave!",
+            "tut_claim" => "Wave complete! Claim your rewards.",
+            "tut_upgrade" => "Upgrade now to serve more guests, or later.",
+            "tut_continue" => "All good! Tap to keep playing.",
+            "tut_done" => "You're all set! Have fun with your resort.",
+            "tut_skip" => "SKIP",
+            "tut_skip_question" => "Skip the tutorial?",
+            "tut_skip_yes" => "SKIP",
+            "tut_skip_no" => "BACK",
+            _ => string.Empty
+        };
+        return GameText.Get(key, fallback, args);
     }
 
     private static float Smooth(float t) => t * t * (3f - 2f * t);

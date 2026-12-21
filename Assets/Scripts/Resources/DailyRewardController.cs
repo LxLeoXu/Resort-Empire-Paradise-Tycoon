@@ -46,7 +46,7 @@ public sealed class DailyRewardController : MonoBehaviour, IGameSaveParticipant
         if (!calendar.CanClaim(Today())) { if (rewardWindow.IsOpen) rewardWindow.Hide(); return; }
         if (!rewardWindow.IsOpen)
             rewardWindow.Show(rewardIcon, rewardType == ResourceType.Energy ? Mathf.Min(rewardAmount,
-                Mathf.Max(0, ResourceManager.MaxEnergy - ResourceManager.Instance.GetResource(ResourceType.Energy))) : rewardAmount, rewardType.ToString());
+                Mathf.Max(0, ResourceManager.MaxEnergy - ResourceManager.Instance.GetResource(ResourceType.Energy))) : rewardAmount, GameText.Resource(rewardType));
     }
     public bool TryClaim()
     {

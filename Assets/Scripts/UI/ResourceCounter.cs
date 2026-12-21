@@ -26,6 +26,11 @@ public class ResourceCounter : MonoBehaviour
             return;
         }
 
+        // SampleScene already binds this label through LocalizedResortValue.
+        if (resourceType == ResourceType.ResortValue &&
+            valueText.TryGetComponent<LocalizedResortValue>(out var localized) && localized.isActiveAndEnabled)
+            return;
+
         if (resourceType == ResourceType.Reputation)
             spots = FindObjectsByType<BuildingSpot>(FindObjectsInactive.Include, FindObjectsSortMode.None);
 
@@ -83,7 +88,7 @@ public class ResourceCounter : MonoBehaviour
 
             case ResourceType.ResortValue:
                 valueText.text =
-                    $"Resort Value: {amount:N0}";
+                    GameText.Get("resort_value", "Resort Value: {0}", amount.ToString("N0"));
                 break;
 
             case ResourceType.Coins:

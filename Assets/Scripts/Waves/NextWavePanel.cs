@@ -87,7 +87,7 @@ public class NextWavePanel : MonoBehaviour
             if (count <= 0 || !built.Contains(type)) continue;
 
             if (sb.Length > 0) sb.Append(" · ");
-            sb.Append(GetName(type)).Append(' ').Append(count);
+            sb.Append(GameText.Need(type)).Append(' ').Append(count);
         }
 
         if (sb.Length == 0)
@@ -96,7 +96,7 @@ public class NextWavePanel : MonoBehaviour
             return;
         }
 
-        string text = "Next wave: " + sb;
+        string text = GameText.Get("next_wave_summary", "Next wave: {0}", sb.ToString());
         if (infoText != null && text != lastText)
         {
             infoText.text = text;
@@ -112,13 +112,4 @@ public class NextWavePanel : MonoBehaviour
             canvasGroup.alpha = visible ? 1f : 0f;
     }
 
-    private static string GetName(NeedType type) => type switch
-    {
-        NeedType.Rooms => "Rooms",
-        NeedType.Drinks => "Drinks",
-        NeedType.Food => "Food",
-        NeedType.Relax => "Relax",
-        NeedType.OceanView => "Ocean View",
-        _ => type.ToString()
-    };
 }

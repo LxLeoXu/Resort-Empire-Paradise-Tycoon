@@ -84,7 +84,7 @@ public sealed class NoWorkerMarker : MonoBehaviour
             recoveringText.gameObject.SetActive(recovering);
 
             if (recovering)
-                recoveringText.text = "RECOVERING";
+                recoveringText.text = GameText.Get("building_recovering", "RECOVERING");
         }
     }
 

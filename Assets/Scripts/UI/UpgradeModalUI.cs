@@ -253,25 +253,6 @@ public class UpgradeModalUI : MonoBehaviour
         RefreshContent();
     }
 
-    private static string Text(string key, params object[] args) =>
-        LocalizationSettings.StringDatabase.GetLocalizedString("GameTexts", key, args);
-
-    private static string TextWithFallback(string key, string fallbackFormat, params object[] args)
-    {
-        try
-        {
-            string value = LocalizationSettings.StringDatabase.GetLocalizedString("GameTexts", key, args);
-            if (!string.IsNullOrWhiteSpace(value) &&
-                !value.StartsWith("No translation found", System.StringComparison.OrdinalIgnoreCase))
-            {
-                return value;
-            }
-        }
-        catch { }
-
-        return string.Format(fallbackFormat, args);
-    }
-
     private void OnLocaleChanged(Locale locale) => RefreshContent();
 
     private void RefreshContent()
@@ -280,15 +261,15 @@ public class UpgradeModalUI : MonoBehaviour
 
         var building = targetBuilding;
         bool offerUpgrade = building != null && building.CanUpgrade;
-        string bName = building == null ? null : string.IsNullOrEmpty(building.buildingName) ? building.gameObject.name : building.buildingName;
-        if (laterButtonLabel != null) laterButtonLabel.text = Text(offerUpgrade ? "s5_later" : "s5_continue");
+        string bName = building == null ? null : GameText.Building(building.offeredNeed, building.buildingName);
+        if (laterButtonLabel != null) laterButtonLabel.text = offerUpgrade ? GameText.Get("s5_later", "LATER") : GameText.Get("s5_continue", "CONTINUE");
         if (buildingIcon != null) buildingIcon.enabled = building != null && building.buildingIcon != null;
         if (!offerUpgrade)
         {
             bool atMax = building != null && building.currentLevel >= building.EffectiveMaxLevel;
-            if (windowTitle != null) windowTitle.text = Text(atMax ? "s5_max_level" : "s5_no_upgrade_needed");
+            if (windowTitle != null) windowTitle.text = atMax ? GameText.Get("s5_max_level", "MAX LEVEL REACHED") : GameText.Get("s5_no_upgrade_needed", "NO UPGRADE NEEDED");
             if (messageLabel != null)
-                messageLabel.text = atMax ? Text("s5_max_level_message", bName) : Text("s5_no_upgrade_message");
+                messageLabel.text = atMax ? GameText.Get("s5_max_level_message", "{0} is already at its maximum level.", bName) : GameText.Get("s5_no_upgrade_message", "All buildings kept up with demand this wave.");
             if (missingCoinsText != null) missingCoinsText.gameObject.SetActive(false);
             SetSlotsRowVisible(false);
             SetMaterialCostVisible(false);
@@ -297,14 +278,14 @@ public class UpgradeModalUI : MonoBehaviour
             return;
         }
 
-        if (windowTitle != null) windowTitle.text = Text("s5_upgrade_available");
-        if (upgradeButtonLabel != null) upgradeButtonLabel.text = Text("s5_upgrade_now");
+        if (windowTitle != null) windowTitle.text = GameText.Get("s5_upgrade_available", "UPGRADE AVAILABLE!");
+        if (upgradeButtonLabel != null) upgradeButtonLabel.text = GameText.Get("s5_upgrade_now", "UPGRADE NOW");
         if (buildingTitle != null) buildingTitle.text = bName;
         if (buildingIcon != null && building.buildingIcon != null) buildingIcon.sprite = building.buildingIcon;
 
         string description = building.NextCapacity > building.CurrentCapacity
-            ? Text("s5_upgrade_description")
-            : TextWithFallback("s5_upgrade_description_slots", "Upgrade to add a worker slot and improve quality.");
+            ? GameText.Get("s5_upgrade_description", "Upgrade to add more seats.")
+            : GameText.Get("s5_upgrade_description_slots", "Upgrade to add a worker slot and improve quality.");
 
         bool slotsIncrease = building.NextWorkerSlots > building.CurrentWorkerSlots;
         SetSlotsRowVisible(slotsIncrease);
@@ -316,7 +297,7 @@ public class UpgradeModalUI : MonoBehaviour
         }
         else if (slotsIncrease)
         {
-            string slotsLine = TextWithFallback(
+            string slotsLine = GameText.Get(
                 "s5_worker_slots_change",
                 "Worker slots: {0} -> {1}",
                 building.CurrentWorkerSlots,
@@ -327,11 +308,11 @@ public class UpgradeModalUI : MonoBehaviour
         if (buildingDescription != null)
             buildingDescription.text = description;
 
-        if (capacityLabel != null) capacityLabel.text = Text("s5_capacity", bName);
+        if (capacityLabel != null) capacityLabel.text = GameText.Get("s5_capacity", "{0} Seats", bName);
         if (capacityBefore != null) capacityBefore.text = $"{building.CurrentCapacity}";
         if (capacityAfter != null) capacityAfter.text = $"{building.NextCapacity}";
 
-        if (qualityLabel != null) qualityLabel.text = Text("s5_quality", Text("need_" + building.offeredNeed));
+        if (qualityLabel != null) qualityLabel.text = GameText.Get("s5_quality", "{0} Quality", GameText.Need(building.offeredNeed));
         if (qualityBefore != null) qualityBefore.text = FormatQualityTier(building.currentLevel);
         if (qualityAfter != null) qualityAfter.text = FormatQualityTier(building.currentLevel + 1);
 
@@ -348,11 +329,11 @@ public class UpgradeModalUI : MonoBehaviour
         else if (costText != null)
         {
             costText.text = materialCost > 0
-                ? TextWithFallback("s5_cost_coins_materials", "{0} + {1} Materials", cost, materialCost)
+                ? GameText.Get("s5_cost_coins_materials", "{0} + {1} Materials", cost, materialCost)
                 : $"{cost}";
         }
 
-        if (resortValueText != null) resortValueText.text = Text("s5_resort_gain", gain);
+        if (resortValueText != null) resortValueText.text = GameText.Get("s5_resort_gain", "+{0} Resort Value", gain);
 
         RefreshAffordability();
         RebuildRightSideLayouts();
@@ -436,18 +417,18 @@ public class UpgradeModalUI : MonoBehaviour
         var offer = staffBuilding != null ? staffBuilding.ManagerOffer : null;
         bool hired = staffBuilding != null && staffBuilding.HasManager;
         bool atLimit = roster.Workers.Count >= roster.WorkerLimit;
-        SetAction(buildingSelector, staffBuilding == null ? Text("s5_select_building") :
-            Text("building_" + staffBuilding.Need), staffBuildings.Count > 1 || (targetBuilding != null && staffBuilding == null));
+        SetAction(buildingSelector, staffBuilding == null ? GameText.Get("s5_select_building", "Select building") :
+            GameText.Building(staffBuilding.Need), staffBuildings.Count > 1 || (targetBuilding != null && staffBuilding == null));
         // Riadky personálu: na tlačidle je len cena (ikona mince je v prefabe), stav ide do popisu riadku.
         SetAction(hireWorkerButton, $"{roster.WorkerPrice}", roster.CanHireWorker(staffBuilding));
         hireWorkerButton.gameObject.SetActive(!atLimit);
         if (workerNote != null)
-            workerNote.text = atLimit ? Text("s5_worker_limit") : Text("s5_worker_count", roster.Workers.Count, roster.WorkerLimit);
+            workerNote.text = atLimit ? GameText.Get("s5_worker_limit", "Upgrade buildings to open more shifts") : GameText.Get("s5_worker_count", "{0} / {1} hired", roster.Workers.Count, roster.WorkerLimit);
         SetAction(hireManagerButton, offer != null ? $"{offer.coinPrice}" : string.Empty, offer != null && staffBuilding.CanHireManager);
         if (hireManagerButton != null) hireManagerButton.gameObject.SetActive(offer != null && !hired);
         SetHiredBadge(hireManagerButton, hired);
-        if (managerName != null) managerName.text = offer != null ? offer.displayName : managerNameDefault;
-        if (managerNote != null) managerNote.text = offer != null ? managerNoteDefault : Text("s5_no_manager");
+        if (managerName != null) managerName.text = offer != null ? GameText.Role(offer.displayName) : GameText.Get("role_manager", managerNameDefault);
+        if (managerNote != null) managerNote.text = offer != null ? GameText.Get("role_manager", managerNoteDefault) : GameText.Get("s5_no_manager", "No manager available");
         if (managerPortrait != null)
         {
             managerPortrait.sprite = offer?.portrait;
@@ -505,7 +486,7 @@ public class UpgradeModalUI : MonoBehaviour
 
         bool hired = roster.HasSpecialist(role);
         bool canHire = roster.CanHireSpecialist(role);
-        string name = roster.GetSpecialistName(role);
+        string name = GameText.Role(roster.GetSpecialistName(role));
         int cost = roster.GetSpecialistHireCost(role);
 
         button.interactable = !hired && canHire;
@@ -525,19 +506,19 @@ public class UpgradeModalUI : MonoBehaviour
             coinIcon.gameObject.SetActive(!hired);
 
         if (titleLabel != null)
-            titleLabel.text = hired ? name.ToUpperInvariant() : $"HIRE {name.ToUpperInvariant()}";
+            titleLabel.text = hired ? name.ToUpperInvariant() : GameText.Get("s5_hire_role", "HIRE {0}", name.ToUpperInvariant());
 
         if (costLabel != null)
-            costLabel.text = hired ? "HIRED" : $"{cost}";
+            costLabel.text = hired ? GameText.Get("common_hired", "HIRED") : $"{cost}";
     }
 
     private static string FormatQualityTier(int level) => level switch
     {
-        1 => Text("s5_basic"),
-        2 => Text("s5_improved"),
-        3 => Text("s5_premium"),
-        4 => TextWithFallback("s5_luxurious", "Luxurious"),
-        _ => TextWithFallback("s5_royal", "Royal")
+        1 => GameText.Get("s5_basic", "Basic"),
+        2 => GameText.Get("s5_improved", "Improved"),
+        3 => GameText.Get("s5_premium", "Premium"),
+        4 => GameText.Get("s5_luxurious", "Luxurious"),
+        _ => GameText.Get("s5_royal", "Royal")
     };
 
     private void RefreshAffordability()
@@ -574,16 +555,16 @@ public class UpgradeModalUI : MonoBehaviour
 
         if (showCoins && showMats)
         {
-            string missingMatText = TextWithFallback("s5_missing_materials", "Missing: {0} Materials", missingMaterials);
-            missingCoinsText.text = $"{Text("s5_missing_coins", missingCoins)}\n{missingMatText}";
+            string missingMatText = GameText.Get("s5_missing_materials", "Missing: {0} Materials", missingMaterials);
+            missingCoinsText.text = $"{GameText.Get("s5_missing_coins", "Missing: {0} Coins", missingCoins)}\n{missingMatText}";
         }
         else if (showCoins)
         {
-            missingCoinsText.text = Text("s5_missing_coins", missingCoins);
+            missingCoinsText.text = GameText.Get("s5_missing_coins", "Missing: {0} Coins", missingCoins);
         }
         else if (showMats)
         {
-            missingCoinsText.text = TextWithFallback("s5_missing_materials", "Missing: {0} Materials", missingMaterials);
+            missingCoinsText.text = GameText.Get("s5_missing_materials", "Missing: {0} Materials", missingMaterials);
         }
     }
 
