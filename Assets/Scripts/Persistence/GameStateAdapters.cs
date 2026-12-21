@@ -245,17 +245,19 @@ public sealed partial class GuestAgent
     public GuestSave CaptureState(int id, NeedType need) => new()
     {
         id = id, need = need, vip = IsVip,
-        position = transform.position, destination = destination, speed = speed,
+        position = transform.position, destination = destination, speed = cellsPerSecond,
         returning = returningToBoat, disembarked = Disembarked, boarded = Boarded, waiting = IsWaitingInQueue,
-        disembarkSteps = disembarkStepsRemaining, waypoints = new List<Vector3>(waypoints),
+        disembarkSteps = disembarkStepsRemaining, hideAtDestination = hideAtDestination, waypoints = new List<Vector3>(waypoints),
         islandRoute = new List<Vector3>(islandRoute), serviceApproach = new List<Vector3>(serviceApproach)
     };
     public void RestoreState(GuestSave data)
     {
-        transform.position = data.position; destination = data.destination; speed = data.speed; returningToBoat = data.returning;
+        transform.position = data.position; destination = data.destination; returningToBoat = data.returning;
         Disembarked = data.disembarked; Boarded = data.boarded; IsWaitingInQueue = data.waiting; disembarkStepsRemaining = data.disembarkSteps;
+        hideAtDestination = data.hideAtDestination;
         waypoints.Clear(); foreach (var p in data.waypoints) waypoints.Enqueue(p);
         islandRoute = data.islandRoute.ToArray(); serviceApproach = data.serviceApproach.ToArray();
+        SetHidden(!Disembarked, true);   // on its way from the boat; the next point of the pier shows it
         gameObject.SetActive(!Boarded);
     }
 }

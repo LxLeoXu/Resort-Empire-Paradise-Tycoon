@@ -27,6 +27,10 @@ public class GuestPlaces : MonoBehaviour
         return basePos + new Vector3(0.08f * overflow, -0.04f * overflow, 0f);
     }
 
+    /// <summary>True when the guest disappears at this place (it carries a GuestVanishPlace).</summary>
+    public bool HidesGuest(int index) =>
+        index >= 0 && index < places.Count && places[index] != null && places[index].GetComponent<GuestVanishPlace>() != null;
+
     /// <summary>Hands out other places: BuildingLevels gives the places of the building's current level.</summary>
     public void SetPlaces(Transform[] newPlaces)
     {

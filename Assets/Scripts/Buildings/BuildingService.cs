@@ -36,6 +36,10 @@ public sealed partial class BuildingService : MonoBehaviour
     [SerializeField] private Transform[] serviceApproach = Array.Empty<Transform>();
     [SerializeField] private Vector2 queueStep = new(-0.24f, -0.12f);
     [SerializeField] private Vector2 queueRowStep = new(0.15f, -0.28f);
+    [Tooltip("Rozostup hostí v rade pozdĺž chodníka (políčka ostrova). Rad začína na konci trasy z IslandGuestPaths.")]
+    [Min(0.1f)] [SerializeField] private float queueSpacing = 0.45f;
+    [Tooltip("Hosť zmizne na čele radu pred vchodom a po obsluhe sa tam znova objaví (hostia nemajú animácie vnútri budov). Vypnuté = ide cez serviceApproach na svoje miesto.")]
+    [SerializeField] private bool guestsVanishAtEntrance = true;
 
     [Header("Ladenie")]
     [SerializeField] private bool logEvents;
@@ -129,6 +133,8 @@ public sealed partial class BuildingService : MonoBehaviour
     }
 
     public Vector3 SeatPosition(int index) => places.GetPosition(index);
+    public bool SeatHidesGuest(int index) => places != null && places.HidesGuest(index);
+    public bool GuestsVanishAtEntrance => guestsVanishAtEntrance;
 
     public IEnumerable<WaveNeed> QueuedNeeds
     {
@@ -140,8 +146,33 @@ public sealed partial class BuildingService : MonoBehaviour
         get { foreach (var need in approaching) if (session.IsCurrentNeed(need.Id)) yield return need; }
     }
 
+    private IslandGuestPaths islandPaths;
+    private bool islandPathsSearched;
+
+    private IslandGuestPaths IslandPaths
+    {
+        get
+        {
+            if (!islandPathsSearched)
+            {
+                islandPaths = FindFirstObjectByType<IslandGuestPaths>();
+                islandPathsSearched = true;
+            }
+            return islandPaths;
+        }
+    }
+
+    /// <summary>Screen direction a guest waiting at this place faces: along the path towards the building.</summary>
+    public Vector2 QueueFacing(int index) =>
+        IslandPaths != null && IslandPaths.TryGetQueueSlot(Need, index * queueSpacing, out _, out var facing)
+            ? facing : Vector2.up;
+
     public Vector3 QueuePosition(int index)
     {
+        // The queue stands on the walking route, from its end back towards the pier.
+        if (IslandPaths != null && IslandPaths.TryGetQueueSlot(Need, index * queueSpacing, out var slot, out _))
+            return slot;
+
         if (!queueAnchorSearched)   // volá sa pre každého hosťa v rade každý snímok
         {
             queueAnchor = transform.Find("GuestQueue");
@@ -152,15 +183,6 @@ public sealed partial class BuildingService : MonoBehaviour
 
         Vector2 offset = queueStep * (index % 6) + queueRowStep * (index / 6);
         return front + new Vector3(offset.x, offset.y, 0f);
-    }
-
-    // Keep the admission targets unchanged. Stagger the visible rows and leave more
-    // room between bodies, especially at the horizontal bar queue.
-    public Vector3 QueueDisplayOffset(int index)
-    {
-        int row = index / 6;
-        float column = index % 6 + (row % 2) * 0.45f;
-        return queueStep * (column * 1.12f - index % 6) + queueRowStep * (Mathf.Min(row, 3) * 0.35f);
     }
 
     public Vector3[] GetServiceApproach()

@@ -654,12 +654,12 @@ TextureImporter:
   compressionQuality: 50
   spriteMode: 2
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 9
   spritePivot: {x: 0.37971, y: 0.44615}
-  spritePixelsToUnits: 200
+  spritePixelsToUnits: 100
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
-  spriteGenerateFallbackPhysicsShape: 1
+  spriteGenerateFallbackPhysicsShape: 0
   alphaUsage: 1
   alphaIsTransparency: 1
   spriteTessellationDetail: -1
@@ -681,7 +681,7 @@ TextureImporter:
     maxTextureSize: 4096
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 0
+    textureCompression: 2
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -706,7 +706,7 @@ TextureImporter:
     buildTarget: Android
     maxTextureSize: 4096
     resizeAlgorithm: 0
-    textureFormat: 48
+    textureFormat: 50
     textureCompression: 1
     compressionQuality: 100
     crunchedCompression: 0
@@ -745,1145 +745,5809 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Guest_Shadow_front_walk00
+      name: Guest_walk_00_00
       rect:
         serializedVersion: 2
-        x: 0
-        y: 537
-        width: 280
-        height: 179
+        x: 600
+        y: 248
+        width: 56
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.053571, y: 0.823529}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 022a90c77bb2bfa49865c8cfc83adba3
-      internalID: -1182415306
+      spriteID: 624a06571ea68534fbd2d6d055a3f134
+      internalID: 2033479321
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_walk01
+      name: Guest_walk_00_01
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 326
+        width: 57
+        height: 19
+      alignment: 9
+      pivot: {x: 0.087719, y: 0.736842}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 298beed39ce6cdc40aa0f6a1cadbcb91
+      internalID: 1694227479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_00_02
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 391
+        width: 61
+        height: 20
+      alignment: 9
+      pivot: {x: 0.147541, y: 0.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8126e1a80abdb8e418e22f8073ecbf0f
+      internalID: -1091118254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_00_03
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 461
+        width: 62
+        height: 22
+      alignment: 9
+      pivot: {x: 0.16129, y: 0.636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea6dd599204c8ae49b6739f8cb3bc0a9
+      internalID: -1642313371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_00_04
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 413
+        width: 60
+        height: 21
+      alignment: 9
+      pivot: {x: 0.15, y: 0.666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64eccc93da7959c49a7acaab78026652
+      internalID: -134590063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_00_05
+      rect:
+        serializedVersion: 2
+        x: 439
+        y: 413
+        width: 59
+        height: 21
+      alignment: 9
+      pivot: {x: 0.135593, y: 0.666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2dbbb7128d2d6b4bb33111716b18011
+      internalID: -150468347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_00_06
+      rect:
+        serializedVersion: 2
+        x: 742
+        y: 413
+        width: 57
+        height: 21
+      alignment: 9
+      pivot: {x: 0.087719, y: 0.666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c286e618b8cd0e47b449f9ece71437a
+      internalID: -261741604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_00_07
+      rect:
+        serializedVersion: 2
+        x: 479
+        y: 326
+        width: 55
+        height: 19
+      alignment: 9
+      pivot: {x: 0.054545, y: 0.736842}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2fd87699327100241855e3821ae4f2de
+      internalID: -34827035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_00_08
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 267
+        width: 59
+        height: 17
+      alignment: 9
+      pivot: {x: 0.118644, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a28d3d11201294c4f83442f7f7381529
+      internalID: -175314532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_00_09
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 267
+        width: 63
+        height: 17
+      alignment: 9
+      pivot: {x: 0.15873, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9f2c5c55ee746641b2f608b98ffe04c
+      internalID: -1202144709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_00_10
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 327
+        width: 66
+        height: 18
+      alignment: 9
+      pivot: {x: 0.19697, y: 0.777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf6f42f6de1f37d40a2e5c47fd8b8156
+      internalID: -2136977290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_00_11
+      rect:
+        serializedVersion: 2
+        x: 559
+        y: 369
+        width: 67
+        height: 19
+      alignment: 9
+      pivot: {x: 0.208955, y: 0.736842}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e03dfa661273d0a46803a391be6f7caa
+      internalID: 128559010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_00_12
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 347
+        width: 65
+        height: 19
+      alignment: 9
+      pivot: {x: 0.2, y: 0.736842}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26bb8af714151384c9719fee761ce8b3
+      internalID: -694416928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_00_13
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 347
+        width: 65
+        height: 19
+      alignment: 9
+      pivot: {x: 0.2, y: 0.736842}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 375c2fadfd18f854193b100d0993e00f
+      internalID: -679418059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_00_14
+      rect:
+        serializedVersion: 2
+        x: 909
+        y: 327
+        width: 63
+        height: 18
+      alignment: 9
+      pivot: {x: 0.174603, y: 0.777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d7c60b12b5154a4384e1e4d8069ef04
+      internalID: -1429104024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_00_15
+      rect:
+        serializedVersion: 2
+        x: 246
+        y: 193
+        width: 58
+        height: 16
+      alignment: 9
+      pivot: {x: 0.103448, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1bd553754c886db4db9bfde7e01f4b8c
+      internalID: -2031262346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_01_00
+      rect:
+        serializedVersion: 2
+        x: 246
+        y: 248
+        width: 57
+        height: 17
+      alignment: 9
+      pivot: {x: 0.070175, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87f58d309fcdf1d4197b5a6abf194662
+      internalID: 1860282295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_01_01
+      rect:
+        serializedVersion: 2
+        x: 131
+        y: 306
+        width: 61
+        height: 18
+      alignment: 9
+      pivot: {x: 0.131148, y: 0.777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68f4543b8e0e3a34093a78d115f1750d
+      internalID: 1477566775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_01_02
+      rect:
+        serializedVersion: 2
+        x: 835
+        y: 369
+        width: 66
+        height: 19
+      alignment: 9
+      pivot: {x: 0.19697, y: 0.736842}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5da662049f4d47943b7dedd24c1d39a4
+      internalID: -1294926917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_01_03
+      rect:
+        serializedVersion: 2
+        x: 628
+        y: 369
+        width: 67
+        height: 19
+      alignment: 9
+      pivot: {x: 0.208955, y: 0.736842}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44562f431b1a05940bf7723c098e9656
+      internalID: -585910675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_01_04
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 347
+        width: 65
+        height: 19
+      alignment: 9
+      pivot: {x: 0.2, y: 0.736842}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a58e9f30aea8c34cbca0c6fde866586
+      internalID: -449583851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_01_05
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 347
+        width: 64
+        height: 19
+      alignment: 9
+      pivot: {x: 0.1875, y: 0.736842}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92f2a7682fe9d0c46b9b01e33c4c2e4a
+      internalID: -208749846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_01_06
+      rect:
+        serializedVersion: 2
+        x: 869
+        y: 347
+        width: 61
+        height: 19
+      alignment: 9
+      pivot: {x: 0.147541, y: 0.736842}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83f78339d4ae73d4b8079740ffc3f6c5
+      internalID: -915929043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_01_07
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 306
+        width: 57
+        height: 18
+      alignment: 9
+      pivot: {x: 0.070175, y: 0.777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18272585d85a5b74cbd05926b57e443d
+      internalID: -2137772457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_01_08
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 267
+        width: 60
+        height: 17
+      alignment: 9
+      pivot: {x: 0.116667, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7d80ce2c51e11549aedfa2c4e062fba
+      internalID: 1760418299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_01_09
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 211
+        width: 64
+        height: 16
+      alignment: 9
+      pivot: {x: 0.171875, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 600b0f6b87a9cef4baee433cf1c5b4a3
+      internalID: -1594451826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_01_10
+      rect:
+        serializedVersion: 2
+        x: 142
+        y: 211
+        width: 67
+        height: 16
+      alignment: 9
+      pivot: {x: 0.208955, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79a90290c2a259c4584c0443eedb0a6d
+      internalID: 796569640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_01_11
+      rect:
+        serializedVersion: 2
+        x: 915
+        y: 287
+        width: 69
+        height: 17
+      alignment: 9
+      pivot: {x: 0.231884, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe41d943cab9db54f8e7b45f217fa6c9
+      internalID: -1213500082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_01_12
+      rect:
+        serializedVersion: 2
+        x: 871
+        y: 230
+        width: 68
+        height: 16
+      alignment: 9
+      pivot: {x: 0.220588, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1e88a14ce142d04581461b7705149c3
+      internalID: 227308397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_01_13
+      rect:
+        serializedVersion: 2
+        x: 941
+        y: 230
+        width: 68
+        height: 16
+      alignment: 9
+      pivot: {x: 0.220588, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5fafe16660015d04f8c41b9fba675c0a
+      internalID: 1072391711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_01_14
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 176
+        width: 65
+        height: 15
+      alignment: 9
+      pivot: {x: 0.184615, y: 0.933333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71bcc23ecb9e25546b80ce20a1127c5f
+      internalID: -2076274717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_01_15
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 193
+        width: 59
+        height: 16
+      alignment: 9
+      pivot: {x: 0.101695, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29521c91e67ed464d8e6b79c5b389aa7
+      internalID: -1569111728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_02_00
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 193
+        width: 58
+        height: 16
+      alignment: 9
+      pivot: {x: 0.086207, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27b34c0e2cec00a4fa2919860c2c974b
+      internalID: 1887035739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_02_01
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 267
+        width: 63
+        height: 17
+      alignment: 9
+      pivot: {x: 0.15873, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3828c5c6fd34dc3469a0a1e8d1aab92b
+      internalID: 357794731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_02_02
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 267
+        width: 68
+        height: 17
+      alignment: 9
+      pivot: {x: 0.220588, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa8a2233e14ff4745b1a5022942d678c
+      internalID: -801313492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_02_03
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 267
+        width: 69
+        height: 17
+      alignment: 9
+      pivot: {x: 0.231884, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ec1439cfc3f2c946852a4b34e8434dc
+      internalID: -1478484044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_02_04
+      rect:
+        serializedVersion: 2
+        x: 771
+        y: 287
+        width: 70
+        height: 17
+      alignment: 9
+      pivot: {x: 0.242857, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36cef6f1dd8b6534280afe6b48dc2694
+      internalID: -380456620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_02_05
+      rect:
+        serializedVersion: 2
+        x: 211
+        y: 211
+        width: 67
+        height: 16
+      alignment: 9
+      pivot: {x: 0.223881, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc2ddbd192ea51b429bdbac5adf3b40d
+      internalID: -1923280419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_02_06
+      rect:
+        serializedVersion: 2
+        x: 579
+        y: 176
+        width: 65
+        height: 15
+      alignment: 9
+      pivot: {x: 0.184615, y: 0.866667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5be99f04058c8374ca449f78124a818c
+      internalID: -304845076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_02_07
+      rect:
+        serializedVersion: 2
+        x: 859
+        y: 267
+        width: 59
+        height: 17
+      alignment: 9
+      pivot: {x: 0.101695, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7728fff82a228de4d9996eeacd1d3c71
+      internalID: 326949812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_02_08
+      rect:
+        serializedVersion: 2
+        x: 920
+        y: 267
+        width: 59
+        height: 17
+      alignment: 9
+      pivot: {x: 0.101695, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e40f17368bcf4c4ca8c1dcd6bd7f65c
+      internalID: -1407142364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_02_09
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 267
+        width: 63
+        height: 17
+      alignment: 9
+      pivot: {x: 0.15873, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 421dd4ca283cf5f499e165c0b9c7d4fc
+      internalID: -683379200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_02_10
+      rect:
+        serializedVersion: 2
+        x: 283
+        y: 267
+        width: 67
+        height: 17
+      alignment: 9
+      pivot: {x: 0.208955, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c74b5827f152f24fabfcc3383d34798
+      internalID: -1118672106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_02_11
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 230
+        width: 69
+        height: 16
+      alignment: 9
+      pivot: {x: 0.231884, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3fe73a3928379f4780186ca62b0b790
+      internalID: 603190994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_02_12
       rect:
         serializedVersion: 2
         x: 280
-        y: 537
-        width: 280
-        height: 179
+        y: 211
+        width: 67
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.208955, y: 0.8125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 70a934422e657754089d927428096524
-      internalID: 1164384931
+      spriteID: 01e117b726cd4f146ac0e0324e69d422
+      internalID: 246452824
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_walk02
+      name: Guest_walk_02_13
       rect:
         serializedVersion: 2
-        x: 560
-        y: 537
-        width: 280
-        height: 179
+        x: 2
+        y: 211
+        width: 68
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.220588, y: 0.8125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 281a7a039da40b64c980477eebf017ce
-      internalID: -326077951
+      spriteID: 837b36f6a1aa4f94194f389e89c440ab
+      internalID: -943801385
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_walk03
+      name: Guest_walk_02_14
       rect:
         serializedVersion: 2
-        x: 840
-        y: 537
-        width: 280
-        height: 179
+        x: 758
+        y: 211
+        width: 64
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.171875, y: 0.8125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e2c4223e58dd9ec4d89ac93681a83e02
-      internalID: 1711955562
+      spriteID: 8bf57880ef2ec274e914d3013466e9ff
+      internalID: 106164339
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_walk04
+      name: Guest_walk_02_15
       rect:
         serializedVersion: 2
-        x: 1120
-        y: 537
-        width: 280
-        height: 179
+        x: 366
+        y: 193
+        width: 58
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.086207, y: 0.8125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 24dac015ada98e642a089930f9602800
-      internalID: -1958364891
+      spriteID: ef4a67429ba60ac43a1b6e511a24e72c
+      internalID: -1099606639
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_walk05
+      name: Guest_walk_03_00
       rect:
         serializedVersion: 2
-        x: 1400
-        y: 537
-        width: 280
-        height: 179
+        x: 63
+        y: 193
+        width: 59
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.101695, y: 0.8125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3bf79af0893cfae4e9e127f2b71a89d3
-      internalID: -429568062
+      spriteID: 192778aed77dd08468aec1a1a2068533
+      internalID: 1984684100
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_walk06
+      name: Guest_walk_03_01
       rect:
         serializedVersion: 2
-        x: 1680
-        y: 537
-        width: 280
-        height: 179
+        x: 713
+        y: 176
+        width: 63
+        height: 15
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.15873, y: 0.866667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5c75f432ca3aa1048a49f3157d38f011
-      internalID: -1527836230
+      spriteID: 31fc1836bda2c444d9f28647ae8f03c9
+      internalID: 577110727
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_walk07
+      name: Guest_walk_03_02
       rect:
         serializedVersion: 2
-        x: 1960
-        y: 537
-        width: 280
-        height: 179
+        x: 143
+        y: 267
+        width: 68
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.220588, y: 0.823529}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a597e58e174a2c747bebd370e7de4691
-      internalID: -1525723250
+      spriteID: 5d589f3908255884c88f005813e4e4b3
+      internalID: -540240916
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_walk08
+      name: Guest_walk_03_03
       rect:
         serializedVersion: 2
-        x: 2240
-        y: 537
-        width: 280
-        height: 179
+        x: 843
+        y: 287
+        width: 70
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.242857, y: 0.823529}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: fecfa2071d1d5c5489fb58d4bce6a698
-      internalID: -963701279
+      spriteID: 101662d9df1ddcc428973cb3046e2272
+      internalID: -707693366
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_walk09
+      name: Guest_walk_03_04
       rect:
         serializedVersion: 2
-        x: 2520
-        y: 537
-        width: 280
-        height: 179
+        x: 297
+        y: 230
+        width: 70
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.242857, y: 0.8125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e6d2a4fd937da8649bfc841411b09e91
-      internalID: -843053821
+      spriteID: d2935cf5498c1c84dac2a9b3ca4dad72
+      internalID: -1038186712
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_walk10
+      name: Guest_walk_03_05
       rect:
         serializedVersion: 2
-        x: 2800
-        y: 537
-        width: 280
-        height: 179
+        x: 349
+        y: 211
+        width: 67
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.223881, y: 0.8125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: dec0e37ddb5a8e944ac4eb901c529c73
-      internalID: 1765492673
+      spriteID: 28e898c09a7e74f41943f109d776caff
+      internalID: 2020475315
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_walk11
+      name: Guest_walk_03_06
       rect:
         serializedVersion: 2
-        x: 3080
-        y: 537
-        width: 280
-        height: 179
+        x: 646
+        y: 176
+        width: 65
+        height: 15
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.184615, y: 0.866667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a1ae3dac29862904993e3ab26faf30c1
-      internalID: 1791996147
+      spriteID: 59b211542b79c8a42bef15c87a6e33e5
+      internalID: -336615722
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_idle
+      name: Guest_walk_03_07
       rect:
         serializedVersion: 2
-        x: 3360
-        y: 537
-        width: 280
-        height: 179
+        x: 66
+        y: 158
+        width: 60
+        height: 15
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.116667, y: 0.866667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 52966d5cb520c644eb879b0af509c473
-      internalID: -1629909373
+      spriteID: fcbc5976dbee316488d7651711b0609a
+      internalID: 629968711
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_walk00
+      name: Guest_walk_03_08
       rect:
         serializedVersion: 2
-        x: 0
-        y: 358
-        width: 280
-        height: 179
+        x: 426
+        y: 193
+        width: 58
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.086207, y: 0.8125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 13b1016c7aaeafd408e2fd5387c9497a
-      internalID: 1511596178
+      spriteID: de860fb5e52b9f3449d6fd737b3d6c89
+      internalID: 1502659012
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_walk01
+      name: Guest_walk_03_09
       rect:
         serializedVersion: 2
-        x: 280
-        y: 358
-        width: 280
-        height: 179
+        x: 547
+        y: 267
+        width: 62
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.145161, y: 0.764706}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e7a1842d89e955046bd5c800e6ae40bb
-      internalID: 284989310
+      spriteID: fd924008f1377a84c88a1a2d80342792
+      internalID: 2067953816
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_walk02
+      name: Guest_walk_03_10
       rect:
         serializedVersion: 2
-        x: 560
-        y: 358
-        width: 280
-        height: 179
+        x: 271
+        y: 347
+        width: 65
+        height: 19
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.184615, y: 0.684211}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9f252970d5eb25547b03764114d3ded8
-      internalID: 1185984034
+      spriteID: 7a61a16719878e348b23c829064be87e
+      internalID: 1357913202
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_walk03
+      name: Guest_walk_03_11
       rect:
         serializedVersion: 2
-        x: 840
-        y: 358
-        width: 280
-        height: 179
+        x: 697
+        y: 369
+        width: 67
+        height: 19
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.208955, y: 0.684211}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 705af6f5f2ccfa1429f32e6ef7d96796
-      internalID: -1122491903
+      spriteID: b061166bd3d895f4b8f23e2bd7adb36a
+      internalID: -1177725968
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_walk04
+      name: Guest_walk_03_12
       rect:
         serializedVersion: 2
-        x: 1120
-        y: 358
-        width: 280
-        height: 179
+        x: 605
+        y: 347
+        width: 64
+        height: 19
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.1875, y: 0.684211}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: da9c396f614c24f4998499234cb8ad61
-      internalID: 684600966
+      spriteID: 7c19c189f521e3347a6d5c5b0a85be23
+      internalID: -1805920233
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_walk05
+      name: Guest_walk_03_13
       rect:
         serializedVersion: 2
-        x: 1400
-        y: 358
-        width: 280
-        height: 179
+        x: 671
+        y: 347
+        width: 64
+        height: 19
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.1875, y: 0.684211}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 01f723e3dc9bda248a588bb6fdb7a323
-      internalID: 1626238786
+      spriteID: 733e297fab92fa548bee344a988a16df
+      internalID: -1703819448
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_walk06
+      name: Guest_walk_03_14
       rect:
         serializedVersion: 2
-        x: 1680
-        y: 358
-        width: 280
-        height: 179
+        x: 67
+        y: 306
+        width: 62
+        height: 18
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.145161, y: 0.722222}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7dc3191d9083ec44f8efbf862b926043
-      internalID: -1243787581
+      spriteID: 3a383d9a4e5ea5d47a8e10ad698ea7ed
+      internalID: -1207173130
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_walk07
+      name: Guest_walk_03_15
       rect:
         serializedVersion: 2
-        x: 1960
-        y: 358
-        width: 280
-        height: 179
+        x: 658
+        y: 248
+        width: 56
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.053571, y: 0.764706}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f21eb7530e3b370489af946d3f6ab92f
-      internalID: 1738985280
+      spriteID: 36d12e4de99e4b5438dd6a2580adb4c4
+      internalID: 1057332870
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_walk08
+      name: Guest_walk_04_00
       rect:
         serializedVersion: 2
-        x: 2240
-        y: 358
-        width: 280
-        height: 179
+        x: 486
+        y: 193
+        width: 58
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.103448, y: 0.8125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d7df9c60f82444e47866cbe6d7a8ad0a
-      internalID: -689625608
+      spriteID: 7670c9f059f11d34a894c0b8d746184e
+      internalID: -582457775
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_walk09
+      name: Guest_walk_04_01
       rect:
         serializedVersion: 2
-        x: 2520
-        y: 358
-        width: 280
-        height: 179
+        x: 778
+        y: 176
+        width: 62
+        height: 15
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.145161, y: 0.866667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9d7fc6ce77b23a34a8af88bd134e3222
-      internalID: -109443343
+      spriteID: 8b1ff30538a8c5e48a1079e37685f2a2
+      internalID: 1175590700
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_walk10
+      name: Guest_walk_04_02
       rect:
         serializedVersion: 2
-        x: 2800
-        y: 358
-        width: 280
-        height: 179
+        x: 774
+        y: 327
+        width: 66
+        height: 18
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.19697, y: 0.722222}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a76a654e80f225641a3a7063d51554e6
-      internalID: -2093512726
+      spriteID: ea40a17eb65ee564780d6c50a9286088
+      internalID: -1988786020
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_walk11
+      name: Guest_walk_04_03
       rect:
         serializedVersion: 2
-        x: 3080
-        y: 358
-        width: 280
-        height: 179
+        x: 279
+        y: 369
+        width: 68
+        height: 19
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.220588, y: 0.684211}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a709fc1ce6bab6a478f8492119a2a602
-      internalID: 870429502
+      spriteID: d4c1c4d1b93aff749bdf6f0ea0429d66
+      internalID: 825171677
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_idle
+      name: Guest_walk_04_04
       rect:
         serializedVersion: 2
-        x: 3360
-        y: 358
-        width: 280
-        height: 179
+        x: 57
+        y: 391
+        width: 68
+        height: 20
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.220588, y: 0.65}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f272357592787a84aaa6f6c7a89d1fd2
-      internalID: -260908222
+      spriteID: b09ab94022e8a0e4086290e9bf7f226e
+      internalID: -2065688626
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_left_walk00
+      name: Guest_walk_04_05
       rect:
         serializedVersion: 2
-        x: 0
-        y: 179
-        width: 280
-        height: 179
+        x: 338
+        y: 347
+        width: 65
+        height: 19
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.2, y: 0.684211}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 56866dc6afb38694faaee119e973390c
-      internalID: 824517998
+      spriteID: 163c5975122c75347980feb24d44ad0a
+      internalID: -571912037
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_left_walk01
+      name: Guest_walk_04_06
       rect:
         serializedVersion: 2
-        x: 280
-        y: 179
-        width: 280
-        height: 179
+        x: 2
+        y: 306
+        width: 63
+        height: 18
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.174603, y: 0.722222}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f2728215ad4e55e48a4b311bab88ed75
-      internalID: -8621997
+      spriteID: bae08665802ba6c4fa84fb0194006a1a
+      internalID: -1216081523
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_left_walk02
+      name: Guest_walk_04_07
       rect:
         serializedVersion: 2
-        x: 560
-        y: 179
-        width: 280
-        height: 179
+        x: 951
+        y: 211
+        width: 60
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.116667, y: 0.8125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4bb4f4faef6ed154790d01135a8dd957
-      internalID: -687460124
+      spriteID: c67d7f756c812b3468d441b6c566387a
+      internalID: 501250872
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_left_walk03
+      name: Guest_walk_04_08
       rect:
         serializedVersion: 2
-        x: 840
-        y: 179
-        width: 280
-        height: 179
+        x: 311
+        y: 158
+        width: 56
+        height: 15
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.053571, y: 0.866667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cac31ba422ef69c4cb9e5856b392bdca
-      internalID: -14922423
+      spriteID: be250394de692a94f8463660f71616e8
+      internalID: 2132805870
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_left_walk04
+      name: Guest_walk_04_09
       rect:
         serializedVersion: 2
-        x: 1120
-        y: 179
-        width: 280
-        height: 179
+        x: 383
+        y: 306
+        width: 59
+        height: 18
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.101695, y: 0.722222}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 06f0b60128516174f9770f7f46ad6930
-      internalID: 44314821
+      spriteID: 5266c5d25283bd54eab75db55cfaa2d6
+      internalID: 1664893655
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_left_walk05
+      name: Guest_walk_04_10
       rect:
         serializedVersion: 2
-        x: 1400
-        y: 179
-        width: 280
-        height: 179
+        x: 2
+        y: 413
+        width: 61
+        height: 21
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.147541, y: 0.619048}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f2b2f044db968724282f0231a6cbc8a8
-      internalID: -20990434
+      spriteID: 4ba1a5b37453e99409856c29617bd381
+      internalID: 1171696573
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_left_walk06
+      name: Guest_walk_04_11
       rect:
         serializedVersion: 2
-        x: 1680
-        y: 179
-        width: 280
-        height: 179
+        x: 487
+        y: 461
+        width: 62
+        height: 22
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.16129, y: 0.590909}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2e32ef4f218703e4ba96718b7d2ddc74
-      internalID: 1867949520
+      spriteID: 90a781a582d185f4f80821b4b008245d
+      internalID: -1716902987
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_left_walk07
+      name: Guest_walk_04_12
       rect:
         serializedVersion: 2
-        x: 1960
-        y: 179
-        width: 280
-        height: 179
+        x: 551
+        y: 461
+        width: 62
+        height: 22
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.16129, y: 0.590909}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2c8db38e398e8b8459de0db2041cec49
-      internalID: 1024678240
+      spriteID: 5f9f7bfcbbd5f10438600456f5d53e58
+      internalID: 171708562
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_left_walk08
+      name: Guest_walk_04_13
       rect:
         serializedVersion: 2
-        x: 2240
-        y: 179
-        width: 280
-        height: 179
+        x: 500
+        y: 413
+        width: 59
+        height: 21
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.118644, y: 0.619048}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b9017c27e1ffba94ea7458913e611049
-      internalID: 2058207076
+      spriteID: a8d4763971f3e2044a4f07730633d04e
+      internalID: 296953169
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_left_walk09
+      name: Guest_walk_04_14
       rect:
         serializedVersion: 2
-        x: 2520
-        y: 179
-        width: 280
-        height: 179
+        x: 245
+        y: 326
+        width: 57
+        height: 19
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.087719, y: 0.684211}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7d8b0ce0ea7dc1c4ab31dee6bf813777
-      internalID: -1914356860
+      spriteID: c9f3267cf843936428d189f04c91bb41
+      internalID: -1492553211
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_left_walk10
+      name: Guest_walk_04_15
       rect:
         serializedVersion: 2
-        x: 2800
-        y: 179
-        width: 280
-        height: 179
+        x: 60
+        y: 286
+        width: 55
+        height: 18
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.054545, y: 0.722222}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c9a0b7ebfa497b54dbd0c077c0b5c42a
-      internalID: -426396258
+      spriteID: 4ca70c6b7cf84b143b524e24ddee90eb
+      internalID: -1907961719
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_left_walk11
+      name: Guest_walk_05_00
       rect:
         serializedVersion: 2
-        x: 3080
-        y: 179
-        width: 280
-        height: 179
+        x: 546
+        y: 193
+        width: 58
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.103448, y: 0.8125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 02def2f9777641743b0d08bf23de497c
-      internalID: 1424998858
+      spriteID: 0b1792cb1cb753f41afb73acee00d1fb
+      internalID: -601043902
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_back_left_idle
+      name: Guest_walk_05_01
       rect:
         serializedVersion: 2
-        x: 3360
-        y: 179
-        width: 280
-        height: 179
+        x: 2
+        y: 248
+        width: 59
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.118644, y: 0.764706}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 894ec99af40eec948a14d7280fb61949
-      internalID: -1294739401
+      spriteID: a5a5868f6c9281946875f6f03ed1fd2e
+      internalID: -699042759
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_left_walk00
+      name: Guest_walk_05_02
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 280
-        height: 179
+        x: 599
+        y: 391
+        width: 61
+        height: 20
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.147541, y: 0.65}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6de1d9a1a80ed754ca5395495954e30e
-      internalID: -1772721059
+      spriteID: 94dafdbcff4beda489bf448ac1a24fde
+      internalID: -340820978
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_left_walk01
+      name: Guest_walk_05_03
       rect:
         serializedVersion: 2
-        x: 280
-        y: 0
-        width: 280
-        height: 179
+        x: 615
+        y: 461
+        width: 62
+        height: 22
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.16129, y: 0.590909}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4ab02c60f6348f545b4d9cf767f0698b
-      internalID: -664439500
+      spriteID: 4ee7de0120a2ce3469a72f9e4404da0c
+      internalID: 18438956
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_left_walk02
+      name: Guest_walk_05_04
       rect:
         serializedVersion: 2
-        x: 560
-        y: 0
-        width: 280
-        height: 179
+        x: 679
+        y: 461
+        width: 62
+        height: 22
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.16129, y: 0.590909}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: de1ed88a67dfc4e4f92c2408d53204ec
-      internalID: 1991064737
+      spriteID: 20a5b6173bd171448a4e7dd379b2525e
+      internalID: -1288008562
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_left_walk03
+      name: Guest_walk_05_05
       rect:
         serializedVersion: 2
-        x: 840
-        y: 0
-        width: 280
-        height: 179
+        x: 253
+        y: 413
+        width: 60
+        height: 21
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.133333, y: 0.619048}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9c7c99cb234f5f34fac0d05f30755f2a
-      internalID: -434420121
+      spriteID: 4f72befa00fb01f408cf4b105461823a
+      internalID: 207717569
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_left_walk04
+      name: Guest_walk_05_06
       rect:
         serializedVersion: 2
-        x: 1120
-        y: 0
-        width: 280
-        height: 179
+        x: 64
+        y: 326
+        width: 59
+        height: 19
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.118644, y: 0.684211}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4a9b35c29972a204da1f5e84b105a57d
-      internalID: 2033744239
+      spriteID: 6c4fc8154522a3342ab22b24f6ee7fc8
+      internalID: -1790698721
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_left_walk05
+      name: Guest_walk_05_07
       rect:
         serializedVersion: 2
-        x: 1400
-        y: 0
-        width: 280
-        height: 179
+        x: 305
+        y: 248
+        width: 57
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.087719, y: 0.764706}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 81f383042eaea0843ac68f906ed699d6
-      internalID: -837652581
+      spriteID: d929a7d68d8bde0428afd5858f25b7fc
+      internalID: 1618213403
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_left_walk06
+      name: Guest_walk_05_08
       rect:
         serializedVersion: 2
-        x: 1680
-        y: 0
-        width: 280
-        height: 179
+        x: 2
+        y: 175
+        width: 55
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.054545, y: 0.8125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6dbd5986d13376d4a88ce33dbb0aeb5c
-      internalID: -13660622
+      spriteID: 50337101d885ecc45bc219e9d0299112
+      internalID: 969938904
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_left_walk07
+      name: Guest_walk_05_09
       rect:
         serializedVersion: 2
-        x: 1960
-        y: 0
-        width: 280
-        height: 179
+        x: 740
+        y: 306
+        width: 56
+        height: 18
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.071429, y: 0.722222}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9077bf004aab9b44fb4dad048c537181
-      internalID: 1560940146
+      spriteID: 7f5f3e0ed9f6a2a4d91400da10f9a96e
+      internalID: -1661671002
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_left_walk08
+      name: Guest_walk_05_10
       rect:
         serializedVersion: 2
-        x: 2240
-        y: 0
-        width: 280
-        height: 179
+        x: 239
+        y: 436
+        width: 56
+        height: 22
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.071429, y: 0.590909}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 42a0bbd5f11d11d4f88f06f228ea7ee5
-      internalID: -420922430
+      spriteID: 65582e79c8a480046bedcc5c8d6a5529
+      internalID: 1179908276
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_left_walk09
+      name: Guest_walk_05_11
       rect:
         serializedVersion: 2
-        x: 2520
-        y: 0
-        width: 280
-        height: 179
+        x: 609
+        y: 487
+        width: 57
+        height: 23
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.087719, y: 0.565217}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ea5dd42898846ae488a6f6dfb3e9ca7d
-      internalID: 477588644
+      spriteID: ba723a5a308d8c44e9b83ed62a159a0d
+      internalID: 1159588760
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_left_walk10
+      name: Guest_walk_05_12
       rect:
         serializedVersion: 2
-        x: 2800
-        y: 0
-        width: 280
-        height: 179
+        x: 116
+        y: 460
+        width: 54
+        height: 23
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.055556, y: 0.565217}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 31639a2de608c3f4d9f558cc32f50902
-      internalID: -939752101
+      spriteID: 1158465696891454591cf5f070f1e1a6
+      internalID: 994531066
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_left_walk11
+      name: Guest_walk_05_13
       rect:
         serializedVersion: 2
-        x: 3080
-        y: 0
-        width: 280
-        height: 179
+        x: 751
+        y: 436
+        width: 52
+        height: 22
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.019231, y: 0.590909}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2eac9163f167bb845b949ea7adcbcab8
-      internalID: 2135460574
+      spriteID: b3a3436da62138847803f3eec32d1635
+      internalID: 1417599778
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Guest_Shadow_front_left_idle
+      name: Guest_walk_05_14
       rect:
         serializedVersion: 2
-        x: 3360
-        y: 0
-        width: 280
-        height: 179
+        x: 115
+        y: 368
+        width: 53
+        height: 20
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.037736, y: 0.65}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7a7ebf07bf964164da95edaadf328a20
-      internalID: 401614516
+      spriteID: b2f73ce7106b0724f98f7277a25d91e1
+      internalID: 597039135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_05_15
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 286
+        width: 55
+        height: 18
+      alignment: 9
+      pivot: {x: 0.072727, y: 0.722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00c898546855fac4f88eb8e8e027e4f9
+      internalID: 1752961731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_06_00
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 158
+        width: 56
+        height: 15
+      alignment: 9
+      pivot: {x: 0.089286, y: 0.866667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 929dea19b14540c4086f3d87579b587b
+      internalID: -1945266869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_06_01
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 248
+        width: 56
+        height: 17
+      alignment: 9
+      pivot: {x: 0.089286, y: 0.764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bd60aa4daaedbf41ae271587afe1310
+      internalID: 674484067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_06_02
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 461
+        width: 58
+        height: 22
+      alignment: 9
+      pivot: {x: 0.103448, y: 0.590909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed7a4ac71793f2243882a2d6a0ebc11e
+      internalID: -1901824222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_06_03
+      rect:
+        serializedVersion: 2
+        x: 668
+        y: 487
+        width: 57
+        height: 23
+      alignment: 9
+      pivot: {x: 0.087719, y: 0.565217}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0416bb9768318af4ab3d2e0f74bb5828
+      internalID: -1911425181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_06_04
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 486
+        width: 55
+        height: 24
+      alignment: 9
+      pivot: {x: 0.072727, y: 0.541667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e8865385f655c64897dc9e34765c671
+      internalID: -2019132712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_06_05
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 436
+        width: 54
+        height: 22
+      alignment: 9
+      pivot: {x: 0.055556, y: 0.590909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6526ae57cfc64e43aeb5e797ff93479
+      internalID: 1568622253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_06_06
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 368
+        width: 53
+        height: 20
+      alignment: 9
+      pivot: {x: 0.037736, y: 0.65}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ac08f9aab18e7342ade9c03eb858bce
+      internalID: 1558917558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_06_07
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 286
+        width: 54
+        height: 18
+      alignment: 9
+      pivot: {x: 0.055556, y: 0.722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 758dab857c6b2124f93fbd5d3b0baf40
+      internalID: -1580253324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_06_08
+      rect:
+        serializedVersion: 2
+        x: 427
+        y: 158
+        width: 55
+        height: 15
+      alignment: 9
+      pivot: {x: 0.072727, y: 0.866667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41be694ca4e585c42908dcf6c5caf828
+      internalID: -1149489336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_06_09
+      rect:
+        serializedVersion: 2
+        x: 563
+        y: 306
+        width: 57
+        height: 18
+      alignment: 9
+      pivot: {x: 0.105263, y: 0.722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05210d4c6149a854c823393a4eb022f3
+      internalID: -784887234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_06_10
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 436
+        width: 57
+        height: 22
+      alignment: 9
+      pivot: {x: 0.105263, y: 0.590909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d328321e0861314f9c036be8e2d2071
+      internalID: 682474501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_06_11
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 486
+        width: 57
+        height: 24
+      alignment: 9
+      pivot: {x: 0.105263, y: 0.541667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 499c2fa0c5cb2d845b7998c3b543effb
+      internalID: 460624434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_06_12
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 486
+        width: 56
+        height: 24
+      alignment: 9
+      pivot: {x: 0.107143, y: 0.541667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3b287a21fca158479587cdeadbe037b
+      internalID: -1189603465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_06_13
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 436
+        width: 56
+        height: 22
+      alignment: 9
+      pivot: {x: 0.089286, y: 0.590909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 056855c6b5a16454c969ce541d9244f5
+      internalID: 410523878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_06_14
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 391
+        width: 55
+        height: 20
+      alignment: 9
+      pivot: {x: 0.090909, y: 0.65}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08411b00f669d1641a0310a323b299b8
+      internalID: 1001026088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_06_15
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 306
+        width: 56
+        height: 18
+      alignment: 9
+      pivot: {x: 0.089286, y: 0.722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b72ea559930f434eb9a9e14a845611a
+      internalID: 263371234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_07_00
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 175
+        width: 55
+        height: 16
+      alignment: 9
+      pivot: {x: 0.090909, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c3deceee140dad40937a54f5f2815b4
+      internalID: 638018273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_07_01
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 286
+        width: 55
+        height: 18
+      alignment: 9
+      pivot: {x: 0.072727, y: 0.722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d2c2890a25cfd34d94270d9a432b046
+      internalID: -361100194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_07_02
+      rect:
+        serializedVersion: 2
+        x: 471
+        y: 436
+        width: 55
+        height: 22
+      alignment: 9
+      pivot: {x: 0.072727, y: 0.590909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d78cd329d84ce840b9563adf126ebfd
+      internalID: -104742809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_07_03
+      rect:
+        serializedVersion: 2
+        x: 727
+        y: 487
+        width: 57
+        height: 23
+      alignment: 9
+      pivot: {x: 0.105263, y: 0.565217}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b67b124ef6d096b49bde295ad85504f8
+      internalID: -811501592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_07_04
+      rect:
+        serializedVersion: 2
+        x: 179
+        y: 486
+        width: 57
+        height: 24
+      alignment: 9
+      pivot: {x: 0.105263, y: 0.541667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9518ee0a0015d514d91039aeea6f581e
+      internalID: -1806605310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_07_05
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 436
+        width: 55
+        height: 22
+      alignment: 9
+      pivot: {x: 0.090909, y: 0.590909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e2fc9f01eb4e774998c3636c4a3ef56
+      internalID: -1100460592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_07_06
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 368
+        width: 54
+        height: 20
+      alignment: 9
+      pivot: {x: 0.074074, y: 0.65}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2233d0436e90b504e88457169758f293
+      internalID: -1948266045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_07_07
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 286
+        width: 52
+        height: 18
+      alignment: 9
+      pivot: {x: 0.038462, y: 0.722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38123e844b3e8304a886b545ca6c95a7
+      internalID: -566057611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_07_08
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 175
+        width: 54
+        height: 16
+      alignment: 9
+      pivot: {x: 0.055556, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: baeac2498380fb24f8f53ccf60e7aba5
+      internalID: -483972398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_07_09
+      rect:
+        serializedVersion: 2
+        x: 736
+        y: 267
+        width: 60
+        height: 17
+      alignment: 9
+      pivot: {x: 0.15, y: 0.764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df83e3716fcfb0f4b8036ed9d413e2ae
+      internalID: 1884489605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_07_10
+      rect:
+        serializedVersion: 2
+        x: 805
+        y: 437
+        width: 63
+        height: 21
+      alignment: 9
+      pivot: {x: 0.190476, y: 0.619048}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b4dedd611b4c224ea477548dd310bb1
+      internalID: 888526138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_07_11
+      rect:
+        serializedVersion: 2
+        x: 743
+        y: 461
+        width: 62
+        height: 22
+      alignment: 9
+      pivot: {x: 0.193548, y: 0.590909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11dd8253dde3cfc49a7e782fd99c03cf
+      internalID: 83693064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_07_12
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 461
+        width: 63
+        height: 22
+      alignment: 9
+      pivot: {x: 0.206349, y: 0.590909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db1ddce392211c8428da6ebf4478af1b
+      internalID: -1352727282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_07_13
+      rect:
+        serializedVersion: 2
+        x: 315
+        y: 413
+        width: 60
+        height: 21
+      alignment: 9
+      pivot: {x: 0.166667, y: 0.619048}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a90cb62e15deccb4b8c1cd97f256d5e9
+      internalID: 1894942099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_07_14
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 326
+        width: 59
+        height: 19
+      alignment: 9
+      pivot: {x: 0.152542, y: 0.684211}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 522825d0422a31b4eb11a076bf5ba282
+      internalID: 348895432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_07_15
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 248
+        width: 57
+        height: 17
+      alignment: 9
+      pivot: {x: 0.122807, y: 0.764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 021526e56f86d90468b5dbdceb8e3af4
+      internalID: -781697466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_08_00
+      rect:
+        serializedVersion: 2
+        x: 484
+        y: 158
+        width: 55
+        height: 15
+      alignment: 9
+      pivot: {x: 0.090909, y: 0.866667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1833d51f9a826094a9226cac6fceca79
+      internalID: -614530432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_08_01
+      rect:
+        serializedVersion: 2
+        x: 515
+        y: 286
+        width: 54
+        height: 18
+      alignment: 9
+      pivot: {x: 0.074074, y: 0.722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ddadee28a0c4d84ca94ba69d27052b3
+      internalID: 2044978078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_08_02
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 413
+        width: 60
+        height: 21
+      alignment: 9
+      pivot: {x: 0.166667, y: 0.619048}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f100de52cf9f226419df5eb0651ad80f
+      internalID: 1383530204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_08_03
+      rect:
+        serializedVersion: 2
+        x: 227
+        y: 461
+        width: 64
+        height: 22
+      alignment: 9
+      pivot: {x: 0.203125, y: 0.590909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fca1f1c5949850a409455dfdf3b88706
+      internalID: 2117026837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_08_04
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 461
+        width: 63
+        height: 22
+      alignment: 9
+      pivot: {x: 0.206349, y: 0.590909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05143d221a202134a82e40be311c7a42
+      internalID: -309827816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_08_05
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 413
+        width: 61
+        height: 21
+      alignment: 9
+      pivot: {x: 0.180328, y: 0.619048}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6d2f09813975c84c88d6a267938444e
+      internalID: 1638925494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_08_06
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 326
+        width: 57
+        height: 19
+      alignment: 9
+      pivot: {x: 0.140351, y: 0.684211}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1374b1a0b2491bc4490d1fd163e4df79
+      internalID: -1646182924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_08_07
+      rect:
+        serializedVersion: 2
+        x: 231
+        y: 286
+        width: 55
+        height: 18
+      alignment: 9
+      pivot: {x: 0.090909, y: 0.722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ab22824e3acfce4e9c6bb65bb738260
+      internalID: -1520063881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_08_08
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 175
+        width: 52
+        height: 16
+      alignment: 9
+      pivot: {x: 0.038462, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 922a027fb55ccd947a6bdc0d8504e029
+      internalID: 218324293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_08_09
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 158
+        width: 59
+        height: 15
+      alignment: 9
+      pivot: {x: 0.152542, y: 0.866667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7fb59b481251f894fa142c2e97957226
+      internalID: -194384176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_08_10
+      rect:
+        serializedVersion: 2
+        x: 903
+        y: 369
+        width: 66
+        height: 19
+      alignment: 9
+      pivot: {x: 0.242424, y: 0.684211}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60b4d9bb74c110f47b9c01e1c91da265
+      internalID: -1395925050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_08_11
+      rect:
+        serializedVersion: 2
+        x: 267
+        y: 391
+        width: 67
+        height: 20
+      alignment: 9
+      pivot: {x: 0.253731, y: 0.65}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9822ab552ae948448b9c6c143f77302a
+      internalID: -800686908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_08_12
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 391
+        width: 67
+        height: 20
+      alignment: 9
+      pivot: {x: 0.268657, y: 0.65}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4110550cca6358540a0bb3ade9120f92
+      internalID: -1988407914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_08_13
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 347
+        width: 64
+        height: 19
+      alignment: 9
+      pivot: {x: 0.234375, y: 0.684211}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: faa50fd737882ef4885ee8afb74802d0
+      internalID: 954184707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_08_14
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 267
+        width: 61
+        height: 17
+      alignment: 9
+      pivot: {x: 0.196721, y: 0.764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 389d035a491782147a9edd3b13d61e82
+      internalID: -122940351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_08_15
+      rect:
+        serializedVersion: 2
+        x: 846
+        y: 193
+        width: 57
+        height: 16
+      alignment: 9
+      pivot: {x: 0.140351, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e0fa5d42f093974883b8038ad82e6ad
+      internalID: 273453492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_09_00
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 175
+        width: 54
+        height: 16
+      alignment: 9
+      pivot: {x: 0.092593, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd96e02785d83e44d8864381daa31e9b
+      internalID: -1898711987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_09_01
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 248
+        width: 56
+        height: 17
+      alignment: 9
+      pivot: {x: 0.107143, y: 0.764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45e0cb764ec2c744caa2d9600ef3c301
+      internalID: -1378318084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_09_02
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 347
+        width: 65
+        height: 19
+      alignment: 9
+      pivot: {x: 0.230769, y: 0.684211}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18a285c25034eb342818bf3beb5fe647
+      internalID: 237338460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_09_03
+      rect:
+        serializedVersion: 2
+        x: 766
+        y: 369
+        width: 67
+        height: 19
+      alignment: 9
+      pivot: {x: 0.253731, y: 0.684211}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3d74d0dfa6a231459fed6f3a12275f7
+      internalID: 629498234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_09_04
+      rect:
+        serializedVersion: 2
+        x: 349
+        y: 369
+        width: 68
+        height: 19
+      alignment: 9
+      pivot: {x: 0.264706, y: 0.684211}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5831eac70221664ebe1899d72d2c0e3
+      internalID: 39668474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_09_05
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 347
+        width: 65
+        height: 19
+      alignment: 9
+      pivot: {x: 0.246154, y: 0.684211}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 736140687cab09d44a6d5c11aa656060
+      internalID: 364299250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_09_06
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 306
+        width: 61
+        height: 18
+      alignment: 9
+      pivot: {x: 0.196721, y: 0.722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d4144af35e20a0449d4d2b68f47bb2e
+      internalID: -500906290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_09_07
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 248
+        width: 56
+        height: 17
+      alignment: 9
+      pivot: {x: 0.125, y: 0.764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 993feaf410e7c4148ae0c5fb17f53b43
+      internalID: 739899741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_09_08
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 175
+        width: 52
+        height: 16
+      alignment: 9
+      pivot: {x: 0.057692, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28897a04b1e04ab4d9ff41623854e956
+      internalID: -1487960365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_09_09
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 158
+        width: 60
+        height: 15
+      alignment: 9
+      pivot: {x: 0.166667, y: 0.866667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe819ff6030f6564c98fd160836ea069
+      internalID: -526800681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_09_10
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 230
+        width: 69
+        height: 16
+      alignment: 9
+      pivot: {x: 0.275362, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b7e15f7372d44d45ae0aebfe8b69bab
+      internalID: -421239683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_09_11
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 230
+        width: 70
+        height: 16
+      alignment: 9
+      pivot: {x: 0.285714, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa013c7ded8f4454eaa0f6c3a005da6f
+      internalID: -2073825855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_09_12
+      rect:
+        serializedVersion: 2
+        x: 441
+        y: 230
+        width: 70
+        height: 16
+      alignment: 9
+      pivot: {x: 0.3, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0fcfc3a073e39940b457865485ea411
+      internalID: -1292612264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_09_13
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 211
+        width: 66
+        height: 16
+      alignment: 9
+      pivot: {x: 0.257576, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de00787fe67458e44a75c36602d7e709
+      internalID: 1016014515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_09_14
+      rect:
+        serializedVersion: 2
+        x: 842
+        y: 176
+        width: 62
+        height: 15
+      alignment: 9
+      pivot: {x: 0.209677, y: 0.866667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78315176a2b0e374c89efb2a77543863
+      internalID: -1845805046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_09_15
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 158
+        width: 58
+        height: 15
+      alignment: 9
+      pivot: {x: 0.155172, y: 0.866667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7594e39396d75f849a4e0b3665fcc9ee
+      internalID: -833312447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_10_00
+      rect:
+        serializedVersion: 2
+        x: 114
+        y: 229
+        width: 53
+        height: 17
+      alignment: 9
+      pivot: {x: 0.075472, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c26ea2d0ea20c7c49bae3a376197e97f
+      internalID: -760502751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_10_01
+      rect:
+        serializedVersion: 2
+        x: 905
+        y: 193
+        width: 57
+        height: 16
+      alignment: 9
+      pivot: {x: 0.140351, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c5b0ad138438fa44a012859da982736
+      internalID: 428184129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_10_02
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 211
+        width: 67
+        height: 16
+      alignment: 9
+      pivot: {x: 0.253731, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efdc8f3372cc7724c8d270b128b55aa6
+      internalID: 1583525071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_10_03
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 230
+        width: 70
+        height: 16
+      alignment: 9
+      pivot: {x: 0.285714, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cfb97fda2f60c72438fca68153e079c6
+      internalID: -1735357996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_10_04
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 230
+        width: 71
+        height: 16
+      alignment: 9
+      pivot: {x: 0.295775, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a349e5934ba83a428eee9cfc1414c6a
+      internalID: -1766041005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_10_05
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 211
+        width: 68
+        height: 16
+      alignment: 9
+      pivot: {x: 0.279412, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1fbcee878245c694fb9b42adb02eed7b
+      internalID: -1792335395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_10_06
+      rect:
+        serializedVersion: 2
+        x: 824
+        y: 211
+        width: 62
+        height: 16
+      alignment: 9
+      pivot: {x: 0.209677, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1471298a8b9d004ebab31d7177f4ea4
+      internalID: -809148636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_10_07
+      rect:
+        serializedVersion: 2
+        x: 606
+        y: 193
+        width: 58
+        height: 16
+      alignment: 9
+      pivot: {x: 0.155172, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fabf3d823cafcb49aa512ce28e6bb77
+      internalID: 532970633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_10_08
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 175
+        width: 52
+        height: 16
+      alignment: 9
+      pivot: {x: 0.057692, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dba4907a81abe9c43b075ac1f3525322
+      internalID: -1298725095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_10_09
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 248
+        width: 59
+        height: 17
+      alignment: 9
+      pivot: {x: 0.152542, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de33cd5636d313e4f9a783ceb9d43bcb
+      internalID: -1611565758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_10_10
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 267
+        width: 68
+        height: 17
+      alignment: 9
+      pivot: {x: 0.264706, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c5090cc61289b844b0b8b708476f7f1
+      internalID: 1285515111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_10_11
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 287
+        width: 71
+        height: 17
+      alignment: 9
+      pivot: {x: 0.295775, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 193902dffd9cf234292f5b288f2df6e4
+      internalID: -1310178544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_10_12
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 230
+        width: 70
+        height: 16
+      alignment: 9
+      pivot: {x: 0.3, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f63171c1ef430754dab2fc772e9af124
+      internalID: 232646886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_10_13
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 176
+        width: 66
+        height: 15
+      alignment: 9
+      pivot: {x: 0.257576, y: 0.866667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be68a15493131c3499a0d61b19518616
+      internalID: -1630785782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_10_14
+      rect:
+        serializedVersion: 2
+        x: 906
+        y: 176
+        width: 62
+        height: 15
+      alignment: 9
+      pivot: {x: 0.209677, y: 0.866667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30c21a5138b658045a2940947e301c8b
+      internalID: -793800486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_10_15
+      rect:
+        serializedVersion: 2
+        x: 666
+        y: 193
+        width: 58
+        height: 16
+      alignment: 9
+      pivot: {x: 0.155172, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0879b4509f74aa3498d1fa72ec3a3667
+      internalID: 325352434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_11_00
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 229
+        width: 53
+        height: 17
+      alignment: 9
+      pivot: {x: 0.056604, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ba1fda101ad75648b5ea0fb3a040bd7
+      internalID: -1186511039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_11_01
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 193
+        width: 59
+        height: 16
+      alignment: 9
+      pivot: {x: 0.152542, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68d3202220976dd43bec7f9814c6006e
+      internalID: -184733214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_11_02
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 211
+        width: 66
+        height: 16
+      alignment: 9
+      pivot: {x: 0.242424, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d30a67f4865bf7b4ba005aabd3f70f0a
+      internalID: 127789347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_11_03
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 230
+        width: 70
+        height: 16
+      alignment: 9
+      pivot: {x: 0.285714, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 925deb5cff66ab444b18a011cd6ceaa2
+      internalID: -898706430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_11_04
+      rect:
+        serializedVersion: 2
+        x: 698
+        y: 287
+        width: 71
+        height: 17
+      alignment: 9
+      pivot: {x: 0.295775, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4cab87459f3adc468ea4be94b09d990
+      internalID: -1028137159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_11_05
+      rect:
+        serializedVersion: 2
+        x: 487
+        y: 211
+        width: 67
+        height: 16
+      alignment: 9
+      pivot: {x: 0.268657, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0da784d69caa3b143826b7d9066cf31e
+      internalID: 226566062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_11_06
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 158
+        width: 62
+        height: 15
+      alignment: 9
+      pivot: {x: 0.209677, y: 0.933333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bc5a790ca9b52447942b5fdc99e4835
+      internalID: -1834775185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_11_07
+      rect:
+        serializedVersion: 2
+        x: 726
+        y: 193
+        width: 58
+        height: 16
+      alignment: 9
+      pivot: {x: 0.155172, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb51fcc7a263ce649a0f269488d3dce1
+      internalID: -1522917869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_11_08
+      rect:
+        serializedVersion: 2
+        x: 948
+        y: 248
+        width: 54
+        height: 17
+      alignment: 9
+      pivot: {x: 0.074074, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20c8076ad558e9740b1b260508f4c519
+      internalID: 1750239663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_11_09
+      rect:
+        serializedVersion: 2
+        x: 622
+        y: 306
+        width: 57
+        height: 18
+      alignment: 9
+      pivot: {x: 0.122807, y: 0.777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 477d1a95813b2fa4ba04bf19fd07ea5b
+      internalID: -1783819676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_11_10
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 347
+        width: 66
+        height: 19
+      alignment: 9
+      pivot: {x: 0.242424, y: 0.736842}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ebb068567238e642ad64e19878ae870
+      internalID: 1688619340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_11_11
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 369
+        width: 68
+        height: 19
+      alignment: 9
+      pivot: {x: 0.264706, y: 0.736842}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e66f27ed0addcba44a1c58b6eb18cdd9
+      internalID: 783542508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_11_12
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 369
+        width: 68
+        height: 19
+      alignment: 9
+      pivot: {x: 0.264706, y: 0.736842}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2bc1204d82ad1034ab7cc57e1510fe3e
+      internalID: -413365167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_11_13
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 347
+        width: 64
+        height: 19
+      alignment: 9
+      pivot: {x: 0.234375, y: 0.736842}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fc15f0edd1ccc346877985958c586e6
+      internalID: -859770110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_11_14
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 347
+        width: 60
+        height: 19
+      alignment: 9
+      pivot: {x: 0.183333, y: 0.736842}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 894d7ed62250fa444825d9b78c182b3a
+      internalID: -1912742250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_11_15
+      rect:
+        serializedVersion: 2
+        x: 856
+        y: 306
+        width: 56
+        height: 18
+      alignment: 9
+      pivot: {x: 0.125, y: 0.777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24a473c53e47f974fb6bf5441f350760
+      internalID: -1481145245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_12_00
+      rect:
+        serializedVersion: 2
+        x: 390
+        y: 175
+        width: 52
+        height: 16
+      alignment: 9
+      pivot: {x: 0.038462, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f3efdfac98d3bc4ebf64a8082667b82
+      internalID: -136496669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_12_01
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 248
+        width: 59
+        height: 17
+      alignment: 9
+      pivot: {x: 0.152542, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ce1d04a07c4352449d6f3ea0d54c7a6
+      internalID: -1332838075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_12_02
+      rect:
+        serializedVersion: 2
+        x: 842
+        y: 327
+        width: 65
+        height: 18
+      alignment: 9
+      pivot: {x: 0.230769, y: 0.777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 833516e78de9bce488b2b35640ac3644
+      internalID: -1221905172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_12_03
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 391
+        width: 68
+        height: 20
+      alignment: 9
+      pivot: {x: 0.264706, y: 0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1aea92a8ada4be041bc28e85e5b15367
+      internalID: -697978452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_12_04
+      rect:
+        serializedVersion: 2
+        x: 197
+        y: 391
+        width: 68
+        height: 20
+      alignment: 9
+      pivot: {x: 0.264706, y: 0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0632c8891c5460441b4f953d590d3594
+      internalID: 944573049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_12_05
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 391
+        width: 65
+        height: 20
+      alignment: 9
+      pivot: {x: 0.246154, y: 0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b60299a84feb5740b2a9c4771ee1844
+      internalID: 1129891063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_12_06
+      rect:
+        serializedVersion: 2
+        x: 257
+        y: 306
+        width: 61
+        height: 18
+      alignment: 9
+      pivot: {x: 0.196721, y: 0.777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ab7ab7b35906ec49a6dfc01c8853ba5
+      internalID: -1895454389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_12_07
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 193
+        width: 59
+        height: 16
+      alignment: 9
+      pivot: {x: 0.152542, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 742ef61d5424946459c98490923d7a98
+      internalID: -998231906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_12_08
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 286
+        width: 55
+        height: 18
+      alignment: 9
+      pivot: {x: 0.090909, y: 0.777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fda4e5941be88dc41b9412d52bf2d0f4
+      internalID: -1265611011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_12_09
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 326
+        width: 55
+        height: 19
+      alignment: 9
+      pivot: {x: 0.090909, y: 0.736842}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 879c0c4353ad3634e8d92640e2781cf0
+      internalID: 687266357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_12_10
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 391
+        width: 62
+        height: 20
+      alignment: 9
+      pivot: {x: 0.177419, y: 0.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3de8f2b46812ac4796a2ea0c64d9057
+      internalID: -2075830368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_12_11
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 437
+        width: 63
+        height: 21
+      alignment: 9
+      pivot: {x: 0.190476, y: 0.666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f82699b0aafb530488007ae73b832f7e
+      internalID: -1525462390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_12_12
+      rect:
+        serializedVersion: 2
+        x: 935
+        y: 437
+        width: 63
+        height: 21
+      alignment: 9
+      pivot: {x: 0.206349, y: 0.666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 913c5694f2e1c7a43b396837fe4199b9
+      internalID: 95474546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_12_13
+      rect:
+        serializedVersion: 2
+        x: 807
+        y: 461
+        width: 61
+        height: 22
+      alignment: 9
+      pivot: {x: 0.180328, y: 0.636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffb60e8b85e93fe41990ab616d4bd8c3
+      internalID: 2042660848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_12_14
+      rect:
+        serializedVersion: 2
+        x: 622
+        y: 413
+        width: 58
+        height: 21
+      alignment: 9
+      pivot: {x: 0.137931, y: 0.666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 087821aef6678f843bad3a78b12e8c67
+      internalID: 1122800075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_12_15
+      rect:
+        serializedVersion: 2
+        x: 593
+        y: 326
+        width: 55
+        height: 19
+      alignment: 9
+      pivot: {x: 0.090909, y: 0.736842}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f05fb9928b794344c80a9045bf173a76
+      internalID: -819258260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_13_00
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 229
+        width: 54
+        height: 17
+      alignment: 9
+      pivot: {x: 0.055556, y: 0.882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ecf27e766907f904e94f102fb8155657
+      internalID: 2005047149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_13_01
+      rect:
+        serializedVersion: 2
+        x: 681
+        y: 306
+        width: 57
+        height: 18
+      alignment: 9
+      pivot: {x: 0.122807, y: 0.777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d3cc4f9b84225a49b95603f79a1c05a
+      internalID: 1959125432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_13_02
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 413
+        width: 61
+        height: 21
+      alignment: 9
+      pivot: {x: 0.180328, y: 0.714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f74c2a113401864490fac1f3941937f
+      internalID: 2044955038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_13_03
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 487
+        width: 62
+        height: 23
+      alignment: 9
+      pivot: {x: 0.193548, y: 0.695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f62099a9d0b955d4082595e1aa0ff3bd
+      internalID: -1008138892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_13_04
+      rect:
+        serializedVersion: 2
+        x: 353
+        y: 487
+        width: 63
+        height: 23
+      alignment: 9
+      pivot: {x: 0.206349, y: 0.695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 309211f1a2046e4468b6c59a4aba0987
+      internalID: 884164423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_13_05
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 487
+        width: 61
+        height: 23
+      alignment: 9
+      pivot: {x: 0.180328, y: 0.695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 862d3dc203e1ea94199c3d8ac611c91e
+      internalID: -1204601063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_13_06
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 391
+        width: 59
+        height: 20
+      alignment: 9
+      pivot: {x: 0.152542, y: 0.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4410097325b8fb4ca4493f6425afe69
+      internalID: -207575752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_13_07
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 248
+        width: 57
+        height: 17
+      alignment: 9
+      pivot: {x: 0.122807, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7683dab37f562024ab0be59f625af73f
+      internalID: -1314593784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_13_08
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 286
+        width: 55
+        height: 18
+      alignment: 9
+      pivot: {x: 0.090909, y: 0.777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c6f967fc2366c44397ffc8a57bd9ad1
+      internalID: 2100105184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_13_09
+      rect:
+        serializedVersion: 2
+        x: 858
+        y: 413
+        width: 54
+        height: 21
+      alignment: 9
+      pivot: {x: 0.055556, y: 0.714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35591e2ae5b69ba41b77f1d9ad83a071
+      internalID: -795876018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_13_10
+      rect:
+        serializedVersion: 2
+        x: 355
+        y: 436
+        width: 56
+        height: 22
+      alignment: 9
+      pivot: {x: 0.089286, y: 0.681818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c83359e46401d48498190801d7aed8d5
+      internalID: -90394206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_13_11
+      rect:
+        serializedVersion: 2
+        x: 121
+        y: 436
+        width: 57
+        height: 22
+      alignment: 9
+      pivot: {x: 0.105263, y: 0.636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37eaf1cc89fbb444c89c586e22823d97
+      internalID: -338168095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_13_12
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 436
+        width: 58
+        height: 22
+      alignment: 9
+      pivot: {x: 0.12069, y: 0.636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85ca89d3a4b515d408e4efdf75bf9b1a
+      internalID: 132292309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_13_13
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 487
+        width: 55
+        height: 23
+      alignment: 9
+      pivot: {x: 0.090909, y: 0.608696}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e02ed91ac83813e4ca5f94e971f0bbe1
+      internalID: 130981585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_13_14
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 413
+        width: 54
+        height: 21
+      alignment: 9
+      pivot: {x: 0.074074, y: 0.666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aeff39e0dc3a5204c8eaa144c0c6cfa4
+      internalID: 693354543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_13_15
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 368
+        width: 52
+        height: 20
+      alignment: 9
+      pivot: {x: 0.038462, y: 0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8aec205d5bd169d488404d66cffb521b
+      internalID: -1726960479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_14_00
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 286
+        width: 55
+        height: 18
+      alignment: 9
+      pivot: {x: 0.072727, y: 0.833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dffa00a215504ce4aa5dc213a20fd586
+      internalID: 1243138032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_14_01
+      rect:
+        serializedVersion: 2
+        x: 846
+        y: 391
+        width: 56
+        height: 20
+      alignment: 9
+      pivot: {x: 0.089286, y: 0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46501b1efd67e8a4dac5b39cfb40b9dc
+      internalID: 2130285381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_14_02
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 436
+        width: 57
+        height: 22
+      alignment: 9
+      pivot: {x: 0.105263, y: 0.681818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efbb094e8a4388d44a8f0ac8a4697b83
+      internalID: -765862560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_14_03
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 485
+        width: 57
+        height: 25
+      alignment: 9
+      pivot: {x: 0.105263, y: 0.64}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e978d52dd3289d4d8b658c470f3199f
+      internalID: -327304683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_14_04
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 485
+        width: 57
+        height: 25
+      alignment: 9
+      pivot: {x: 0.105263, y: 0.68}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7900dffd8630f646a945da2a0ce5e56
+      internalID: 1052262768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_14_05
+      rect:
+        serializedVersion: 2
+        x: 786
+        y: 487
+        width: 56
+        height: 23
+      alignment: 9
+      pivot: {x: 0.107143, y: 0.652174}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be7559640175ae5469da3f0810bf7d76
+      internalID: 1595968160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_14_06
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 436
+        width: 56
+        height: 22
+      alignment: 9
+      pivot: {x: 0.089286, y: 0.681818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92806f5a4ead4964fa13a9284abb31a0
+      internalID: 1843035342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_14_07
+      rect:
+        serializedVersion: 2
+        x: 363
+        y: 326
+        width: 56
+        height: 19
+      alignment: 9
+      pivot: {x: 0.089286, y: 0.789474}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ceb4db8e399a2254ca9cf5a2cc3b7713
+      internalID: 308474383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_14_08
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 306
+        width: 56
+        height: 18
+      alignment: 9
+      pivot: {x: 0.089286, y: 0.833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e713b330de9f6f84a87d44a2718664c5
+      internalID: -1041490218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_14_09
+      rect:
+        serializedVersion: 2
+        x: 904
+        y: 391
+        width: 56
+        height: 20
+      alignment: 9
+      pivot: {x: 0.089286, y: 0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7d8f2583e5992e4793753942e976cf6
+      internalID: 92911171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_14_10
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 413
+        width: 58
+        height: 21
+      alignment: 9
+      pivot: {x: 0.103448, y: 0.666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: daf0b8ff363835e4ba9a5a7feb05f01d
+      internalID: 1360865483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_14_11
+      rect:
+        serializedVersion: 2
+        x: 844
+        y: 487
+        width: 56
+        height: 23
+      alignment: 9
+      pivot: {x: 0.089286, y: 0.652174}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8da974f464fea394c9598496d2c51de8
+      internalID: -1803568673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_14_12
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 460
+        width: 55
+        height: 23
+      alignment: 9
+      pivot: {x: 0.072727, y: 0.652174}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4275183a35f3ff54fa23a8aa2272193b
+      internalID: -139381434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_14_13
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 460
+        width: 53
+        height: 23
+      alignment: 9
+      pivot: {x: 0.037736, y: 0.608696}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e42ad23f02a1c184bb18857414a025ff
+      internalID: 1144179936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_14_14
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 436
+        width: 53
+        height: 22
+      alignment: 9
+      pivot: {x: 0.037736, y: 0.681818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 970ed68dd70e10243b6b174ef2eab7fe
+      internalID: 1269914976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_14_15
+      rect:
+        serializedVersion: 2
+        x: 650
+        y: 326
+        width: 54
+        height: 19
+      alignment: 9
+      pivot: {x: 0.055556, y: 0.789474}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c958ccb12ec98ab47b34306991d9f9a0
+      internalID: -1982851948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_15_00
+      rect:
+        serializedVersion: 2
+        x: 890
+        y: 248
+        width: 56
+        height: 17
+      alignment: 9
+      pivot: {x: 0.071429, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 060f6681f253de74684b0069d6948229
+      internalID: 699455788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_15_01
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 326
+        width: 56
+        height: 19
+      alignment: 9
+      pivot: {x: 0.071429, y: 0.736842}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6fb69d6c65141a1418d129c9f0bd3cf4
+      internalID: -1044251270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_15_02
+      rect:
+        serializedVersion: 2
+        x: 801
+        y: 413
+        width: 55
+        height: 21
+      alignment: 9
+      pivot: {x: 0.072727, y: 0.666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a491eaeb5b71b64f89bff7d1b9e94bf
+      internalID: -1665608180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_15_03
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 487
+        width: 56
+        height: 23
+      alignment: 9
+      pivot: {x: 0.089286, y: 0.652174}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9420780b733725543bd156a3290f93ce
+      internalID: -364108665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_15_04
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 460
+        width: 55
+        height: 23
+      alignment: 9
+      pivot: {x: 0.072727, y: 0.652174}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efbbe4b8de347734392207b6edf656a7
+      internalID: 1026073650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_15_05
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 436
+        width: 53
+        height: 22
+      alignment: 9
+      pivot: {x: 0.037736, y: 0.636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77ee470833ccd144dabca1768e5f84f9
+      internalID: 1972285977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_15_06
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 390
+        width: 53
+        height: 21
+      alignment: 9
+      pivot: {x: 0.037736, y: 0.666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd8b0f250e5b26a44aa2c0aa78865ff3
+      internalID: 1822756460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_15_07
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 368
+        width: 55
+        height: 20
+      alignment: 9
+      pivot: {x: 0.072727, y: 0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68f2188643a7f984194e702ed982c5f5
+      internalID: -910847526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_15_08
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 248
+        width: 57
+        height: 17
+      alignment: 9
+      pivot: {x: 0.105263, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fe060327a280974d9a98770b300c8dc
+      internalID: 1794030985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_15_09
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 326
+        width: 60
+        height: 19
+      alignment: 9
+      pivot: {x: 0.133333, y: 0.736842}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ead1b19f9c51bf4b8c875e1a43a6279
+      internalID: 1294991751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_15_10
+      rect:
+        serializedVersion: 2
+        x: 662
+        y: 391
+        width: 61
+        height: 20
+      alignment: 9
+      pivot: {x: 0.147541, y: 0.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40b03ea49d226d849b8a2bddbbac7cd1
+      internalID: 306577099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_15_11
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 487
+        width: 62
+        height: 23
+      alignment: 9
+      pivot: {x: 0.16129, y: 0.652174}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebc2c76f63fcee94c90f94d4812733dd
+      internalID: 62277188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_15_12
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 461
+        width: 60
+        height: 22
+      alignment: 9
+      pivot: {x: 0.15, y: 0.681818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 669eee2ac98555b43b25a26a2da0ea97
+      internalID: -775458505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_15_13
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 413
+        width: 59
+        height: 21
+      alignment: 9
+      pivot: {x: 0.135593, y: 0.666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59b8729a2159dee409d49cb324a994bf
+      internalID: 1596356873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_15_14
+      rect:
+        serializedVersion: 2
+        x: 786
+        y: 391
+        width: 58
+        height: 20
+      alignment: 9
+      pivot: {x: 0.12069, y: 0.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e663565183f4ad942a3e3cb7a460646f
+      internalID: -1192516434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_walk_15_15
+      rect:
+        serializedVersion: 2
+        x: 541
+        y: 248
+        width: 57
+        height: 17
+      alignment: 9
+      pivot: {x: 0.087719, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7eeda63b5cbd2404eb237d63278e5eb9
+      internalID: 1061592586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_idle_00_00
+      rect:
+        serializedVersion: 2
+        x: 964
+        y: 193
+        width: 56
+        height: 16
+      alignment: 9
+      pivot: {x: 0.053571, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d52213a5aeebfb47b8f5612c91844ca
+      internalID: 1253574609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_idle_01_00
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 229
+        width: 54
+        height: 17
+      alignment: 9
+      pivot: {x: 0, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2543552a3c1851c4eb968ef5dac04111
+      internalID: -1836473662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_idle_02_00
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 286
+        width: 56
+        height: 18
+      alignment: 9
+      pivot: {x: 0.053571, y: 0.722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b5d33d4f72cbec4b96f9759e70d4947
+      internalID: -865195876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_idle_03_00
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 306
+        width: 58
+        height: 18
+      alignment: 9
+      pivot: {x: 0.103448, y: 0.722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c21347a7fa68c84886da474ed9609a7
+      internalID: -832825837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_idle_04_00
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 306
+        width: 61
+        height: 18
+      alignment: 9
+      pivot: {x: 0.163934, y: 0.722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe7060f0aa65b874ead412aad536dcfe
+      internalID: 712530242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_idle_05_00
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 248
+        width: 59
+        height: 17
+      alignment: 9
+      pivot: {x: 0.152542, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00b3cd64be10aa744a26ed09b04b42fd
+      internalID: -588407100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_idle_06_00
+      rect:
+        serializedVersion: 2
+        x: 888
+        y: 211
+        width: 61
+        height: 16
+      alignment: 9
+      pivot: {x: 0.163934, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb89be4c95e9ecd418ffa422775cf26d
+      internalID: 1396675696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guest_idle_07_00
+      rect:
+        serializedVersion: 2
+        x: 786
+        y: 193
+        width: 58
+        height: 16
+      alignment: 9
+      pivot: {x: 0.103448, y: 0.9375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 937478b218c00964d9b93977929f2220
+      internalID: 781969884
       vertices: []
       indices: 
       edges: []
@@ -1902,58 +6566,270 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Guest_Shadow_back_idle: -260908222
-      Guest_Shadow_back_left_idle: -1294739401
-      Guest_Shadow_back_left_walk00: 824517998
-      Guest_Shadow_back_left_walk01: -8621997
-      Guest_Shadow_back_left_walk02: -687460124
-      Guest_Shadow_back_left_walk03: -14922423
-      Guest_Shadow_back_left_walk04: 44314821
-      Guest_Shadow_back_left_walk05: -20990434
-      Guest_Shadow_back_left_walk06: 1867949520
-      Guest_Shadow_back_left_walk07: 1024678240
-      Guest_Shadow_back_left_walk08: 2058207076
-      Guest_Shadow_back_left_walk09: -1914356860
-      Guest_Shadow_back_left_walk10: -426396258
-      Guest_Shadow_back_left_walk11: 1424998858
-      Guest_Shadow_back_walk00: 1511596178
-      Guest_Shadow_back_walk01: 284989310
-      Guest_Shadow_back_walk02: 1185984034
-      Guest_Shadow_back_walk03: -1122491903
-      Guest_Shadow_back_walk04: 684600966
-      Guest_Shadow_back_walk05: 1626238786
-      Guest_Shadow_back_walk06: -1243787581
-      Guest_Shadow_back_walk07: 1738985280
-      Guest_Shadow_back_walk08: -689625608
-      Guest_Shadow_back_walk09: -109443343
-      Guest_Shadow_back_walk10: -2093512726
-      Guest_Shadow_back_walk11: 870429502
-      Guest_Shadow_front_idle: -1629909373
-      Guest_Shadow_front_left_idle: 401614516
-      Guest_Shadow_front_left_walk00: -1772721059
-      Guest_Shadow_front_left_walk01: -664439500
-      Guest_Shadow_front_left_walk02: 1991064737
-      Guest_Shadow_front_left_walk03: -434420121
-      Guest_Shadow_front_left_walk04: 2033744239
-      Guest_Shadow_front_left_walk05: -837652581
-      Guest_Shadow_front_left_walk06: -13660622
-      Guest_Shadow_front_left_walk07: 1560940146
-      Guest_Shadow_front_left_walk08: -420922430
-      Guest_Shadow_front_left_walk09: 477588644
-      Guest_Shadow_front_left_walk10: -939752101
-      Guest_Shadow_front_left_walk11: 2135460574
-      Guest_Shadow_front_walk00: -1182415306
-      Guest_Shadow_front_walk01: 1164384931
-      Guest_Shadow_front_walk02: -326077951
-      Guest_Shadow_front_walk03: 1711955562
-      Guest_Shadow_front_walk04: -1958364891
-      Guest_Shadow_front_walk05: -429568062
-      Guest_Shadow_front_walk06: -1527836230
-      Guest_Shadow_front_walk07: -1525723250
-      Guest_Shadow_front_walk08: -963701279
-      Guest_Shadow_front_walk09: -843053821
-      Guest_Shadow_front_walk10: 1765492673
-      Guest_Shadow_front_walk11: 1791996147
+      Guest_idle_00_00: 1253574609
+      Guest_idle_01_00: -1836473662
+      Guest_idle_02_00: -865195876
+      Guest_idle_03_00: -832825837
+      Guest_idle_04_00: 712530242
+      Guest_idle_05_00: -588407100
+      Guest_idle_06_00: 1396675696
+      Guest_idle_07_00: 781969884
+      Guest_walk_00_00: 2033479321
+      Guest_walk_00_01: 1694227479
+      Guest_walk_00_02: -1091118254
+      Guest_walk_00_03: -1642313371
+      Guest_walk_00_04: -134590063
+      Guest_walk_00_05: -150468347
+      Guest_walk_00_06: -261741604
+      Guest_walk_00_07: -34827035
+      Guest_walk_00_08: -175314532
+      Guest_walk_00_09: -1202144709
+      Guest_walk_00_10: -2136977290
+      Guest_walk_00_11: 128559010
+      Guest_walk_00_12: -694416928
+      Guest_walk_00_13: -679418059
+      Guest_walk_00_14: -1429104024
+      Guest_walk_00_15: -2031262346
+      Guest_walk_01_00: 1860282295
+      Guest_walk_01_01: 1477566775
+      Guest_walk_01_02: -1294926917
+      Guest_walk_01_03: -585910675
+      Guest_walk_01_04: -449583851
+      Guest_walk_01_05: -208749846
+      Guest_walk_01_06: -915929043
+      Guest_walk_01_07: -2137772457
+      Guest_walk_01_08: 1760418299
+      Guest_walk_01_09: -1594451826
+      Guest_walk_01_10: 796569640
+      Guest_walk_01_11: -1213500082
+      Guest_walk_01_12: 227308397
+      Guest_walk_01_13: 1072391711
+      Guest_walk_01_14: -2076274717
+      Guest_walk_01_15: -1569111728
+      Guest_walk_02_00: 1887035739
+      Guest_walk_02_01: 357794731
+      Guest_walk_02_02: -801313492
+      Guest_walk_02_03: -1478484044
+      Guest_walk_02_04: -380456620
+      Guest_walk_02_05: -1923280419
+      Guest_walk_02_06: -304845076
+      Guest_walk_02_07: 326949812
+      Guest_walk_02_08: -1407142364
+      Guest_walk_02_09: -683379200
+      Guest_walk_02_10: -1118672106
+      Guest_walk_02_11: 603190994
+      Guest_walk_02_12: 246452824
+      Guest_walk_02_13: -943801385
+      Guest_walk_02_14: 106164339
+      Guest_walk_02_15: -1099606639
+      Guest_walk_03_00: 1984684100
+      Guest_walk_03_01: 577110727
+      Guest_walk_03_02: -540240916
+      Guest_walk_03_03: -707693366
+      Guest_walk_03_04: -1038186712
+      Guest_walk_03_05: 2020475315
+      Guest_walk_03_06: -336615722
+      Guest_walk_03_07: 629968711
+      Guest_walk_03_08: 1502659012
+      Guest_walk_03_09: 2067953816
+      Guest_walk_03_10: 1357913202
+      Guest_walk_03_11: -1177725968
+      Guest_walk_03_12: -1805920233
+      Guest_walk_03_13: -1703819448
+      Guest_walk_03_14: -1207173130
+      Guest_walk_03_15: 1057332870
+      Guest_walk_04_00: -582457775
+      Guest_walk_04_01: 1175590700
+      Guest_walk_04_02: -1988786020
+      Guest_walk_04_03: 825171677
+      Guest_walk_04_04: -2065688626
+      Guest_walk_04_05: -571912037
+      Guest_walk_04_06: -1216081523
+      Guest_walk_04_07: 501250872
+      Guest_walk_04_08: 2132805870
+      Guest_walk_04_09: 1664893655
+      Guest_walk_04_10: 1171696573
+      Guest_walk_04_11: -1716902987
+      Guest_walk_04_12: 171708562
+      Guest_walk_04_13: 296953169
+      Guest_walk_04_14: -1492553211
+      Guest_walk_04_15: -1907961719
+      Guest_walk_05_00: -601043902
+      Guest_walk_05_01: -699042759
+      Guest_walk_05_02: -340820978
+      Guest_walk_05_03: 18438956
+      Guest_walk_05_04: -1288008562
+      Guest_walk_05_05: 207717569
+      Guest_walk_05_06: -1790698721
+      Guest_walk_05_07: 1618213403
+      Guest_walk_05_08: 969938904
+      Guest_walk_05_09: -1661671002
+      Guest_walk_05_10: 1179908276
+      Guest_walk_05_11: 1159588760
+      Guest_walk_05_12: 994531066
+      Guest_walk_05_13: 1417599778
+      Guest_walk_05_14: 597039135
+      Guest_walk_05_15: 1752961731
+      Guest_walk_06_00: -1945266869
+      Guest_walk_06_01: 674484067
+      Guest_walk_06_02: -1901824222
+      Guest_walk_06_03: -1911425181
+      Guest_walk_06_04: -2019132712
+      Guest_walk_06_05: 1568622253
+      Guest_walk_06_06: 1558917558
+      Guest_walk_06_07: -1580253324
+      Guest_walk_06_08: -1149489336
+      Guest_walk_06_09: -784887234
+      Guest_walk_06_10: 682474501
+      Guest_walk_06_11: 460624434
+      Guest_walk_06_12: -1189603465
+      Guest_walk_06_13: 410523878
+      Guest_walk_06_14: 1001026088
+      Guest_walk_06_15: 263371234
+      Guest_walk_07_00: 638018273
+      Guest_walk_07_01: -361100194
+      Guest_walk_07_02: -104742809
+      Guest_walk_07_03: -811501592
+      Guest_walk_07_04: -1806605310
+      Guest_walk_07_05: -1100460592
+      Guest_walk_07_06: -1948266045
+      Guest_walk_07_07: -566057611
+      Guest_walk_07_08: -483972398
+      Guest_walk_07_09: 1884489605
+      Guest_walk_07_10: 888526138
+      Guest_walk_07_11: 83693064
+      Guest_walk_07_12: -1352727282
+      Guest_walk_07_13: 1894942099
+      Guest_walk_07_14: 348895432
+      Guest_walk_07_15: -781697466
+      Guest_walk_08_00: -614530432
+      Guest_walk_08_01: 2044978078
+      Guest_walk_08_02: 1383530204
+      Guest_walk_08_03: 2117026837
+      Guest_walk_08_04: -309827816
+      Guest_walk_08_05: 1638925494
+      Guest_walk_08_06: -1646182924
+      Guest_walk_08_07: -1520063881
+      Guest_walk_08_08: 218324293
+      Guest_walk_08_09: -194384176
+      Guest_walk_08_10: -1395925050
+      Guest_walk_08_11: -800686908
+      Guest_walk_08_12: -1988407914
+      Guest_walk_08_13: 954184707
+      Guest_walk_08_14: -122940351
+      Guest_walk_08_15: 273453492
+      Guest_walk_09_00: -1898711987
+      Guest_walk_09_01: -1378318084
+      Guest_walk_09_02: 237338460
+      Guest_walk_09_03: 629498234
+      Guest_walk_09_04: 39668474
+      Guest_walk_09_05: 364299250
+      Guest_walk_09_06: -500906290
+      Guest_walk_09_07: 739899741
+      Guest_walk_09_08: -1487960365
+      Guest_walk_09_09: -526800681
+      Guest_walk_09_10: -421239683
+      Guest_walk_09_11: -2073825855
+      Guest_walk_09_12: -1292612264
+      Guest_walk_09_13: 1016014515
+      Guest_walk_09_14: -1845805046
+      Guest_walk_09_15: -833312447
+      Guest_walk_10_00: -760502751
+      Guest_walk_10_01: 428184129
+      Guest_walk_10_02: 1583525071
+      Guest_walk_10_03: -1735357996
+      Guest_walk_10_04: -1766041005
+      Guest_walk_10_05: -1792335395
+      Guest_walk_10_06: -809148636
+      Guest_walk_10_07: 532970633
+      Guest_walk_10_08: -1298725095
+      Guest_walk_10_09: -1611565758
+      Guest_walk_10_10: 1285515111
+      Guest_walk_10_11: -1310178544
+      Guest_walk_10_12: 232646886
+      Guest_walk_10_13: -1630785782
+      Guest_walk_10_14: -793800486
+      Guest_walk_10_15: 325352434
+      Guest_walk_11_00: -1186511039
+      Guest_walk_11_01: -184733214
+      Guest_walk_11_02: 127789347
+      Guest_walk_11_03: -898706430
+      Guest_walk_11_04: -1028137159
+      Guest_walk_11_05: 226566062
+      Guest_walk_11_06: -1834775185
+      Guest_walk_11_07: -1522917869
+      Guest_walk_11_08: 1750239663
+      Guest_walk_11_09: -1783819676
+      Guest_walk_11_10: 1688619340
+      Guest_walk_11_11: 783542508
+      Guest_walk_11_12: -413365167
+      Guest_walk_11_13: -859770110
+      Guest_walk_11_14: -1912742250
+      Guest_walk_11_15: -1481145245
+      Guest_walk_12_00: -136496669
+      Guest_walk_12_01: -1332838075
+      Guest_walk_12_02: -1221905172
+      Guest_walk_12_03: -697978452
+      Guest_walk_12_04: 944573049
+      Guest_walk_12_05: 1129891063
+      Guest_walk_12_06: -1895454389
+      Guest_walk_12_07: -998231906
+      Guest_walk_12_08: -1265611011
+      Guest_walk_12_09: 687266357
+      Guest_walk_12_10: -2075830368
+      Guest_walk_12_11: -1525462390
+      Guest_walk_12_12: 95474546
+      Guest_walk_12_13: 2042660848
+      Guest_walk_12_14: 1122800075
+      Guest_walk_12_15: -819258260
+      Guest_walk_13_00: 2005047149
+      Guest_walk_13_01: 1959125432
+      Guest_walk_13_02: 2044955038
+      Guest_walk_13_03: -1008138892
+      Guest_walk_13_04: 884164423
+      Guest_walk_13_05: -1204601063
+      Guest_walk_13_06: -207575752
+      Guest_walk_13_07: -1314593784
+      Guest_walk_13_08: 2100105184
+      Guest_walk_13_09: -795876018
+      Guest_walk_13_10: -90394206
+      Guest_walk_13_11: -338168095
+      Guest_walk_13_12: 132292309
+      Guest_walk_13_13: 130981585
+      Guest_walk_13_14: 693354543
+      Guest_walk_13_15: -1726960479
+      Guest_walk_14_00: 1243138032
+      Guest_walk_14_01: 2130285381
+      Guest_walk_14_02: -765862560
+      Guest_walk_14_03: -327304683
+      Guest_walk_14_04: 1052262768
+      Guest_walk_14_05: 1595968160
+      Guest_walk_14_06: 1843035342
+      Guest_walk_14_07: 308474383
+      Guest_walk_14_08: -1041490218
+      Guest_walk_14_09: 92911171
+      Guest_walk_14_10: 1360865483
+      Guest_walk_14_11: -1803568673
+      Guest_walk_14_12: -139381434
+      Guest_walk_14_13: 1144179936
+      Guest_walk_14_14: 1269914976
+      Guest_walk_14_15: -1982851948
+      Guest_walk_15_00: 699455788
+      Guest_walk_15_01: -1044251270
+      Guest_walk_15_02: -1665608180
+      Guest_walk_15_03: -364108665
+      Guest_walk_15_04: 1026073650
+      Guest_walk_15_05: 1972285977
+      Guest_walk_15_06: 1822756460
+      Guest_walk_15_07: -910847526
+      Guest_walk_15_08: 1794030985
+      Guest_walk_15_09: 1294991751
+      Guest_walk_15_10: 306577099
+      Guest_walk_15_11: 62277188
+      Guest_walk_15_12: -775458505
+      Guest_walk_15_13: 1596356873
+      Guest_walk_15_14: -1192516434
+      Guest_walk_15_15: 1061592586
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

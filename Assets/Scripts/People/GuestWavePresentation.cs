@@ -22,9 +22,10 @@ public sealed partial class GuestWavePresentation : MonoBehaviour
     private readonly List<BuildingService> services = new();
     private readonly Queue<GuestAgent> waitingOnBoat = new();
     private readonly List<GuestAgent> visibleGuests = new();
-    private const float ExitInterval = 0.21f;
+    private const float ExitInterval = 0.3f;
     private float nextExit;
     private Transform visualRoot;
+    private Vector3[] pierWalk;
 
     public bool BoatDocked { get; private set; } = true;
     public int GuestCount => guests.Count;
@@ -69,6 +70,9 @@ public sealed partial class GuestWavePresentation : MonoBehaviour
             enabled = false;
             return;
         }
+        pierWalk = islandPaths != null
+            ? islandPaths.GetPierWalk(guestExit.position, pierEntrance.position)
+            : new[] { guestExit.position, pierEntrance.position };
         visualRoot = new GameObject("WaveGuests").transform;
         // The manager lives on a UI Canvas. Guests must stay in world coordinates.
         visualRoot.SetParent(null);
@@ -110,7 +114,7 @@ public sealed partial class GuestWavePresentation : MonoBehaviour
         }
         for (int i = 1; i <= session.VisitorsArrived; i++)
             if (guests.TryGetValue(-i, out var visitor) && visitor.AtDestination)
-                visitor.ReturnToBoat(pierEntrance.position, guestExit.position, boatDock.position);
+                visitor.ReturnToBoat(pierWalk, boatDock.position);
         if (!departing && BoatDocked && session.ArrivalsEnded && session.PendingCount == 0)
         {
             // Release S4 independently of the visual return, including restored trips.
@@ -139,7 +143,7 @@ public sealed partial class GuestWavePresentation : MonoBehaviour
         visibleGuests.Clear();
         foreach (var guest in guests.Values)
         {
-            if (!guest.gameObject.activeSelf) continue;
+            if (!guest.gameObject.activeSelf || guest.Hidden) continue;
             guest.PrepareSpacing();
             visibleGuests.Add(guest);
         }
@@ -163,33 +167,51 @@ public sealed partial class GuestWavePresentation : MonoBehaviour
         SpaceGuests();
     }
 
-    private static void MoveToQueue(GuestAgent guest, BuildingService service, int index)
-    {
-        guest.MoveTo(service.QueuePosition(index));
-        if (guest.AtDestination)
-            guest.DisplayPosition = guest.transform.position + service.QueueDisplayOffset(index);
-    }
+    // The queue stands along the walking route, so the guest stops at its place on the path.
+    private static void MoveToQueue(GuestAgent guest, BuildingService service, int index) =>
+        guest.MoveToQueue(service.QueuePosition(index), service.QueueFacing(index));
 
-    // Only the sprites yield. Queue admission, service and boarding always use the route.
+    // Only the sprites yield, measured on the island's ground (cells) so nobody is pushed off a path
+    // that runs across the screen. Queue admission, service and boarding always use the route.
     private void SpaceGuests()
     {
-        const float gap = 0.30f;
+        const float gap = 0.32f;
         for (int i = 0; i < visibleGuests.Count; i++)
         {
             var a = visibleGuests[i];
             for (int j = i + 1; j < visibleGuests.Count; j++)
             {
                 var b = visibleGuests[j];
-                Vector3 delta = a.DisplayPosition - b.DisplayPosition;
+                if (a.Standing != b.Standing)
+                {
+                    if (a.Standing) WalkAround(b, a, gap);
+                    else WalkAround(a, b, gap);
+                    continue;
+                }
+                Vector2 delta = GuestAgent.ToGround(a.DisplayPosition - b.DisplayPosition);
                 if (delta.sqrMagnitude >= gap * gap) continue;
                 float distance = delta.magnitude;
-                Vector3 direction = distance > 0.001f ? delta / distance : Vector3.right;
-                Vector3 shift = direction * ((gap - distance) * 0.5f);
+                Vector2 direction = distance > 0.001f ? delta / distance : Vector2.right;
+                Vector3 shift = GuestAgent.FromGround(direction * ((gap - distance) * 0.5f));
                 a.DisplayPosition += shift;
                 b.DisplayPosition -= shift;
             }
             a.ApplySpacing();
         }
+    }
+
+    // Who stands stays put; the one passing by steps aside in time, to the left unless the other stands there.
+    private static void WalkAround(GuestAgent walker, GuestAgent standing, float gap)
+    {
+        const float notice = 0.9f, passed = -0.3f;
+        Vector2 delta = GuestAgent.ToGround(standing.DisplayPosition - walker.DisplayPosition);
+        float ahead = Vector2.Dot(delta, walker.Forward);
+        float right = Vector2.Dot(delta, walker.Right);
+        // Whoever stands past the walker's own stop (the queue it joins) isn't in the way.
+        if (ahead > notice || ahead < passed || Mathf.Abs(right) >= gap || ahead > walker.DistanceLeft(notice)) return;
+        float shift = right > -0.06f ? right - gap : right + gap;
+        float weight = Mathf.Clamp01((notice - ahead) / 0.5f);
+        walker.DisplayPosition += GuestAgent.FromGround(walker.Right * (shift * weight));
     }
 
     private void ScheduleExit(GuestAgent guest)
@@ -218,7 +240,7 @@ public sealed partial class GuestWavePresentation : MonoBehaviour
         instance.name = vip ? $"VIP_Guest_{id}_{type}" : $"Guest_{id}_{type}";
         var guest = instance.GetComponent<GuestAgent>();
         guest.IsVip = vip;
-        guest.Disembark(guestExit.position, pierEntrance.position,
+        guest.Disembark(pierWalk,
             islandPaths != null && type != NeedType.None ? islandPaths.GetRoute(type) : null);
         guests.Add(id, guest);
         guestTypes.Add(id, type);
@@ -230,7 +252,11 @@ public sealed partial class GuestWavePresentation : MonoBehaviour
         foreach (var service in services)
             if (service.Need == need.Type && guests.TryGetValue(session.GuestForNeed(need.Id), out var guest))
             {
-                guest.BeginService(service.SeatPosition(seat), service.GetServiceApproach());
+                // The front of the queue is the end of the route, just before the entrance: the guest disappears there.
+                if (service.GuestsVanishAtEntrance)
+                    guest.BeginService(service.QueuePosition(0), null, true);
+                else
+                    guest.BeginService(service.SeatPosition(seat), service.GetServiceApproach(), service.SeatHidesGuest(seat));
                 break;
             }
     }
@@ -246,7 +272,7 @@ public sealed partial class GuestWavePresentation : MonoBehaviour
             guest.ContinueTo(islandPaths != null ? islandPaths.GetRoute(next) : null);
         }
         else
-            guest.ReturnToBoat(pierEntrance.position, guestExit.position, boatDock.position);
+            guest.ReturnToBoat(pierWalk, boatDock.position);
     }
 
     private void UnsubscribeServices()

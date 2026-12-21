@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2010656282333147001}
+  - component: {fileID: 8434880749208435036}
   m_Layer: 0
   m_Name: Place_2
   m_TagString: Untagged
@@ -25,12 +26,24 @@ Transform:
   m_GameObject: {fileID: 54683390879189500}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.28997993, y: -1.1132401, z: 0}
+  m_LocalPosition: {x: -0.29002, y: -0.09453988, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 9166056791366616367}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8434880749208435036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 54683390879189500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41fe0ef0f4c335f41b77ce29216573de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuestVanishPlace
 --- !u!1 &233966503606969420
 GameObject:
   m_ObjectHideFlags: 0
@@ -200,6 +213,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1071943215281112151}
+  - component: {fileID: 4371076392983983553}
   m_Layer: 0
   m_Name: Place_3
   m_TagString: Untagged
@@ -216,12 +230,24 @@ Transform:
   m_GameObject: {fileID: 522504982411277333}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.30997992, y: -0.63824, z: 0}
+  m_LocalPosition: {x: -0.36001968, y: -0.06453991, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2531104648578165243}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4371076392983983553
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 522504982411277333}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41fe0ef0f4c335f41b77ce29216573de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuestVanishPlace
 --- !u!1 &623628089263964533
 GameObject:
   m_ObjectHideFlags: 0
@@ -1465,7 +1491,19 @@ MonoBehaviour:
   buildingName: 
   buildingIcon: {fileID: 0}
   isBuilt: 1
+  isSpa: 0
   currentLevel: 1
+  capacitiesByLevel: 030000000500000007000000070000000a000000
+  workerSlotsByLevel: 0100000001000000010000000200000003000000
+  upgradeCosts: f4010000b0040000c409000088130000
+  upgradeMaterialCosts: 00000000000000000300000005000000
+  resortValueGains: 6400000064000000c80000002c010000
+  qualityBonusByLevel:
+  - 0
+  - 0
+  - 0
+  - 0.1
+  - 0.2
   offeredNeed: 0
 --- !u!1 &1696830165569866766
 GameObject:
@@ -2172,7 +2210,19 @@ MonoBehaviour:
   buildingName: Bungalow
   buildingIcon: {fileID: 21300000, guid: ca12448970229c745acbd930c9b04154, type: 3}
   isBuilt: 1
+  isSpa: 0
   currentLevel: 1
+  capacitiesByLevel: 030000000500000007000000070000000a000000
+  workerSlotsByLevel: 0100000001000000010000000200000003000000
+  upgradeCosts: f4010000b0040000c409000088130000
+  upgradeMaterialCosts: 00000000000000000300000005000000
+  resortValueGains: 6400000064000000c80000002c010000
+  qualityBonusByLevel:
+  - 0
+  - 0
+  - 0
+  - 0.1
+  - 0.2
   offeredNeed: 5
 --- !u!114 &-6181086076158128263
 MonoBehaviour:
@@ -2198,6 +2248,7 @@ MonoBehaviour:
   serviceApproach: []
   queueStep: {x: -0.24, y: -0.12}
   queueRowStep: {x: 0.15, y: -0.28}
+  queueSpacing: 0.45
   logEvents: 0
 --- !u!114 &4730341408526009144
 MonoBehaviour:
@@ -3080,6 +3131,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5766086038552042298}
+  - component: {fileID: 2407183512333129294}
   m_Layer: 0
   m_Name: Place_2
   m_TagString: Untagged
@@ -3096,12 +3148,24 @@ Transform:
   m_GameObject: {fileID: 3174503375188859691}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.28997993, y: -1.1132401, z: 0}
+  m_LocalPosition: {x: -0.29002, y: -0.09453988, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5755968110096338052}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2407183512333129294
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3174503375188859691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41fe0ef0f4c335f41b77ce29216573de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuestVanishPlace
 --- !u!1 &3183401765527399276
 GameObject:
   m_ObjectHideFlags: 0
@@ -4000,6 +4064,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 155986592334298108}
+  - component: {fileID: 8020608933189878449}
   m_Layer: 0
   m_Name: Place_2
   m_TagString: Untagged
@@ -4016,12 +4081,24 @@ Transform:
   m_GameObject: {fileID: 4296912459582494497}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.28997993, y: -1.1132401, z: 0}
+  m_LocalPosition: {x: -0.29002, y: -0.09453988, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2531104648578165243}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8020608933189878449
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4296912459582494497}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41fe0ef0f4c335f41b77ce29216573de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuestVanishPlace
 --- !u!1 &4344711165899140159
 GameObject:
   m_ObjectHideFlags: 0
@@ -4062,6 +4139,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3816907684154140249}
+  - component: {fileID: 7950953435824828193}
   m_Layer: 0
   m_Name: Place_3
   m_TagString: Untagged
@@ -4078,12 +4156,24 @@ Transform:
   m_GameObject: {fileID: 4346040205096803882}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.30998, y: -0.63824, z: 0}
+  m_LocalPosition: {x: -0.36001968, y: -0.06453991, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 9203466686138058665}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7950953435824828193
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4346040205096803882}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41fe0ef0f4c335f41b77ce29216573de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuestVanishPlace
 --- !u!1 &4348393714714593914
 GameObject:
   m_ObjectHideFlags: 0
@@ -5821,6 +5911,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7573078695073034383}
+  - component: {fileID: 5893785316958224513}
   m_Layer: 0
   m_Name: Place_3
   m_TagString: Untagged
@@ -5837,12 +5928,24 @@ Transform:
   m_GameObject: {fileID: 5859763446113442283}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.30997992, y: -0.63824, z: 0}
+  m_LocalPosition: {x: -0.36001968, y: -0.06453991, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8983701285848330743}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5893785316958224513
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5859763446113442283}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41fe0ef0f4c335f41b77ce29216573de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuestVanishPlace
 --- !u!1 &5898380998392789022
 GameObject:
   m_ObjectHideFlags: 0
@@ -6846,6 +6949,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4452004612018725986}
+  - component: {fileID: 1813478613418957117}
   m_Layer: 0
   m_Name: Place_2
   m_TagString: Untagged
@@ -6862,12 +6966,24 @@ Transform:
   m_GameObject: {fileID: 7012110067922211235}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.28997993, y: -1.1132401, z: 0}
+  m_LocalPosition: {x: -0.29002, y: -0.09453988, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 9203466686138058665}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1813478613418957117
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7012110067922211235}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41fe0ef0f4c335f41b77ce29216573de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuestVanishPlace
 --- !u!1 &7099863887515170222
 GameObject:
   m_ObjectHideFlags: 0
@@ -6939,6 +7055,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8510446771390896589}
+  - component: {fileID: 4557702673149120434}
   m_Layer: 0
   m_Name: Place_3
   m_TagString: Untagged
@@ -6955,12 +7072,24 @@ Transform:
   m_GameObject: {fileID: 7221812441278183368}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.30998, y: -0.63824, z: 0}
+  m_LocalPosition: {x: -0.36001968, y: -0.06453991, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5755968110096338052}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4557702673149120434
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7221812441278183368}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41fe0ef0f4c335f41b77ce29216573de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuestVanishPlace
 --- !u!1 &7397694577748145976
 GameObject:
   m_ObjectHideFlags: 0
@@ -6970,6 +7099,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8073010220968856834}
+  - component: {fileID: 1286795723880307556}
   m_Layer: 0
   m_Name: Place_2
   m_TagString: Untagged
@@ -6986,12 +7116,24 @@ Transform:
   m_GameObject: {fileID: 7397694577748145976}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.28997993, y: -1.1132401, z: 0}
+  m_LocalPosition: {x: -0.29002, y: -0.09453988, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8983701285848330743}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1286795723880307556
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7397694577748145976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41fe0ef0f4c335f41b77ce29216573de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuestVanishPlace
 --- !u!1 &7677698641405126094
 GameObject:
   m_ObjectHideFlags: 0
@@ -7344,6 +7486,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8407200015417004565}
+  - component: {fileID: 4980250073328568235}
   m_Layer: 0
   m_Name: Place_3
   m_TagString: Untagged
@@ -7360,12 +7503,24 @@ Transform:
   m_GameObject: {fileID: 8339924671682269935}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.30997992, y: -0.63824, z: 0}
+  m_LocalPosition: {x: -0.36001968, y: -0.06453991, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 9166056791366616367}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4980250073328568235
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8339924671682269935}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41fe0ef0f4c335f41b77ce29216573de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuestVanishPlace
 --- !u!1 &8463442467288763815
 GameObject:
   m_ObjectHideFlags: 0
