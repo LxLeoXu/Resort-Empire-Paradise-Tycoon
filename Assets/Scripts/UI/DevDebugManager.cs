@@ -7,9 +7,10 @@ public class DevDebugManager : MonoBehaviour
     [Header("Development only: opt in explicitly")]
     [SerializeField] private bool enableDevelopmentUI = false;
     public static bool DebugUIEnabled { get; private set; }
+    public static bool SkipGameIntro { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetDebugUI() => DebugUIEnabled = false;
+    private static void ResetDebugUI() { DebugUIEnabled = false; SkipGameIntro = false; }
 
     private void OnDisable()
     {
@@ -28,6 +29,9 @@ public class DevDebugManager : MonoBehaviour
 
     [Tooltip("Zobrazí horný overlay „UI RESPONSE TEST (ENGINE)“ (UITouchResponseMeter).")]
     [SerializeField] private bool showUiResponseTest = true;
+
+    [Tooltip("Dočasne vypne úvodnú animáciu loga (GameIntro) pri spustení hry. Platí v Editore a vo vývojovom builde aj bez Development UI, v release builde intro hrá vždy.")]
+    [SerializeField] private bool skipGameIntro = false;
 
     // Presúvateľné okná
     private Rect persistenceRect = new Rect(Screen.width - 290, Screen.height - 150, 270, 130);
@@ -67,6 +71,9 @@ public class DevDebugManager : MonoBehaviour
 
     private void Awake()
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        SkipGameIntro = skipGameIntro && enabled;   // read by GameIntro on sceneLoaded (after Awake, before Start)
+#endif
         SyncExternalOverlays();
     }
 

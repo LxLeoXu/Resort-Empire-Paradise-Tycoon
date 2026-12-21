@@ -234,7 +234,7 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
         var daily = dailyController;
         if (daily != null && daily.isActiveAndEnabled && !daily.IsReady && waitTimer < 10f) return;
         if (dailyWindow == null) dailyWindow = FindFirstObjectByType<DailyRewardWindow>(FindObjectsInactive.Include);
-        if (dailyWindow != null && dailyWindow.IsOpen) { startTimer = 0f; return; }
+        if (GameIntro.Playing || (dailyWindow != null && dailyWindow.IsOpen)) { startTimer = 0f; return; }
         startTimer += dt;
         if (startTimer < startDelay) return;
 
