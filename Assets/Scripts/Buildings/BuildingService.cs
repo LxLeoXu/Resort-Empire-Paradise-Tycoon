@@ -68,6 +68,7 @@ public sealed partial class BuildingService : MonoBehaviour
     public int MaxWorkers => info != null ? info.CurrentWorkerSlots : 1;
     public int QueueCount => queue.Count;
     public int ApproachingCount => approaching.Count;
+    public bool IsWaveRunning => session != null && session.State == WaveState.Running;
     public int Workers => workers;
     public bool HasWorker => workers > 0;
     public ManagerCatalog.Entry ManagerOffer { get; private set; }
@@ -281,6 +282,7 @@ public sealed partial class BuildingService : MonoBehaviour
         session.NeedArrived += OnNeedArrived;
         session.WaveStarted += OnWaveStarted;
         session.WaveEnded += OnWaveEnded;
+        SeatIndicator.AddTo(this);
     }
 
     private void OnDestroy()
