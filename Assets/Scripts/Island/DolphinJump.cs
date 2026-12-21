@@ -39,6 +39,10 @@ public class DolphinJump : MonoBehaviour
     [Tooltip("Another dolphin keeps at least this far away (world units).")]
     public float keepApart = 4.5f;
 
+    // Frames of the sequence that are heard: it breaks the surface, calls in the air, falls back in. One frame ahead of
+    // the picture, because a sound leaves the device a little later than it is played.
+    const int BreachFrame = 11, CallFrame = 17, DiveFrame = 31;
+
     static readonly List<Vector2> busy = new List<Vector2>();   // where the dolphins are leaping now
     readonly List<Vector2> mine = new List<Vector2>();
     readonly List<int> choice = new List<int>();
@@ -118,9 +122,15 @@ public class DolphinJump : MonoBehaviour
                 transform.localPosition = new Vector3(p.x, p.y, transform.localPosition.z);
                 body.transform.localScale = new Vector3(spot.direction, 1f, 1f);
                 body.enabled = true;
+                int shown = -1;
                 for (float t = 0f; t * framesPerSecond < frames.Length; t += Time.deltaTime)
                 {
-                    body.sprite = frames[Mathf.Min((int)(t * framesPerSecond), frames.Length - 1)];
+                    int frame = Mathf.Min((int)(t * framesPerSecond), frames.Length - 1);
+                    body.sprite = frames[frame];
+                    if (shown < BreachFrame && frame >= BreachFrame) GameAudio.PlayDolphin(GameSound.DolphinBreach, body.transform.position);
+                    if (shown < CallFrame && frame >= CallFrame) GameAudio.PlayDolphin(GameSound.DolphinCall, body.transform.position);
+                    if (shown < DiveFrame && frame >= DiveFrame) GameAudio.PlayDolphin(GameSound.DolphinDive, body.transform.position);
+                    shown = frame;
                     yield return null;
                 }
                 body.enabled = false;

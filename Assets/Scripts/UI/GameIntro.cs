@@ -21,6 +21,9 @@ public sealed class GameIntro : MonoBehaviour, IPointerDownHandler
     private const float LightAlphaPow = 1.25f, SeaLightAlphaPow = 1.45f, ShadowAlphaPow = 0.9f, DarkFadePow = 0.65f;
     private static readonly int AlphaPowId = Shader.PropertyToID("_AlphaPow"), RectId = Shader.PropertyToID("_Rect"), FxId = Shader.PropertyToID("_Fx"),
         SrcBlendId = Shader.PropertyToID("_SrcBlend");
+    // The sound is one clip on this timeline, started after the slow first frames of a launch. The picture then follows what is heard:
+    // it runs up to a third faster or slower until they meet, because a jump in the sound would be noticed.
+    private const float SoundFrom = 0.10f, Follow = 3f, MaxFollow = 0.35f;
     private const int CaptureLayer = 5;                    // UI: the only layer the snapshot camera sees
 
     public static bool Playing { get; private set; }
@@ -51,7 +54,7 @@ public sealed class GameIntro : MonoBehaviour, IPointerDownHandler
     private El rays, glow, reflect, black, shadow, sweep, glass, exitLogo, islet;
     private Material lightMat, snapMat;
     private float ambientT, logoT, pushFrozenAt = -1f, skipAt = -1f;
-    private bool started;
+    private bool started, sounding;
     private GameObject capture;                            // camera + canvas with a copy of the logo, alive for the one frame it renders
     private RenderTexture snapRT;
     private RawImage snap;
@@ -97,7 +100,10 @@ public sealed class GameIntro : MonoBehaviour, IPointerDownHandler
         if (!started) { started = true; return; }       // the first rendered frame shows t = 0 (launch black)
         if (capture != null && (snapReady || Time.frameCount > captureFrame + 2)) EndCapture();
         float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+        float heard = GameAudio.IntroHeard;
+        if (heard >= 0f && skipAt < 0f) dt *= 1f + Mathf.Clamp(Follow * (heard - logoT), -MaxFollow, MaxFollow);
         ambientT += dt; logoT += dt;
+        if (!sounding && logoT >= SoundFrom) { sounding = true; GameAudio.PlayIntro(logoT); }
         Apply();
         if (logoT >= d.exitTime + BgOutDelay + BgOut) Finish();
     }
@@ -108,6 +114,8 @@ public sealed class GameIntro : MonoBehaviour, IPointerDownHandler
         skipAt = logoT;                                   // the logo freezes as it is and leaves from there (not the finished one)
         pushFrozenAt = ambientT;                          // the background keeps its zoom
         logoT = d.exitTime;
+        sounding = true;                                  // tapped before the sound began: it stays silent
+        GameAudio.FadeIntro(LogoOut);
         Apply();
         Capture();
     }
