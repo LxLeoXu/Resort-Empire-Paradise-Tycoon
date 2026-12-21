@@ -62,7 +62,7 @@ Hotové APK sú v [Releases](https://github.com/LxLeoXu/Resort-Empire-Paradise-T
 1. Preneste vytvorený APK súbor do telefónu s Androidom.
 2. Otvorte APK súbor.
 3. V prípade potreby povoľte inštaláciu aplikácií z daného zdroja.
-4. Nainštalujte a spustite aplikáciu **Paradise Tycoon2D**.
+4. Nainštalujte a spustite aplikáciu **Paradise Tycoon**.
 5. Overte, či sa hra otvorí na ostrove s oknom dennej odmeny. Pri prvej hre po jeho zatvorení začne tutoriál.
 
 Ak inštalácia zlyhá, najprv odinštalujte starú verziu. Android nedovolí nainštalovať APK s nižším Bundle Version Code ani APK zostavené na inom počítači (má iný podpis). Odinštalovanie zmaže aj uloženú hru.
