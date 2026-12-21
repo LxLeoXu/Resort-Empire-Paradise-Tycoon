@@ -35,6 +35,7 @@ Hotové APK sú v [Releases](https://github.com/LxLeoXu/Resort-Empire-Paradise-T
 | `Assets/Scripts` | kód hry: `Buildings`, `People`, `Waves`, `UI`, `Island`, `Persistence` (ukladanie hry), `Tutorial`, `Audio`, `Resources` |
 | `Assets/Prefabs` | budovy, ostrov, lode, postavy, horná lišta a okná (`Panels`) |
 | `Assets/Art` | grafika ostrova, budov, postáv, lodí, efektov a UI |
+| `Assets/Audio` | hudba hry (`Music_WarmSea.ogg`, vygenerovaná v ElevenLabs), prehráva ju `Resources/GameAudio.prefab` |
 | `Assets/Shaders` | voda, vlny pri pobreží, vietor a žiara |
 | `Assets/Data` | vlny hostí (`PrototypeWaves.asset`) a VIP hostia |
 | `Assets/Localization` | texty hry (`GameTexts`), zatiaľ len angličtina |
