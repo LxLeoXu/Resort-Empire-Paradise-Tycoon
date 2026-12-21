@@ -121,6 +121,7 @@ public sealed class SuddenRushController : MonoBehaviour, IGameSaveParticipant
         if (target == null) return;
         if (session.EmitRush(target.Need, rushGuests) == 0) return;
         panel.Show(GameText.Building(target.Need, DisplayName(target)), BuildingService.BoostEnergyCost, target.transform);
+        GameAudio.Play(GameSound.SuddenRush);
     }
 
     // Nájde postavenú budovu bez pracovníka (alebo s najmenej pracovníkmi)

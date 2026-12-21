@@ -606,6 +606,7 @@ public class UpgradeModalUI : MonoBehaviour
 
             building.ApplyUpgrade();
             purchaseCompleted = true;
+            GameAudio.Play(GameSound.Upgrade);
             resources.AddResource(ResourceType.ResortValue, gain);
             GamePersistence.Instance?.SaveNow();
             CloseWindow();

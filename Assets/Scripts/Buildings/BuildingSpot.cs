@@ -357,6 +357,7 @@ public partial class BuildingSpot : MonoBehaviour
                 resortValueGain);
 
             gameObject.SetActive(false);
+            GameAudio.Play(GameSound.Build);
 
             GamePersistence.Instance?.SaveNow();
 

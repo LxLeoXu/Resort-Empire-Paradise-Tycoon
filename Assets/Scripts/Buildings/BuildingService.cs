@@ -117,6 +117,7 @@ public sealed partial class BuildingService : MonoBehaviour
 
         boostUsedThisWave = true;
         speedBoost.Play(boostDuration);
+        GameAudio.Play(GameSound.SpeedUp);
         Changed?.Invoke();
         return true;
     }

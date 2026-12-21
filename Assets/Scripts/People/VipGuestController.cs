@@ -482,6 +482,7 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
             },
             () =>
             {
+                GameAudio.Play(GameSound.VipArrive);
                 GuestArrived?.Invoke(nextGuest);
                 onVipArrived?.Invoke();
             });
@@ -608,7 +609,9 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
                 inProgressRemaining[requirementId] = before;
         }
 
-        return committed ? VipSpeedUpResult.Success : VipSpeedUpResult.Failed;
+        if (!committed) return VipSpeedUpResult.Failed;
+        GameAudio.Play(GameSound.SpeedUp);
+        return VipSpeedUpResult.Success;
     }
 
     private void CompleteFinishedRequirements(List<string> finishedIds)
@@ -694,6 +697,7 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
 
         if (ok)
         {
+            GameAudio.Play(GameSound.VipEnd);
             VipCompleted?.Invoke(completedTotal, totalCount, satisfactionPercent, grantedRewards);
 
             // S7 has already committed all VIP rewards at this point.

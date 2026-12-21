@@ -51,6 +51,8 @@ public sealed partial class WaveManager : MonoBehaviour
 
         Session = new WaveSession(catalog);
         Session.WaveEnded += OnWaveFinishedInternal;
+        Session.WaveStarted += _ => GameAudio.Play(GameSound.WaveStart);
+        Session.WaveEnded += _ => GameAudio.Play(GameSound.WaveEnd);
         Guests = GetComponent<GuestWavePresentation>();
         GamePersistence.Ensure(this);
         SatisfactionTracker.EnsureExists();

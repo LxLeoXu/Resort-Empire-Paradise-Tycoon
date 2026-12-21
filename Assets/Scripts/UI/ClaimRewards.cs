@@ -185,6 +185,7 @@ public partial class ClaimRewards : MonoBehaviour
         }
         Debug.Log($"[CLAIM] +{credit.coins} Coins, +{credit.energy} Energy, +{credit.resortValue} Resort Value, " +
             $"+{credit.materials} Materials, +{credit.gems} Gems. Materials: {manager.GetResource(ResourceType.Materials)}");
+        GameAudio.Play(GameSound.Claim);
         OnClaimed?.Invoke();
 
         // 1. ZAVRIEME OKNO S4

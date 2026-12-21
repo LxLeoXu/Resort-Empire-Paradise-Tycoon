@@ -144,7 +144,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
-  m_Volume: 0.5
+  m_Volume: 0.1
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -242,3 +242,45 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameAudio
   music: {fileID: 4757600487489734307}
   effects: {fileID: 1713208989230614414}
+  sounds:
+  - sound: 0
+    clips:
+    - {fileID: 8300000, guid: 9ab9b17c9c43d014ca9a53699089cd6a, type: 3}
+    - {fileID: 8300000, guid: e8db28a63ae547c409b588ca59215d6f, type: 3}
+    - {fileID: 8300000, guid: 533d938179edebc4e874c7db0018dee4, type: 3}
+  - sound: 1
+    clips:
+    - {fileID: 8300000, guid: 9d92551afde359446a72edcda06e2763, type: 3}
+  - sound: 2
+    clips:
+    - {fileID: 8300000, guid: 2f7e14fdeef953944b00aa7820603cff, type: 3}
+  - sound: 3
+    clips:
+    - {fileID: 8300000, guid: 9cf45d513ddc64141945480d3ba68897, type: 3}
+  - sound: 4
+    clips:
+    - {fileID: 8300000, guid: ae013c541736bde469eb0826bcfdd05d, type: 3}
+  - sound: 5
+    clips:
+    - {fileID: 8300000, guid: 4be73364d069c714c893786a41b1174a, type: 3}
+  - sound: 6
+    clips:
+    - {fileID: 8300000, guid: fafe99a975c62954889316ea0f1f9ad8, type: 3}
+  - sound: 7
+    clips:
+    - {fileID: 8300000, guid: fc8e323bda7aa674f984aa70aa96f4ff, type: 3}
+  - sound: 8
+    clips:
+    - {fileID: 8300000, guid: da6f3e84517d7e644ba7320eac53b721, type: 3}
+  - sound: 9
+    clips:
+    - {fileID: 8300000, guid: 87fad899b0795dc4ab6edf66e9d736a2, type: 3}
+  - sound: 10
+    clips:
+    - {fileID: 8300000, guid: 462c2f12d32c513428d67e5f3085a92e, type: 3}
+  - sound: 11
+    clips:
+    - {fileID: 8300000, guid: a2cfa60e0b158a541aa4ae5a973cee52, type: 3}
+  - sound: 12
+    clips:
+    - {fileID: 8300000, guid: 248a2e08461f6cc4281f8ff7b7508f8c, type: 3}
