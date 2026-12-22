@@ -18,7 +18,7 @@ public sealed class VolumeSlider : MonoBehaviour, IPointerUpHandler
     [SerializeField] private GameObject mutedMark;
 
     private Slider slider;
-    private float beforeMute = 1f;
+    private float beforeMute;
 
     private void Awake()
     {
@@ -30,7 +30,7 @@ public sealed class VolumeSlider : MonoBehaviour, IPointerUpHandler
     private void OnEnable()
     {
         float level = GameAudio.GetLevel(channel);
-        if (level > 0f) beforeMute = level;
+        beforeMute = level > 0f ? level : GameAudio.GetLevelBeforeMute(channel);
         slider.SetValueWithoutNotify(level * slider.maxValue);
         Show();
     }
@@ -52,10 +52,11 @@ public sealed class VolumeSlider : MonoBehaviour, IPointerUpHandler
     // The finger is off: remember the level, and let the player hear it.
     private void Settle()
     {
+        bool muted = slider.value <= 0f;
+        if (!muted) beforeMute = slider.value / slider.maxValue;
+        GameAudio.SetLevelBeforeMute(channel, beforeMute);
         PlayerPrefs.Save();
-        if (slider.value <= 0f) return;
-        beforeMute = slider.value / slider.maxValue;
-        if (channel == AudioChannel.Effects) GameAudio.PreviewEffects();
+        if (!muted && channel == AudioChannel.Effects) GameAudio.PreviewEffects();
     }
 
     private void Show()
