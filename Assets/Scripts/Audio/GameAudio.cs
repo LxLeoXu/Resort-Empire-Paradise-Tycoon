@@ -106,6 +106,11 @@ public sealed class GameAudio : MonoBehaviour
         if (instance != null) instance.ApplyLevels();
     }
 
+    /// <summary>The level the mute icon brings back. Kept like the level itself, so it survives a restart while muted.</summary>
+    public static float GetLevelBeforeMute(AudioChannel channel) => PlayerPrefs.GetFloat("audio_" + channel + "_beforeMute", DefaultLevel);
+
+    public static void SetLevelBeforeMute(AudioChannel channel, float level) => PlayerPrefs.SetFloat("audio_" + channel + "_beforeMute", level);
+
     /// <summary>One short effect at the level just set: unlike the music and the sea, effects aren't heard all the time.</summary>
     public static void PreviewEffects()
     {
