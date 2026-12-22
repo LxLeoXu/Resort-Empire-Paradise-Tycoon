@@ -1945,9 +1945,10 @@ MonoBehaviour:
   pointerArea: {fileID: 5110141078482082898}
   ring: {fileID: 6744288633940298973}
   ringEcho: {fileID: 2112199249373359153}
-  islandRight: 0.65
+  wavePanelWidth: 820
   keepTop: 190
-  keepBottom: 180
+  keepCorner: {x: 250, y: 355}
+  keepBottom: 40
   keepSides: 30
   buildingGap: 40
 --- !u!1 &7186218865123217528

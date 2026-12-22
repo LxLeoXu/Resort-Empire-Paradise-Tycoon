@@ -42,12 +42,14 @@ public sealed class SuddenRushPanel : MonoBehaviour
     [SerializeField] private Image ringEcho;
 
     [Header("Miesto na obrazovke (keď Show dostane budovu)")]
-    [Tooltip("Po aký podiel šírky obrazovky siaha ostrov. Napravo je panel vlny, tam sa panel nepostaví.")]
-    [SerializeField] private float islandRight = 0.65f;
+    [Tooltip("Šírka panela vlny vpravo, tam sa panel nepostaví (jednotky plátna).")]
+    [SerializeField] private float wavePanelWidth = 820f;
     [Tooltip("Voľné miesto hore pre hornú lištu, aj s hosťami, ktorí trčia nad panel (jednotky plátna).")]
     [SerializeField] private float keepTop = 190f;
-    [Tooltip("Voľné miesto dole pre tlačidlo vlny (jednotky plátna).")]
-    [SerializeField] private float keepBottom = 180f;
+    [Tooltip("Ľavý horný roh so srdiečkom a nastaveniami, panel ich nezakryje (jednotky plátna).")]
+    [SerializeField] private Vector2 keepCorner = new Vector2(250f, 355f);
+    [Tooltip("Odstup od spodného okraja (jednotky plátna).")]
+    [SerializeField] private float keepBottom = 40f;
     [Tooltip("Odstup od ľavého okraja obrazovky a od panela vlny (jednotky plátna).")]
     [SerializeField] private float keepSides = 30f;
     [Tooltip("Odstup panela od budovy, na ktorú prišiel nával (jednotky plátna).")]
@@ -72,6 +74,7 @@ public sealed class SuddenRushPanel : MonoBehaviour
     private const float CornerRoom = 52f;
     private const float TailHalfWidth = 26f;
     private const float TailMaxTurn = 70f;
+    private const float TailMaxMiss = 8f;   // o koľko stupňov smie hrot mieriť vedľa budovy
     private const float TailHidden = 20f;
     private const float FrameLine = 7f;
     private const float TipRound = 6f;
@@ -286,7 +289,7 @@ public sealed class SuddenRushPanel : MonoBehaviour
         if (view.WorldToScreenPoint(world).z < 0f) return false;
         point = ToArea(Area, view, uiCamera, world);
         Rect room = Area.rect;
-        return point.x - BadgeRadius >= room.xMin && point.x + BadgeRadius <= room.xMin + room.width * islandRight
+        return point.x - BadgeRadius >= room.xMin && point.x + BadgeRadius <= room.xMax - wavePanelWidth
             && point.y - BadgeRadius >= room.yMin && point.y + BadgeRadius <= room.yMax;
     }
 
@@ -306,16 +309,17 @@ public sealed class SuddenRushPanel : MonoBehaviour
         var ringBox = new Rect(badgeAt - Vector2.one * ringRoom, Vector2.one * (2f * ringRoom));
 
         Rect room = Area.rect;
+        var corner = new Rect(room.xMin, room.yMax - keepCorner.y, keepCorner.x, keepCorner.y);
         Vector2 size = panel.rect.size;
         Vector2 anchor = Anchor;
         Vector2 home = anchor + panelHome;
-        float x0 = room.xMin + keepSides + size.x / 2f, x1 = room.xMin + room.width * islandRight - keepSides - size.x / 2f;
+        float x0 = room.xMin + keepSides + size.x / 2f, x1 = room.xMax - wavePanelWidth - keepSides - size.x / 2f;
         float y0 = room.yMin + keepBottom + size.y / 2f, y1 = room.yMax - keepTop - size.y / 2f;
         if (x1 < x0) x0 = x1 = (x0 + x1) / 2f;
         if (y1 < y0) y0 = y1 = (y0 + y1) / 2f;
 
         Vector2 best = home;
-        float bestCover = Cover(home, size, avoid) + RingWeight * Cover(home, size, ringBox);
+        float bestCover = Cover(home, size, avoid) + RingWeight * (Cover(home, size, ringBox) + Cover(home, size, corner));
         float bestReach = (TailBase(home, size) - badgeAt).magnitude;
         float bestDistance = 0f;
         for (int i = 0; i <= PlaceSteps; i++)
@@ -323,7 +327,7 @@ public sealed class SuddenRushPanel : MonoBehaviour
             for (int j = 0; j <= PlaceSteps; j++)
             {
                 var spot = new Vector2(Mathf.Lerp(x0, x1, (float)i / PlaceSteps), Mathf.Lerp(y0, y1, (float)j / PlaceSteps));
-                float cover = Cover(spot, size, avoid) + RingWeight * Cover(spot, size, ringBox);
+                float cover = Cover(spot, size, avoid) + RingWeight * (Cover(spot, size, ringBox) + Cover(spot, size, corner));
                 float reach = (TailBase(spot, size) - badgeAt).magnitude;
                 float distance = (spot - home).sqrMagnitude;
                 bool better = cover < bestCover - 1f
@@ -348,10 +352,25 @@ public sealed class SuddenRushPanel : MonoBehaviour
 
     private void AimPointer()
     {
-        tailEdge.gameObject.SetActive(pointing);
-        tailFill.gameObject.SetActive(pointing);
         pointerArea.gameObject.SetActive(pointing);
+        bool tail = pointing && DrawTail();
+        tailEdge.gameObject.SetActive(tail);
+        tailFill.gameObject.SetActive(tail);
         if (!pointing) return;
+
+        pointerArea.anchorMin = Vector2.zero;
+        pointerArea.anchorMax = Vector2.one;
+        pointerArea.offsetMin = Vector2.zero;
+        pointerArea.offsetMax = new Vector2(-wavePanelWidth, 0f);
+        Vector2 local = pointerArea.InverseTransformPoint(Area.TransformPoint(badgeAt));
+        ring.rectTransform.anchoredPosition = local;
+        ringEcho.rectTransform.anchoredPosition = local;
+    }
+
+    // Hrot vychádza z boku okna. Na budovu priamo nad oknom (tablet 4:3) nedočiahne,
+    // ukazoval by na susednú, preto sa vtedy nekreslí a budovu označí len krúžok.
+    private bool DrawTail()
+    {
 
         Vector2 size = panel.rect.size;
         Vector2 centre = Anchor + panelRest;
@@ -363,6 +382,8 @@ public sealed class SuddenRushPanel : MonoBehaviour
         float high = centre.y + size.y / 2f - HeaderHeight - HeaderRoom - halfWidth;
         start.y = Mathf.Clamp(badgeAt.y, low, Mathf.Max(low, high));
         float angle = TailAngle(start, side);
+        Vector2 toBadge = badgeAt - start;
+        if (Mathf.Abs(Mathf.DeltaAngle(angle * Mathf.Rad2Deg, Mathf.Atan2(toBadge.y, toBadge.x) * Mathf.Rad2Deg)) > TailMaxMiss) return false;
         float length = Mathf.Clamp((badgeAt - start).magnitude - RingRadius - 14f, 44f, 230f);
 
         Vector2 root = start - centre;
@@ -385,13 +406,7 @@ public sealed class SuddenRushPanel : MonoBehaviour
             new[] { top, capTop, capBottom, bottom },
             new[] { Along(tip, top, covered), Along(tip, top, seam), Along(tip, bottom, seam), Along(tip, bottom, covered) },
         }, new[] { cap }, 0f, Color.white, density);
-
-        pointerArea.anchorMin = Vector2.zero;
-        pointerArea.anchorMax = new Vector2(islandRight, 1f);
-        pointerArea.offsetMin = pointerArea.offsetMax = Vector2.zero;
-        Vector2 local = pointerArea.InverseTransformPoint(Area.TransformPoint(badgeAt));
-        ring.rectTransform.anchoredPosition = local;
-        ringEcho.rectTransform.anchoredPosition = local;
+        return true;
     }
 
     private float TailAngle(Vector2 start, float side)
