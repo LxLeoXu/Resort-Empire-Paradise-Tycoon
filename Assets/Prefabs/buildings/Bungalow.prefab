@@ -1443,68 +1443,6 @@ MonoBehaviour:
   amount: 0.22
   sizeAmount: 0.05
   speed: 5
---- !u!1 &1564843178374121388
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 8673292603132717601}
-  - component: {fileID: 5486023380534028477}
-  m_Layer: 0
-  m_Name: BuildingInfo
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &8673292603132717601
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1564843178374121388}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2.63, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2484519020342951211}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &5486023380534028477
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1564843178374121388}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: af1ef3ec058d2b84bb105cbff1dfc329, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NewMonoBehaviourScript
-  saveKey: 
-  buildingName: 
-  buildingIcon: {fileID: 0}
-  isBuilt: 1
-  isSpa: 0
-  currentLevel: 1
-  capacitiesByLevel: 030000000500000007000000070000000a000000
-  workerSlotsByLevel: 0100000001000000010000000200000003000000
-  upgradeCosts: f4010000b0040000c409000088130000
-  upgradeMaterialCosts: 00000000000000000300000005000000
-  resortValueGains: 6400000064000000c80000002c010000
-  qualityBonusByLevel:
-  - 0
-  - 0
-  - 0
-  - 0.1
-  - 0.2
-  offeredNeed: 0
 --- !u!1 &1696830165569866766
 GameObject:
   m_ObjectHideFlags: 0
@@ -2171,7 +2109,6 @@ Transform:
   m_Children:
   - {fileID: 8224020988529617806}
   - {fileID: 8499560491292717511}
-  - {fileID: 8673292603132717601}
   - {fileID: 4418264775090613237}
   - {fileID: 6111377562657111891}
   - {fileID: 2941091399964753405}

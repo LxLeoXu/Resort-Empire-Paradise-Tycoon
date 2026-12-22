@@ -3578,7 +3578,6 @@ Transform:
   m_Children:
   - {fileID: 8844816393768332695}
   - {fileID: 6549049494974580185}
-  - {fileID: 8094165956276029280}
   - {fileID: 3185729877576179652}
   - {fileID: 481611842471578706}
   - {fileID: 8692443535130607081}
@@ -18916,56 +18915,6 @@ MonoBehaviour:
   beached: 0
   beachedEnd: {x: 0, y: 0}
   nudgeAngle: 1.4
---- !u!1 &7581024531054392023
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 8094165956276029280}
-  - component: {fileID: 3511695847678460494}
-  m_Layer: 0
-  m_Name: BuildingInfo
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &8094165956276029280
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7581024531054392023}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 1.9, y: 3.78, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2336597034469837857}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &3511695847678460494
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7581024531054392023}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: af1ef3ec058d2b84bb105cbff1dfc329, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NewMonoBehaviourScript
-  saveKey: 
-  buildingName: 
-  buildingIcon: {fileID: 0}
-  isBuilt: 1
-  currentLevel: 1
-  offeredNeed: 0
 --- !u!1 &7620563954486569809
 GameObject:
   m_ObjectHideFlags: 0
