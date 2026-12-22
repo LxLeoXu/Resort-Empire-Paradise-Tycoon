@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 6329990273714356311}
   - component: {fileID: 7152063341988093235}
-  - component: {fileID: 5486974426461989184}
   m_Layer: 0
   m_Name: ProgressionSystems
   m_TagString: Untagged
@@ -50,23 +49,6 @@ MonoBehaviour:
   rewardType: 0
   rewardAmount: 100
   rewardIcon: {fileID: 21300000, guid: 992a78ff1cffbb34f8ab3dc906fb4d21, type: 3}
---- !u!114 &5486974426461989184
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 496712353494636017}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ae6e957c3992c5440b6b8244107ce6b2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::VipGuestController
-  definition: {fileID: 11400000, guid: c4e0367db008c3a42b88b4031438dc73, type: 2}
-  arrivalAfterWave: 3
-  onVipArrived:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!1001 &6194581448295954506
 PrefabInstance:
   m_ObjectHideFlags: 0
