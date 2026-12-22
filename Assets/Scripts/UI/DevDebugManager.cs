@@ -1,8 +1,9 @@
 using System;
 using System.Reflection;
 using UnityEngine;
+using UnityEngine.UI;
 
-public class DevDebugManager : MonoBehaviour
+public partial class DevDebugManager : MonoBehaviour
 {
     [Header("Development only: opt in explicitly")]
     [SerializeField] private bool enableDevelopmentUI = false;
@@ -69,6 +70,9 @@ public class DevDebugManager : MonoBehaviour
     private WaveManager manager;
     private WaveNeedsPanel needsPanel;
 
+    private GameObject touchBlocker;
+    private RectTransform[] blockedAreas;
+
     private void Awake()
     {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -91,6 +95,7 @@ public class DevDebugManager : MonoBehaviour
 
         SyncExternalOverlays();
         ReadInitialValues();
+        ReadPeopleDefaults();
     }
 
     private void SyncExternalOverlays()
@@ -110,7 +115,45 @@ public class DevDebugManager : MonoBehaviour
 
     private void Update()
     {
-        if (DebugUIEnabled) HandleButtonHoldAcceleration();
+        UpdateTouchBlocker();
+        if (!DebugUIEnabled) return;
+        HandleButtonHoldAcceleration();
+        UpdatePlaytest();
+        RefreshPeople();
+    }
+
+    // Hra o týchto oknách nevie: bez neviditeľnej plochy pod nimi by ťuknutie stlačilo aj tlačidlo alebo budovu za oknom.
+    private void UpdateTouchBlocker()
+    {
+        if (touchBlocker == null)
+        {
+            if (!DebugUIEnabled) return;
+            touchBlocker = new GameObject("DevDebugTouchBlocker", typeof(Canvas), typeof(GraphicRaycaster));
+            var canvas = touchBlocker.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = short.MaxValue;
+            blockedAreas = new RectTransform[3];
+            for (int i = 0; i < blockedAreas.Length; i++)
+            {
+                var image = new GameObject("Area", typeof(Image)).GetComponent<Image>();
+                image.color = Color.clear;
+                blockedAreas[i] = image.rectTransform;
+                blockedAreas[i].SetParent(touchBlocker.transform, false);
+                blockedAreas[i].anchorMin = blockedAreas[i].anchorMax = blockedAreas[i].pivot = new Vector2(0f, 1f);
+            }
+        }
+
+        touchBlocker.SetActive(DebugUIEnabled);
+        BlockArea(0, tuningButtonRect, showWaveTuningDebug);
+        BlockArea(1, tuningWindowRect, showWaveTuningDebug && isTuningOpen);
+        BlockArea(2, persistenceRect, showPersistenceDebug);
+    }
+
+    private void BlockArea(int index, Rect rect, bool visible)
+    {
+        blockedAreas[index].gameObject.SetActive(visible);
+        blockedAreas[index].anchoredPosition = new Vector2(rect.x, -rect.y);
+        blockedAreas[index].sizeDelta = rect.size;
     }
 
     private void HandleButtonHoldAcceleration()
@@ -177,6 +220,9 @@ public class DevDebugManager : MonoBehaviour
             }
         }
 
+        // Rýchlosť sa ukladá s hrou: po načítaní môže hra bežať inak ako 1×
+        if (!fastForward && Time.timeScale > 0f) timeScale = Time.timeScale;
+
         needsPanel = FindFirstObjectByType<WaveNeedsPanel>();
         if (needsPanel != null)
         {
@@ -218,6 +264,7 @@ public class DevDebugManager : MonoBehaviour
             needsPanel.warningDelay = warningDelay;
         }
 
+        ApplyPeopleValues();
         Time.timeScale = timeScale;
     }
 
@@ -270,6 +317,10 @@ public class DevDebugManager : MonoBehaviour
 
             if (isTuningOpen)
             {
+                // Bez tmavého podkladu sa biely text stratí na bielych oknách hry
+                GUI.color = new Color(0.08f, 0.1f, 0.12f, 0.93f);
+                GUI.DrawTexture(tuningWindowRect, Texture2D.whiteTexture);
+                GUI.color = Color.white;
                 tuningWindowRect = GUI.Window(903, tuningWindowRect, DrawTuningWindow, "Tuning (Drag Bar)");
             }
         }
@@ -331,6 +382,8 @@ public class DevDebugManager : MonoBehaviour
         GUILayout.BeginArea(new Rect(15, 45, tuningWindowRect.width - 30, tuningWindowRect.height - 55));
         scrollPos = GUILayout.BeginScrollView(scrollPos);
 
+        DrawQuickStart();
+
         // 1. RÝCHLOSŤ HRY
         GUILayout.Label($"<b>Game Speed (TimeScale): {timeScale:0.0}×</b>");
         GUILayout.BeginHorizontal();
@@ -356,14 +409,18 @@ public class DevDebugManager : MonoBehaviour
             ApplyWaveSelection();
         }
         GUILayout.EndHorizontal();
-        GUILayout.Space(10);
+        DrawWaveTools();
 
         // 3. ŠKÁLOVANIE VLNY
         DrawHoldRow("Wave Scale", "scaleMult", () => waveScaleMultiplier, v => waveScaleMultiplier = v, 0.05f, 0.10f);
         GUILayout.Space(15);
 
+        DrawResourcesSection();
+        DrawBuildingsSection();
+
         // 4. WORKER MANAGEMENT
         DrawWorkersSection();
+        DrawPeopleSection();
         GUILayout.Space(15);
 
         // 5. PARAMETRE BUDOV A BOTTLENECKU
@@ -387,6 +444,7 @@ public class DevDebugManager : MonoBehaviour
         DrawHoldRow("Wave Arrival Duration (s)", "arrDur", () => arrivalDuration, v => arrivalDuration = v, 1.0f, 1f);
 
         GUILayout.Space(20);
+        DrawCopyValuesButton();
         GUI.color = Color.cyan;
         if (GUILayout.Button("RESET ALL TO BALANCED DEFAULTS", GUILayout.Height(50)))
         {
@@ -402,6 +460,7 @@ public class DevDebugManager : MonoBehaviour
             arrivalDuration = 90f;
             timeScale = 1f;
             waveScaleMultiplier = 1.0f;
+            ResetPeopleValues();
             ApplyValues();
         }
         GUI.color = Color.white;
@@ -432,7 +491,7 @@ public class DevDebugManager : MonoBehaviour
             string color = s.HasWorker ? "green" : "red";
 
             GUILayout.BeginHorizontal();
-            GUILayout.Label($"{bName} (Lv.{lvl}): <color={color}>{s.Workers}/{s.MaxWorkers}</color>", GUILayout.Width(360));
+            GUILayout.Label($"{bName} (Lv.{lvl}): <color={color}>{s.Workers}/{s.MaxWorkers}</color>", GUILayout.Width(290));
 
             GUI.enabled = s.Workers > 0;
             GUI.color = new Color(1f, 0.6f, 0.6f);
@@ -450,7 +509,9 @@ public class DevDebugManager : MonoBehaviour
 
             GUI.enabled = true;
             GUI.color = Color.white;
+            DrawBuildingButtons(s, info);
             GUILayout.EndHorizontal();
+            DrawBuildingStatus(s, info);
         }
     }
 
