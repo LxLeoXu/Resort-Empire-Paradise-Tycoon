@@ -39,6 +39,7 @@ Hotové APK sú v [Releases](https://github.com/LxLeoXu/Resort-Empire-Paradise-T
 | `Assets/Shaders` | voda, vlny pri pobreží, vietor a žiara |
 | `Assets/Data` | vlny hostí (`PrototypeWaves.asset`) a VIP hostia |
 | `Assets/Localization` | texty hry (`GameTexts`), zatiaľ len angličtina |
+| `Docs` | [štýlový list obrazoviek](Docs/style_sheet.png): písmo, farby, tlačidlá a okná |
 
 ## Práca s vetvami
 
