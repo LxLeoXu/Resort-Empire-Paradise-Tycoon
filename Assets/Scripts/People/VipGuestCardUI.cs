@@ -1,81 +1,70 @@
-using System.Linq;
+using System;
+using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+// S6: karta VIP hosťa. Požiadavky sa plnia až na S7, tu sa hráč len rozhoduje.
 public class VipGuestCardUI : MonoBehaviour
 {
+    [Serializable]
+    private sealed class RequestRow
+    {
+        public GameObject root;
+        public Image icon;
+        public TMP_Text nameText;
+        public GameObject bonusTag;
+        public TMP_Text materialsText;
+        public Image stateIcon;
+        public TMP_Text stateText;
+    }
+
+    [Serializable]
+    private sealed class RewardTag
+    {
+        public ResourceType resource;
+        public GameObject root;
+        public TMP_Text amountText;
+    }
+
+    private static readonly Color GoodColor = new Color32(0x15, 0x80, 0x3D, 0xFF);
+    private static readonly Color RiskyColor = new Color32(0xB9, 0x1C, 0x1C, 0xFF);
+
     [Header("Card")]
     [SerializeField] private GameObject cardRoot;
-    [SerializeField] private GameObject requestsRoot;
+    [SerializeField] private S7_VipRequestBoardUI vipRequestBoard;
 
     [Header("VIP")]
     [SerializeField] private Image portraitImage;
     [SerializeField] private TMP_Text guestNameText;
-    [SerializeField] private TMP_Text requestSummaryText;
-    [SerializeField] private S7_VipRequestBoardUI vipRequestBoard;
-
-    [Header("S6 Obtiažnosť a odmena")]
-    [Tooltip("Napr. 'Difficulty: Medium'.")]
     [SerializeField] private TMP_Text difficultyText;
-    [Tooltip("Rozsah odmeny v minciach, napr. '2 000 - 3 000 Coins'. Horná hranica = Perfect Stay.")]
-    [SerializeField] private TMP_Text rewardRangeText;
 
-    [Header("S6 Pripravenosť služieb (Good / Risky)")]
-    [Tooltip("Jeden text na požiadavku, v rovnakom poradí ako Requirement Texts. Ak ostane prázdne, stav sa pripíše za text požiadavky.")]
-    [SerializeField] private TMP_Text[] readinessTexts;
-    [SerializeField] private Color goodColor = new Color(0.4f, 1f, 0.4f);
-    [SerializeField] private Color riskyColor = new Color(1f, 0.55f, 0.25f);
+    [Header("Requests")]
+    [SerializeField] private RequestRow[] requestRows;
+    [SerializeField] private NeedIconSet needIcons;
+    [SerializeField] private Sprite goodIcon;
+    [SerializeField] private Sprite riskyIcon;
 
-    [Header("Requirements")]
-    [SerializeField] private TMP_Text[] requirementTexts;
-    [SerializeField] private Button[] requirementButtons;
+    [Header("You can earn")]
+    [SerializeField] private RewardTag[] rewardTags;
 
     [Header("Buttons")]
     [SerializeField] private Button openRequestsButton;
     [SerializeField] private Button maybeLaterButton;
     [SerializeField] private Button declineButton;
-    [SerializeField] private Button closeRequestsButton;
-    [SerializeField] private Button acceptButton;
 
     private VipGuestController controller;
 
     private void Awake()
     {
+        if (openRequestsButton != null)
+            openRequestsButton.onClick.AddListener(OpenRequests);
+
         if (maybeLaterButton != null)
             maybeLaterButton.onClick.AddListener(MaybeLater);
 
         if (declineButton != null)
             declineButton.onClick.AddListener(Decline);
-
-        if (closeRequestsButton != null)
-            closeRequestsButton.onClick.AddListener(CloseRequests);
-
-        if (acceptButton != null)
-            acceptButton.onClick.AddListener(Accept);
-
-        if (requirementButtons != null)
-        {
-            for (int i = 0; i < requirementButtons.Length; i++)
-            {
-                int index = i;
-
-                if (requirementButtons[i] != null)
-                {
-                    requirementButtons[i].onClick.AddListener(
-                        () => FulfillRequirement(index));
-                }
-            }
-        }
-
-        if (openRequestsButton != null)
-        {
-            openRequestsButton.interactable = true;
-            openRequestsButton.onClick.AddListener(OpenRequests);
-        }
-
-        if (requestsRoot != null)
-            requestsRoot.SetActive(false);
     }
 
     private void OpenRequests()
@@ -110,25 +99,13 @@ public class VipGuestCardUI : MonoBehaviour
         if (cardRoot != null && !cardRoot.activeSelf)
             cardRoot.SetActive(true);
 
-        if (requestsRoot != null)
-            requestsRoot.SetActive(false);
-
         Refresh();
     }
 
     public void Hide()
     {
-        if (requestsRoot != null)
-            requestsRoot.SetActive(false);
-
         if (cardRoot != null)
             cardRoot.SetActive(false);
-    }
-
-    private void CloseRequests()
-    {
-        if (requestsRoot != null)
-            requestsRoot.SetActive(false);
     }
 
     private void MaybeLater()
@@ -143,47 +120,12 @@ public class VipGuestCardUI : MonoBehaviour
             Hide();
     }
 
-    private void Accept()
-    {
-        if (controller != null && controller.TryAccept())
-            Hide();
-        else
-            Refresh();
-    }
-
-    private void FulfillRequirement(int index)
-    {
-        if (controller == null ||
-            controller.Definition == null ||
-            index < 0 ||
-            index >= controller.Definition.requirements.Count)
-            return;
-
-        string requirementId =
-            controller.Definition.requirements[index].id;
-
-        if (!controller.TryFulfillRequirement(requirementId))
-        {
-            Debug.LogWarning(
-                "VIP requirement could not be fulfilled: " +
-                controller.LastError);
-        }
-
-        Refresh();
-    }
-
     private void Refresh()
     {
-        if (controller == null ||
-            controller.Definition == null)
+        if (controller == null || controller.Definition == null)
             return;
 
         var definition = controller.Definition;
-        var visit = controller.CurrentVisit;
-
-        if (definition.requirements == null ||
-            visit.fulfilled == null)
-            return;
 
         if (portraitImage != null)
             portraitImage.sprite = definition.portrait;
@@ -192,154 +134,63 @@ public class VipGuestCardUI : MonoBehaviour
             guestNameText.text = GameText.Guest(definition.displayName);
 
         if (difficultyText != null)
-            difficultyText.text = "Difficulty: " + GetDifficultyLabel(definition.difficulty);
+            difficultyText.text = GetDifficultyLabel(definition.difficulty);
 
-        if (rewardRangeText != null)
-            rewardRangeText.text = FormatCoinRange(definition);
-
-        bool allRequiredFulfilled =
-            definition.requirements
-                .Where(r => !r.bonus)
-                .All(r => visit.fulfilled.Contains(r.id));
-
-        if (requestSummaryText != null)
+        for (int i = 0; i < requestRows.Length; i++)
         {
-            int completed = definition.requirements.Count(
-                r => visit.fulfilled.Contains(r.id));
+            bool used = definition.requirements != null && i < definition.requirements.Count;
+            requestRows[i].root.SetActive(used);
 
-            requestSummaryText.text = GameText.Get("vip_requests_progress", "REQUESTS {0}/{1}",
-                completed, definition.requirements.Count);
+            if (used)
+                RefreshRow(requestRows[i], definition.requirements[i]);
         }
 
-        if (requirementTexts != null)
-        {
-            for (int i = 0; i < requirementTexts.Length; i++)
-            {
-                if (requirementTexts[i] == null)
-                    continue;
-
-                if (i >= definition.requirements.Count)
-                {
-                    requirementTexts[i].gameObject.SetActive(false);
-                    continue;
-                }
-
-                var requirement = definition.requirements[i];
-
-                bool fulfilled =
-                    visit.fulfilled.Contains(requirement.id);
-
-                requirementTexts[i].gameObject.SetActive(true);
-
-                string text = GameText.Get(
-                    fulfilled ? "vip_request_cost_completed" : "vip_request_cost",
-                    fulfilled ? "{0} - {1} Materials - COMPLETED" : "{0} - {1} Materials",
-                    GameText.Request(requirement), requirement.materials);
-
-                // Bez samostatného textu pripravenosti ju pripíšeme za požiadavku.
-                if (!HasReadinessText(i))
-                {
-                    text += " - " + (controller.IsRoleAvailable(requirement)
-                        ? "Good"
-                        : "Risky");
-                }
-
-                requirementTexts[i].text = text;
-            }
-        }
-
-        RefreshReadiness(definition);
-
-        if (requirementButtons != null)
-        {
-            for (int i = 0; i < requirementButtons.Length; i++)
-            {
-                if (requirementButtons[i] == null)
-                    continue;
-
-                if (i >= definition.requirements.Count)
-                {
-                    requirementButtons[i].gameObject.SetActive(false);
-                    continue;
-                }
-
-                var requirement = definition.requirements[i];
-
-                bool fulfilled =
-                    visit.fulfilled.Contains(requirement.id);
-
-                requirementButtons[i].gameObject.SetActive(true);
-
-                requirementButtons[i].interactable =
-                    controller.IsWaiting &&
-                    !fulfilled &&
-                    ResourceManager.Instance != null &&
-                    ResourceManager.Instance.HasEnough(
-                        ResourceType.Materials,
-                        requirement.materials);
-            }
-        }
-
-        if (acceptButton != null)
-        {
-            acceptButton.interactable =
-                controller.IsWaiting &&
-                allRequiredFulfilled;
-        }
+        foreach (var tag in rewardTags)
+            RefreshReward(tag, definition);
     }
 
     // Good = potrebná rola (manažér, špecialista alebo Spa) existuje, Risky = chýba.
-    private void RefreshReadiness(VipGuestDefinition definition)
+    private void RefreshRow(RequestRow row, VipRequirement requirement)
     {
-        if (readinessTexts == null)
-            return;
+        bool good = controller.IsRoleAvailable(requirement);
 
-        for (int i = 0; i < readinessTexts.Length; i++)
-        {
-            if (readinessTexts[i] == null)
-                continue;
-
-            if (i >= definition.requirements.Count)
-            {
-                readinessTexts[i].gameObject.SetActive(false);
-                continue;
-            }
-
-            bool good = controller.IsRoleAvailable(definition.requirements[i]);
-
-            readinessTexts[i].gameObject.SetActive(true);
-            readinessTexts[i].text = good ? "Good" : "Risky";
-            readinessTexts[i].color = good ? goodColor : riskyColor;
-        }
-    }
-
-    private bool HasReadinessText(int index)
-    {
-        return readinessTexts != null &&
-               index < readinessTexts.Length &&
-               readinessTexts[index] != null;
-    }
-
-    private static string GetDifficultyLabel(VipDifficulty difficulty)
-    {
-        switch (difficulty)
-        {
-            case VipDifficulty.Medium: return "Medium";
-            case VipDifficulty.Hard: return "Hard";
-            default: return "Easy";
-        }
+        row.icon.sprite = needIcons.For(requirement);
+        row.nameText.text = GameText.Request(requirement);
+        row.bonusTag.SetActive(requirement.bonus);
+        row.materialsText.text = requirement.materials.ToString();
+        row.stateIcon.sprite = good ? goodIcon : riskyIcon;
+        row.stateText.text = good
+            ? GameText.Get("vip_service_good", "Good")
+            : GameText.Get("vip_service_risky", "Risky");
+        row.stateText.color = good ? GoodColor : RiskyColor;
     }
 
     // Rovnaké čísla ako S8: dolná hranica bez bonusu, horná s bonusom (Perfect Stay).
-    private static string FormatCoinRange(VipGuestDefinition definition)
+    private void RefreshReward(RewardTag tag, VipGuestDefinition definition)
     {
-        definition.GetRewardRange(ResourceType.Coins, out int min, out int max);
+        definition.GetRewardRange(tag.resource, out int min, out int max);
 
-        if (max <= min)
-            return min.ToString("N0");
+        if (tag.resource == ResourceType.Reputation)
+        {
+            min += controller.ReputationReward;
+            max += controller.ReputationReward;
+        }
 
-        return min.ToString("N0") + " - " + max.ToString("N0");
+        tag.root.SetActive(max > 0);
+        tag.amountText.text = max > min
+            ? Number(min) + "-" + Number(max)
+            : Number(max);
     }
+
+    // Oddeľovač tisícov ako v hornej lište, nezávisle od jazyka telefónu.
+    private static string Number(int value) => value.ToString("N0", CultureInfo.InvariantCulture);
+
+    private static string GetDifficultyLabel(VipDifficulty difficulty) => difficulty switch
+    {
+        VipDifficulty.Medium => GameText.Get("vip_difficulty_medium", "Medium visit"),
+        VipDifficulty.Hard => GameText.Get("vip_difficulty_hard", "Hard visit"),
+        _ => GameText.Get("vip_difficulty_easy", "Easy visit")
+    };
 
     private void OnDestroy()
     {

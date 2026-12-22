@@ -25,27 +25,27 @@ MonoBehaviour:
       m_Items:
       - rid: 6011100944407986388
   - m_Id: 938799742976
-    m_Localized: WELCOME GUESTS
+    m_Localized: Welcome guests
     m_Metadata:
       m_Items: []
   - m_Id: 1434927185920
-    m_Localized: READY FOR GUESTS
+    m_Localized: Ready for guests
     m_Metadata:
       m_Items: []
   - m_Id: 1557816541396992
-    m_Localized: WAVE IN PROGRESS
+    m_Localized: Wave in progress
     m_Metadata:
       m_Items: []
   - m_Id: 1557816616894464
-    m_Localized: ALL WAVES COMPLETE
+    m_Localized: All waves complete
     m_Metadata:
       m_Items: []
   - m_Id: 7458929146679296
-    m_Localized: NEW AREA AVAILABLE!
+    m_Localized: New area available!
     m_Metadata:
       m_Items: []
   - m_Id: 7458949111566336
-    m_Localized: AREA LOCKED
+    m_Localized: Area locked
     m_Metadata:
       m_Items: []
   - m_Id: 7458958330646528
@@ -57,19 +57,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7458959781875712
-    m_Localized: UNLOCK & EXPAND
+    m_Localized: Unlock & expand
     m_Metadata:
       m_Items: []
   - m_Id: 7458960528461824
-    m_Localized: NEED {0:N0} MORE
+    m_Localized: Need {0:N0} more
     m_Metadata:
       m_Items: []
   - m_Id: 7458961329573888
-    m_Localized: LOCKED
+    m_Localized: Locked
     m_Metadata:
       m_Items: []
   - m_Id: 7458962042605568
-    m_Localized: ALREADY BUILT
+    m_Localized: Already built
     m_Metadata:
       m_Items: []
   - m_Id: 8884259719741440
@@ -77,7 +77,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 8884266468376576
-    m_Localized: '{0} capacity needs improvement'
+    m_Localized: '{0} needs more capacity'
     m_Metadata:
       m_Items: []
   - m_Id: 8884269475692544
@@ -89,11 +89,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10214932894400512
-    m_Localized: UPGRADE AVAILABLE!
+    m_Localized: Upgrade available
     m_Metadata:
       m_Items: []
   - m_Id: 10214932982480896
-    m_Localized: NO UPGRADE NEEDED
+    m_Localized: No upgrade needed
     m_Metadata:
       m_Items: []
   - m_Id: 10214932982480897
@@ -101,7 +101,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10214932982480898
-    m_Localized: MAX LEVEL REACHED
+    m_Localized: Max level reached
     m_Metadata:
       m_Items: []
   - m_Id: 10214932982480899
@@ -109,15 +109,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10214932982480900
-    m_Localized: CONTINUE
+    m_Localized: Continue
     m_Metadata:
       m_Items: []
   - m_Id: 10214932982480901
-    m_Localized: LATER
+    m_Localized: Later
     m_Metadata:
       m_Items: []
   - m_Id: 10214932982480902
-    m_Localized: UPGRADE NOW
+    m_Localized: Upgrade now
     m_Metadata:
       m_Items: []
   - m_Id: 10214932982480903
@@ -177,11 +177,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10923083912183808
-    m_Localized: '{0} needs x {1} Coins x {2:0.00} ({3} stars) = {4} Coins'
+    m_Localized: "{0} needs \xD7 {1} \xD7 satisfaction"
     m_Metadata:
       m_Items: []
   - m_Id: 10923086386823168
-    m_Localized: 'Saved reward: {0} Coins'
+    m_Localized: Includes a saved reward
     m_Metadata:
       m_Items: []
   - m_Id: 11082817972883456
@@ -189,7 +189,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 11082867260149760
-    m_Localized: SERVE ALL
+    m_Localized: Serve all
     m_Metadata:
       m_Items: []
   - m_Id: 11082867851546624
@@ -197,19 +197,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 11082868489080832
-    m_Localized: MISSING
+    m_Localized: Missing
     m_Metadata:
       m_Items: []
   - m_Id: 11082869126615040
-    m_Localized: READY
-    m_Metadata:
-      m_Items: []
-  - m_Id: 11082869764149248
-    m_Localized: IN PROGRESS
+    m_Localized: Ready
     m_Metadata:
       m_Items: []
   - m_Id: 11082870405877760
-    m_Localized: DONE
+    m_Localized: Done
     m_Metadata:
       m_Items: []
   - m_Id: 11082871144075264
@@ -221,7 +217,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 11082872381394944
-    m_Localized: Need {1} Materials (have {0})
+    m_Localized: 'Need {1} materials,
+
+      you have {0}'
     m_Metadata:
       m_Items: []
   - m_Id: 12054750959857664
@@ -249,15 +247,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 12059148557579200
-    m_Localized: SATISFIED
+    m_Localized: Satisfied
     m_Metadata:
       m_Items: []
   - m_Id: 12059148557579201
-    m_Localized: Full - upgrade after wave
+    m_Localized: Full - upgrade later
     m_Metadata:
       m_Items: []
   - m_Id: 12059148557579202
-    m_Localized: No worker - assign staff
+    m_Localized: Assign a worker
     m_Metadata:
       m_Items: []
   - m_Id: 12059148557579203
@@ -329,15 +327,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13500242579374091
-    m_Localized: '{0} Waiting Too Long'
+    m_Localized: Waiting too long
     m_Metadata:
       m_Items: []
   - m_Id: 13500242579374092
     m_Localized: '{0} is catching up'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 12083809735503872
-    m_Localized: "max {0}\u2605 - no {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 12427484694925312
@@ -377,7 +371,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17420335191154694
-    m_Localized: Upgrade now to serve more guests, or later.
+    m_Localized: Upgrade for more guests, or tap Later.
     m_Metadata:
       m_Items: []
   - m_Id: 17420335191154695
@@ -389,7 +383,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17420335191154697
-    m_Localized: SKIP
+    m_Localized: Skip
     m_Metadata:
       m_Items: []
   - m_Id: 17420335191154698
@@ -397,11 +391,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17420335191154699
-    m_Localized: SKIP
+    m_Localized: Skip
     m_Metadata:
       m_Items: []
   - m_Id: 17420335191154700
-    m_Localized: BACK
+    m_Localized: Back
     m_Metadata:
       m_Items: []
   - m_Id: 17420335191155100
@@ -457,371 +451,457 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493250
-    m_Localized: Wave Satisfaction
+    m_Localized: Satisfaction
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493251
-    m_Localized: "CLAIM"
+    m_Localized: Claim
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493252
-    m_Localized: "CLAIM REWARDS"
+    m_Localized: Claim rewards
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493253
-    m_Localized: "HIRED"
+    m_Localized: Hired
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493254
-    m_Localized: "Speed Up"
+    m_Localized: Speed up
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493255
-    m_Localized: "Ignore"
+    m_Localized: Ignore
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493256
-    m_Localized: "Not enough energy."
+    m_Localized: Not enough energy.
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493257
-    m_Localized: "Resort"
+    m_Localized: Resort
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493258
-    m_Localized: "Coins"
+    m_Localized: Coins
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493259
-    m_Localized: "+{0} Coins"
+    m_Localized: +{0} Coins
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493260
-    m_Localized: "+{0} Energy"
+    m_Localized: +{0} Energy
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493261
-    m_Localized: "+{0} Materials"
+    m_Localized: +{0} Materials
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493262
-    m_Localized: "+{0} Reputation"
+    m_Localized: +{0} Reputation
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493263
-    m_Localized: "+{0} Gems"
+    m_Localized: +{0} Gems
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493264
-    m_Localized: "Worker"
+    m_Localized: Worker
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493265
-    m_Localized: "Manager"
+    m_Localized: Manager
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493266
-    m_Localized: "Butler"
+    m_Localized: Butler
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493267
-    m_Localized: "Captain"
+    m_Localized: Captain
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493268
-    m_Localized: "Spa"
+    m_Localized: Spa
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493269
-    m_Localized: "Bungalow"
+    m_Localized: Bungalow
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493270
-    m_Localized: "{0} (Lv. {1})"
+    m_Localized: '{0} (Lv. {1})'
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493271
-    m_Localized: "MOVE WORKER"
+    m_Localized: Move worker
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493272
-    m_Localized: "UPGRADE / HIRE"
+    m_Localized: Upgrade / Hire
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493273
-    m_Localized: "RECOVERING"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19374224509493274
-    m_Localized: "SATISFACTION"
+    m_Localized: Recovering
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493275
-    m_Localized: "All guests arrived"
+    m_Localized: All guests arrived
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493276
-    m_Localized: "Guests arriving..."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19374224509493277
-    m_Localized: "{0}\nGUESTS: {1}/{2}"
+    m_Localized: Guests arriving...
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493278
-    m_Localized: "Not enough energy. You earn energy by completing waves."
+    m_Localized: Not enough energy
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493279
-    m_Localized: "ASSIGN STAFF"
+    m_Localized: Assign staff
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493280
-    m_Localized: "WAVE COMPLETE!"
+    m_Localized: Wave complete!
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493281
-    m_Localized: "PERFORMANCE"
+    m_Localized: Performance
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493282
-    m_Localized: "Guests Served"
+    m_Localized: Guests served
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493283
-    m_Localized: "REWARDS EARNED"
+    m_Localized: Rewards
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493284
-    m_Localized: "STAFF"
+    m_Localized: Staff
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493285
-    m_Localized: "Workers"
+    m_Localized: Workers
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493286
-    m_Localized: "VIP specialist"
+    m_Localized: VIP specialist
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493287
-    m_Localized: "HIRE {0}"
+    m_Localized: Hire {0}
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493288
-    m_Localized: "VIP GUEST"
+    m_Localized: VIP GUEST
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493289
-    m_Localized: "Travel Blogger"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19374224509493290
-    m_Localized: "REQUEST"
+    m_Localized: Travel Blogger
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493291
-    m_Localized: "Maybe later"
+    m_Localized: Maybe later
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493292
-    m_Localized: "Decline"
+    m_Localized: Decline
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493293
-    m_Localized: "Open Requests"
+    m_Localized: Open requests
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493294
-    m_Localized: "REQUESTS {0}/{1}"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19374224509493295
-    m_Localized: "{0} - {1} Materials"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19374224509493296
-    m_Localized: "{0} - {1} Materials - COMPLETED"
+    m_Localized: REQUESTS {0}/{1}
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493297
-    m_Localized: "Sunset coctail"
+    m_Localized: Sunset cocktail
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493298
-    m_Localized: "Pool day"
+    m_Localized: Pool day
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493299
-    m_Localized: "Seafood dinner"
+    m_Localized: Seafood dinner
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493300
-    m_Localized: "Local souvenirs"
+    m_Localized: Local souvenirs
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493301
-    m_Localized: "No {1} - max {0}"
+    m_Localized: No {1}, max {0}
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493302
-    m_Localized: "Not enough energy. Energy is earned from waves."
+    m_Localized: Not enough energy. Energy is earned from waves.
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493303
-    m_Localized: "VIP VISIT COMPLETE!"
+    m_Localized: VIP VISIT COMPLETE
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493304
-    m_Localized: "PERFECT STAY BONUS UNLOCKED"
+    m_Localized: PERFECT STAY BONUS UNLOCKED
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493305
-    m_Localized: "{0}'S FEEDBACK"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19374224509493306
-    m_Localized: "Requests Answered"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19374224509493307
-    m_Localized: "VIP Stay Rating"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19374224509493308
-    m_Localized: "{0}/{1} Served"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19374224509493309
-    m_Localized: "{0}/{1} Stars"
+    m_Localized: '{0}''S FEEDBACK'
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493310
-    m_Localized: "PREMIUM REWARDS"
+    m_Localized: PREMIUM REWARDS
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493311
-    m_Localized: "VIP rating"
+    m_Localized: VIP rating
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493312
-    m_Localized: "VIP Visit Completed!"
+    m_Localized: VIP Visit Completed!
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493313
-    m_Localized: "Adds {0}"
+    m_Localized: Adds {0}
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493314
-    m_Localized: "Relax Demand"
+    m_Localized: Relax demand
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493315
-    m_Localized: "Ocean View Demand"
+    m_Localized: Ocean View demand
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493316
-    m_Localized: "Adds: Spa requests for VIP guests"
+    m_Localized: Adds Spa requests for VIP guests
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493317
-    m_Localized: "Need {0} more Reputation ({1}/{2})"
+    m_Localized: 'Need {0} more Reputation
+
+      {1} / {2}'
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493318
-    m_Localized: "Available between waves"
+    m_Localized: Available between waves
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493319
-    m_Localized: "{0} UNLOCKED!"
+    m_Localized: '{0} unlocked!'
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493320
-    m_Localized: "DAILY REWARD"
+    m_Localized: Daily reward
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493321
-    m_Localized: "Come back tomorrow for another gift!"
+    m_Localized: Come back tomorrow for another gift!
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493322
-    m_Localized: "Sudden rush at {0}!"
+    m_Localized: Sudden rush at {0}!
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493323
-    m_Localized: "Move Worker here"
+    m_Localized: Move worker here
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493324
-    m_Localized: "Already sped up this wave."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19374224509493325
-    m_Localized: "Next wave: {0}"
+    m_Localized: Already sped up this wave.
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493326
-    m_Localized: "QUIT GAME"
+    m_Localized: Quit game
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493327
-    m_Localized: "Are you sure you want to quit?"
+    m_Localized: Are you sure you want to quit?
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493328
-    m_Localized: "QUIT"
+    m_Localized: Quit
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493329
-    m_Localized: "Your progress could not be restored. A new game has started. Your original save has been archived."
+    m_Localized: Your progress could not be restored. A new game has started. Your
+      original save has been archived.
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493330
-    m_Localized: "Neither your save nor its backup could be loaded. A new game has started. The damaged files have been archived."
+    m_Localized: Neither your save nor its backup could be loaded. A new game has
+      started. The damaged files have been archived.
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493331
-    m_Localized: "Your wave could not be restored and will restart. Your currencies, buildings and workers have been preserved."
+    m_Localized: Your wave could not be restored and will restart. Your currencies,
+      buildings and workers have been preserved.
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493332
-    m_Localized: "Your progress has been restored. Incompatible guest data has been cleared."
+    m_Localized: Your progress has been restored. Incompatible guest data has been
+      cleared.
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493333
-    m_Localized: "Required fulfilled"
+    m_Localized: Required fulfilled
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493334
-    m_Localized: "PERFECT STAY!"
+    m_Localized: PERFECT STAY!
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493335
-    m_Localized: "STAY COMPLETE"
+    m_Localized: STAY COMPLETE
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493336
-    m_Localized: "Energy"
+    m_Localized: Energy
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493337
-    m_Localized: "Reputation"
+    m_Localized: Reputation
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493338
-    m_Localized: "Materials"
+    m_Localized: Materials
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493339
-    m_Localized: "Stone"
+    m_Localized: Stone
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493340
-    m_Localized: "Gems"
+    m_Localized: Gems
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493341
-    m_Localized: "Resort Value"
+    m_Localized: Resort Value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21949759454437376
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21949759508963328
+    m_Localized: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21949759508963329
+    m_Localized: Sounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21949759508963330
+    m_Localized: Sea & dolphins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21957709065609216
+    m_Localized: Good
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21957709115940864
+    m_Localized: Risky
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21957709115940865
+    m_Localized: Easy visit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21957709115940866
+    m_Localized: Medium visit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21957709115940867
+    m_Localized: Hard visit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21957709115940868
+    m_Localized: You can earn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21959076542930944
+    m_Localized: '{0} of {1} requests served'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21959076547125248
+    m_Localized: Rewards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21959076547125249
+    m_Localized: Perfect stay bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21966225016872960
+    m_Localized: Wave {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21969422762631168
+    m_Localized: Premium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21971224958590976
+    m_Localized: Next wave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22111566177492992
+    m_Localized: "\xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22113622737018880
+    m_Localized: Boost {0}s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22113622778961920
+    m_Localized: '{0}s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22113622778961921
+    m_Localized: Working faster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22136156652036096
+    m_Localized: What you can spend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22136156702367744
+    m_Localized: Build, upgrade and hire staff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22136156702367745
+    m_Localized: Bigger upgrades and VIP requests
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22136156702367746
+    m_Localized: Hire managers and VIP staff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22136156702367747
+    m_Localized: Speed up busy buildings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22136156702367748
+    m_Localized: Got it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22138614572900352
+    m_Localized: How your resort grows
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22138614623232000
+    m_Localized: Score for guests and upgrades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22138614623232001
+    m_Localized: From VIP guests, unlocks new areas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22138614623232002
+    m_Localized: Next
     m_Metadata:
       m_Items: []
   references:

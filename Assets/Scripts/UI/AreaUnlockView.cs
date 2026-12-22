@@ -93,7 +93,7 @@ public class AreaUnlockView : MonoBehaviour
     private Vector2[] rowRest;
     private Vector2[] rowOffset = new Vector2[0];
     private const int WorkerRow = 2;              // rows: title, demand, worker, satisfaction, price, buttons
-    private bool rested, locked, shortOfCoins;
+    private bool rested, locked, shortOfCoins, popped;
     private int captionCurrent = -1, captionRequired = -1;
 
     private const float Slam = 0.46f;          // the stamp lands
@@ -118,6 +118,7 @@ public class AreaUnlockView : MonoBehaviour
     {
         Rest();
         clock = 0f;
+        popped = false;
         shownPhoto = null;
         captionCurrent = captionRequired = -1;
         Pose();
@@ -161,7 +162,7 @@ public class AreaUnlockView : MonoBehaviour
         if (rows.Length > WorkerRow && rows[WorkerRow] != null && rows[WorkerRow].gameObject.activeSelf == noWorker)
             rows[WorkerRow].gameObject.SetActive(!noWorker);
         if (spot != null && spot.IsVipOnly && demandText != null)
-            demandText.text = GameText.Get("s9_demand_vip", "Adds: Spa requests for VIP guests");
+            demandText.text = GameText.Get("s9_demand_vip", "Adds Spa requests for VIP guests");
         rowOffset = new Vector2[rows.Length];                 // no worker: the two rows round it close up, centred
         if (noWorker)
         {
@@ -238,7 +239,7 @@ public class AreaUnlockView : MonoBehaviour
 
         int missing = Mathf.Max(0, required - current);
         lockedCaption.text = missing > 0
-            ? GameText.Get("s9_locked_reputation", "Need {0} more Reputation ({1}/{2})", missing, current, required)
+            ? GameText.Get("s9_locked_reputation", "Need {0} more Reputation\n{1} / {2}", missing, current, required)
             : GameText.Get("s9_locked_between_waves", "Available between waves");
     }
 
@@ -348,7 +349,9 @@ public class AreaUnlockView : MonoBehaviour
         if (unlockButton != null)
         {
             float pop = Mathf.Clamp01((t - 0.38f) / 0.26f);
-            unlockButton.localScale = Vector3.one * Mathf.LerpUnclamped(0.75f, 1f, EaseOutBack(pop));
+            if (!popped)                                      // afterwards the scale belongs to PressScale
+                unlockButton.localScale = Vector3.one * Mathf.LerpUnclamped(0.75f, 1f, EaseOutBack(pop));
+            popped = pop >= 1f;
         }
         if (buttonShine != null)                              // one light sweep, then again every 3.2 s
         {

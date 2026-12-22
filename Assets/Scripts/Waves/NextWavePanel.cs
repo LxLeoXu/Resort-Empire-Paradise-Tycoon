@@ -1,24 +1,35 @@
+using System;
 using System.Collections.Generic;
-using System.Text;
 using TMPro;
 using UnityEngine;
 
 [RequireComponent(typeof(CanvasGroup))]
 public class NextWavePanel : MonoBehaviour
 {
+    [Serializable]
+    private sealed class NeedCount
+    {
+        public NeedType type;
+        public GameObject root;
+        public TMP_Text count;
+    }
+
     [Header("Referencie")]
     [SerializeField] private WaveManager waveManager;
-    [SerializeField] private TextMeshProUGUI infoText;
+    [Tooltip("Ikona a počet hostí pre každú potrebu, v poradí zľava.")]
+    [SerializeField] private NeedCount[] needs;
 
     [Header("Obnovovanie")]
     [Min(0.1f)] [SerializeField] private float refreshInterval = 0.5f;
 
-    private static readonly NeedType[] Order =
-        { NeedType.Rooms, NeedType.Drinks, NeedType.Food, NeedType.Relax, NeedType.OceanView };
+    // Najmenšia medzera medzi panelom a tlačidlom Welcome guests.
+    private const float ButtonGap = 28f;
 
+    private RectTransform rect;
+    private RectTransform welcomeButton;
+    private float baseY;
     private CanvasGroup canvasGroup;
     private WaveSession session;
-    private string lastText;
     private float timer;
 
     private void Awake()
@@ -26,6 +37,11 @@ public class NextWavePanel : MonoBehaviour
         canvasGroup = GetComponent<CanvasGroup>();
         canvasGroup.blocksRaycasts = false;
         canvasGroup.interactable = false;
+
+        rect = (RectTransform)transform;
+        baseY = rect.anchoredPosition.y;
+        var welcome = FindFirstObjectByType<WelcomeGuestsVisibility>(FindObjectsInactive.Include);
+        if (welcome != null) welcomeButton = (RectTransform)welcome.transform;
 
         if (waveManager == null)
             waveManager = FindFirstObjectByType<WaveManager>();
@@ -79,31 +95,37 @@ public class NextWavePanel : MonoBehaviour
             return;
         }
 
-        StringBuilder sb = new StringBuilder();
+        bool any = false;
 
-        foreach (NeedType type in Order)
+        foreach (NeedCount need in needs)
         {
-            int count = wave.GetCount(type);
-            if (count <= 0 || !built.Contains(type)) continue;
+            int count = built.Contains(need.type) ? wave.GetCount(need.type) : 0;
+            need.root.SetActive(count > 0);
+            if (count <= 0) continue;
 
-            if (sb.Length > 0) sb.Append(" · ");
-            sb.Append(GameText.Need(type)).Append(' ').Append(count);
+            need.count.text = count.ToString();
+            any = true;
         }
 
-        if (sb.Length == 0)
-        {
-            SetVisible(false);
-            return;
-        }
+        SetVisible(any);
+        FitBesideButton();
+    }
 
-        string text = GameText.Get("next_wave_summary", "Next wave: {0}", sb.ToString());
-        if (infoText != null && text != lastText)
-        {
-            infoText.text = text;
-            lastText = text;
-        }
+    private void OnRectTransformDimensionsChange() => FitBesideButton();
 
-        SetVisible(true);
+    // Na užších displejoch (16:9, tablet) sa panel zmenší, aby sa nedotkol tlačidla.
+    // Panel má pivot vľavo dole a s tlačidlom spoločného rodiča.
+    private void FitBesideButton()
+    {
+        if (welcomeButton == null || rect.rect.width <= 0f) return;
+
+        float buttonLeft = welcomeButton.localPosition.x + welcomeButton.rect.xMin;
+        float room = buttonLeft - ButtonGap - rect.localPosition.x;
+        float scale = Mathf.Clamp(room / rect.rect.width, 0.5f, 1f);
+        if (Mathf.Approximately(scale, rect.localScale.x)) return;
+
+        rect.localScale = new Vector3(scale, scale, 1f);
+        rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, baseY + rect.rect.height * (1f - scale) * 0.5f);
     }
 
     private void SetVisible(bool visible)
@@ -111,5 +133,4 @@ public class NextWavePanel : MonoBehaviour
         if (canvasGroup != null)
             canvasGroup.alpha = visible ? 1f : 0f;
     }
-
 }

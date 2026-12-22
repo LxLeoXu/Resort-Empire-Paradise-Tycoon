@@ -262,6 +262,7 @@ public sealed class QueueWaitSave
 {
     public int id; public NeedType need; public Vector3 position, destination; public float speed;
     public bool returning, disembarked, boarded, waiting, vip; public int disembarkSteps;
+    public bool hideAtDestination;
     public List<Vector3> waypoints = new(), islandRoute = new(), serviceApproach = new();
 }
 [Serializable] public sealed class GuestPresentationSave

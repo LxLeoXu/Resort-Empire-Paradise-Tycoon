@@ -181,6 +181,7 @@ public sealed class DailyRewardWindow : MonoBehaviour, IPointerClickHandler
         phase = Phase.Closing;
         closing = 0f;
         StartBurst(card.anchoredPosition, 0f, 360f, 620f);
+        GameAudio.Play(GameSound.DailyReward);
         Claimed?.Invoke();
     }
 

@@ -10,6 +10,7 @@ public class WaveNeedsPanel : MonoBehaviour
     [Header("Referencie")]
     [SerializeField] private WaveManager waveManager;
     [SerializeField] private TextMeshProUGUI guestsBadgeText;
+    [SerializeField] private TextMeshProUGUI arrivalText;
 
     [SerializeField] private GameObject complaintRow;
     private TMP_Text complaintText;
@@ -49,7 +50,8 @@ public class WaveNeedsPanel : MonoBehaviour
     private Coroutine slideCoroutine;
 
     private Vector2 openedPosition;
-    private Vector2 ClosedPosition => new Vector2(openedPosition.x + panelRect.rect.width + 50f, openedPosition.y);
+    private const float HiddenMargin = 200f;   // panel stojí pri bezpečnej zóne; s rezervou zmizne celý aj vedľa výrezu kamery
+    private Vector2 ClosedPosition => new Vector2(openedPosition.x + panelRect.rect.width + HiddenMargin, openedPosition.y);
     private bool isCollapsed = false;
 
 
@@ -263,7 +265,8 @@ public class WaveNeedsPanel : MonoBehaviour
             return;
         }
 
-        OnWaveStarted(session.WaveNumber);
+        ShowWave(session.WaveNumber);
+        PlaceOpened();   // po načítaní hry vlna už beží, panel nepríde znova
         foreach (var entry in states)
         {
             entry.Value.servedCount = session.GetServedCount(entry.Key);
@@ -273,6 +276,28 @@ public class WaveNeedsPanel : MonoBehaviour
     }
 
     private void OnWaveStarted(int waveNumber)
+    {
+        ShowWave(waveNumber);
+
+        // Panel príde sprava rovnako, ako keď ho hráč rozbalí.
+        panelRect.anchoredPosition = ClosedPosition;
+        if (overlayButton != null) overlayButton.gameObject.SetActive(false);
+        slideCoroutine = StartCoroutine(AnimateSlide(openedPosition, false));
+    }
+
+    private void PlaceOpened()
+    {
+        panelRect.anchoredPosition = openedPosition;
+        if (overlayButton != null) overlayButton.gameObject.SetActive(true);
+    }
+
+    private void StopSlide()
+    {
+        if (slideCoroutine != null) StopCoroutine(slideCoroutine);
+        slideCoroutine = null;
+    }
+
+    private void ShowWave(int waveNumber)
     {
         Debug.Log($"S2: Wave {waveNumber} started.");
 
@@ -284,9 +309,8 @@ public class WaveNeedsPanel : MonoBehaviour
         states.Clear();
         SetComplaint(NeedType.None);
 
-        panelRect.anchoredPosition = openedPosition;
+        StopSlide();
         isCollapsed = false;
-        if (overlayButton != null) overlayButton.gameObject.SetActive(true);
         if (toggleTabButton != null) toggleTabButton.gameObject.SetActive(false);
 
         BuildingService[] services = FindObjectsOfType<BuildingService>();
@@ -320,6 +344,7 @@ public class WaveNeedsPanel : MonoBehaviour
                     building = builtNeeds[card.needType]
                 };
 
+                card.SetBuilding(builtNeeds[card.needType]);
                 card.UpdateProgress(0, countForThisWave);
                 card.ShowStatus(NeedCardStatus.Ok, string.Empty);
 
@@ -345,7 +370,7 @@ public class WaveNeedsPanel : MonoBehaviour
         if (overlayButton != null) overlayButton.gameObject.SetActive(false);
         if (toggleTabButton != null) toggleTabButton.gameObject.SetActive(false);
 
-        if (slideCoroutine != null) StopCoroutine(slideCoroutine);
+        StopSlide();
         slideCoroutine = StartCoroutine(AnimateSlide(ClosedPosition, true));
         return true;
     }
@@ -357,7 +382,7 @@ public class WaveNeedsPanel : MonoBehaviour
 
         if (toggleTabButton != null) toggleTabButton.gameObject.SetActive(false);
 
-        if (slideCoroutine != null) StopCoroutine(slideCoroutine);
+        StopSlide();
         slideCoroutine = StartCoroutine(AnimateSlide(openedPosition, false));
     }
 
@@ -464,6 +489,7 @@ public class WaveNeedsPanel : MonoBehaviour
         Debug.Log($"S2: Wave {waveNumber} ended.");
 
         // S2 sa skryje a jej ovladanie sa vypne.
+        StopSlide();
         SetPanelVisible(false);
         if (overlayButton != null)
             overlayButton.gameObject.SetActive(false);
@@ -527,13 +553,11 @@ public class WaveNeedsPanel : MonoBehaviour
             waveManager.Session == null)
             return;
 
-        string status = waveManager.Session.ArrivalsEnded
-            ? GameText.Get("s2_all_guests_arrived", "All guests arrived")
-            : GameText.Get("s2_guests_arriving", "Guests arriving...");
-
-        guestsBadgeText.text =
-            GameText.Get("s2_guests_status", "{0}\nGUESTS: {1}/{2}", status,
-                waveManager.Session.GuestsServed, waveManager.Session.GuestTotal);
+        guestsBadgeText.text = $"{waveManager.Session.GuestsServed}/{waveManager.Session.GuestTotal}";
+        if (arrivalText != null)
+            arrivalText.text = waveManager.Session.ArrivalsEnded
+                ? GameText.Get("s2_all_guests_arrived", "All guests arrived")
+                : GameText.Get("s2_guests_arriving", "Guests arriving...");
     }
 
     private void OnArrivalEnded(int waveNumber)

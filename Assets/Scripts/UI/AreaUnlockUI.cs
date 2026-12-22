@@ -91,7 +91,7 @@ public class AreaUnlockUI : MonoBehaviour
         if (demandText != null)
             demandText.text = demand switch
             {
-                "Spa requests for VIP guests" => GameText.Get("s9_demand_vip", "Adds: Spa requests for VIP guests"),
+                "Spa requests for VIP guests" => GameText.Get("s9_demand_vip", "Adds Spa requests for VIP guests"),
                 "Relax Demand" => GameText.Get("s9_adds_demand", "Adds {0}", GameText.Get("s9_demand_relax", demand)),
                 "Ocean View Demand" => GameText.Get("s9_adds_demand", "Adds {0}", GameText.Get("s9_demand_ocean_view", demand)),
                 _ => GameText.Get("s9_adds_demand", "Adds {0}", demand)
@@ -112,31 +112,32 @@ public class AreaUnlockUI : MonoBehaviour
         if (isBuilt)
         {
             unlockButton.interactable = false;
-            unlockButtonText.text = GameText.Get("s9_btn_already_built", "ALREADY BUILT");
+            unlockButtonText.text = GameText.Get("s9_btn_already_built", "Already built");
             if (headerBadgeText != null) 
-                headerBadgeText.text = GameText.Get("s9_badge_available", "NEW AREA AVAILABLE!");
+                headerBadgeText.text = GameText.Get("s9_badge_available", "New area available!");
         }
         else if (!isEligible || cost <= 0 || ResourceManager.Instance == null)
         {
             unlockButton.interactable = false;
-            unlockButtonText.text = GameText.Get("s9_btn_locked", "LOCKED");
+            unlockButtonText.text = GameText.Get("s9_btn_locked", "Locked");
             if (headerBadgeText != null) 
-                headerBadgeText.text = GameText.Get("s9_badge_locked", "AREA LOCKED");
+                headerBadgeText.text = GameText.Get("s9_badge_locked", "Area locked");
         }
         else if (playerCoins < cost)
         {
             unlockButton.interactable = false;
             int missing = cost - playerCoins;
-            unlockButtonText.text = GameText.Get("s9_btn_missing_coins", "NEED {0:N0} MORE", missing);
+            unlockButtonText.text = GameText.Get("s9_btn_missing_coins", "Need {0:N0} more",
+                missing.ToString("N0", System.Globalization.CultureInfo.InvariantCulture));
             if (headerBadgeText != null) 
-                headerBadgeText.text = GameText.Get("s9_badge_available", "NEW AREA AVAILABLE!");
+                headerBadgeText.text = GameText.Get("s9_badge_available", "New area available!");
         }
         else
         {
             unlockButton.interactable = true;
-            unlockButtonText.text = GameText.Get("s9_btn_unlock", "UNLOCK & EXPAND");
+            unlockButtonText.text = GameText.Get("s9_btn_unlock", "Unlock & expand");
             if (headerBadgeText != null) 
-                headerBadgeText.text = GameText.Get("s9_badge_available", "NEW AREA AVAILABLE!");
+                headerBadgeText.text = GameText.Get("s9_badge_available", "New area available!");
         }
     }
 

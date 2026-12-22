@@ -648,12 +648,12 @@ TextureImporter:
   compressionQuality: 50
   spriteMode: 2
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 9
   spritePivot: {x: 0.37971, y: 0.44615}
-  spritePixelsToUnits: 200
+  spritePixelsToUnits: 100
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
-  spriteGenerateFallbackPhysicsShape: 1
+  spriteGenerateFallbackPhysicsShape: 0
   alphaUsage: 1
   alphaIsTransparency: 1
   spriteTessellationDetail: -1
@@ -675,7 +675,7 @@ TextureImporter:
     maxTextureSize: 4096
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 0
+    textureCompression: 2
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -700,7 +700,7 @@ TextureImporter:
     buildTarget: Android
     maxTextureSize: 4096
     resizeAlgorithm: 0
-    textureFormat: 48
+    textureFormat: 50
     textureCompression: 1
     compressionQuality: 100
     crunchedCompression: 0
@@ -739,1145 +739,2993 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Worker_Shadow_front_walk00
+      name: Worker_walk_00_00
       rect:
         serializedVersion: 2
-        x: 0
-        y: 537
-        width: 280
-        height: 179
+        x: 361
+        y: 101
+        width: 55
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.036364, y: 0.823529}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6acf1746851a8c249bbf9271442a62fc
-      internalID: -309064545
+      spriteID: 08514908c0e684c4da5c92fd217a2351
+      internalID: -832047505
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_walk01
+      name: Worker_walk_00_01
       rect:
         serializedVersion: 2
-        x: 280
-        y: 537
-        width: 280
-        height: 179
+        x: 395
+        y: 160
+        width: 58
+        height: 19
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.086207, y: 0.736842}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 09cea62126cc98b43a68ba3fa4ac122e
-      internalID: -1765052449
+      spriteID: 2acf66bec8278164cb19ee1f1499c2ac
+      internalID: -2021342501
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_walk02
+      name: Worker_walk_00_02
       rect:
         serializedVersion: 2
-        x: 560
-        y: 537
-        width: 280
-        height: 179
+        x: 789
+        y: 205
+        width: 61
+        height: 21
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.147541, y: 0.714286}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 37ca9f6c9cc70c24cabafe95420d9611
-      internalID: 1444035462
+      spriteID: 7285004909d62b64cbaedd0bb3938caf
+      internalID: -856088820
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_walk03
+      name: Worker_walk_00_03
       rect:
         serializedVersion: 2
-        x: 840
-        y: 537
-        width: 280
-        height: 179
+        x: 238
+        y: 231
+        width: 64
+        height: 23
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.171875, y: 0.652174}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d466610381c7e834f8d6373b23db5efa
-      internalID: 1391895608
+      spriteID: b4d24d12584c2534eba9042258e36409
+      internalID: 1266041929
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_walk04
+      name: Worker_walk_00_04
       rect:
         serializedVersion: 2
-        x: 1120
-        y: 537
-        width: 280
-        height: 179
+        x: 851
+        y: 232
+        width: 62
+        height: 22
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.16129, y: 0.681818}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a7263e3737a3f1641a3127597f1cad21
-      internalID: -1910575989
+      spriteID: 28c11c6f101d842419a15efc68bf2a90
+      internalID: 1909112560
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_walk05
+      name: Worker_walk_00_05
       rect:
         serializedVersion: 2
-        x: 1400
-        y: 537
-        width: 280
-        height: 179
+        x: 2
+        y: 181
+        width: 59
+        height: 21
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.118644, y: 0.666667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 846b0aefa6e6f2543b83484dabcda252
-      internalID: -1068036753
+      spriteID: fa3e8dee8a1e991489e0d61ad9f86e1a
+      internalID: -2133108106
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_walk06
+      name: Worker_walk_00_06
       rect:
         serializedVersion: 2
-        x: 1680
-        y: 537
-        width: 280
-        height: 179
+        x: 244
+        y: 204
+        width: 56
+        height: 22
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.071429, y: 0.681818}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 91e4f88ad08d2ae4c9ee253abd5b11a4
-      internalID: -1664893185
+      spriteID: f34736a32df4d15459c546cd009bfc59
+      internalID: -1812771432
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_walk07
+      name: Worker_walk_00_07
       rect:
         serializedVersion: 2
-        x: 1960
-        y: 537
-        width: 280
-        height: 179
+        x: 848
+        y: 182
+        width: 56
+        height: 20
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.053571, y: 0.75}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: df30d0bca905cca46b80013d6b9f6ede
-      internalID: 689905835
+      spriteID: 7c30a4a173724c44499ef6d4ba66c310
+      internalID: 890410915
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_walk08
+      name: Worker_walk_00_08
       rect:
         serializedVersion: 2
-        x: 2240
-        y: 537
-        width: 280
-        height: 179
+        x: 533
+        y: 83
+        width: 60
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.116667, y: 0.875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 577eaf38548cff34385d5543d37df39f
-      internalID: 907821638
+      spriteID: afa0b4288e8249f42878740249f138c2
+      internalID: 122900548
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_walk09
+      name: Worker_walk_00_09
       rect:
         serializedVersion: 2
-        x: 2520
-        y: 537
-        width: 280
-        height: 179
+        x: 417
+        y: 120
+        width: 63
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.15873, y: 0.823529}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5b56929052d33cc4198a5b2b799d0845
-      internalID: 578798598
+      spriteID: 2fe5a16c1312dfe4ab3f11c070fefbec
+      internalID: 2105435078
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_walk10
+      name: Worker_walk_00_10
       rect:
         serializedVersion: 2
-        x: 2800
-        y: 537
-        width: 280
-        height: 179
+        x: 688
+        y: 161
+        width: 67
+        height: 18
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.19403, y: 0.777778}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c555a39d950829248a1a287ef40f95a9
-      internalID: 740678986
+      spriteID: 04053add2571fb94bb3f9ce3f3b96d36
+      internalID: 1627206306
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_walk11
+      name: Worker_walk_00_11
       rect:
         serializedVersion: 2
-        x: 3080
-        y: 537
-        width: 280
-        height: 179
+        x: 524
+        y: 182
+        width: 67
+        height: 20
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.208955, y: 0.7}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 292591d6d891ca34fbf437a8564b4134
-      internalID: -1983147823
+      spriteID: 26a514dcc3c466e4384e261802fa84e3
+      internalID: 1788732809
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_idle
+      name: Worker_walk_00_12
       rect:
         serializedVersion: 2
-        x: 3360
-        y: 537
-        width: 280
-        height: 179
+        x: 194
+        y: 160
+        width: 65
+        height: 19
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.184615, y: 0.736842}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: babaccfb8d0e02341a59cb51170601f2
-      internalID: 1498014163
+      spriteID: 297980f55f8a41f48b72fc2eec122b3c
+      internalID: -108375199
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_walk00
+      name: Worker_walk_00_13
       rect:
         serializedVersion: 2
-        x: 0
-        y: 358
-        width: 280
-        height: 179
+        x: 126
+        y: 160
+        width: 66
+        height: 19
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.19697, y: 0.736842}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2eb50c65c362548498f4296b74a83e4b
-      internalID: 1694921884
+      spriteID: 80076675fa8e7314181f33a59f67832b
+      internalID: 1619585963
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_walk01
+      name: Worker_walk_00_14
       rect:
         serializedVersion: 2
-        x: 280
-        y: 358
-        width: 280
-        height: 179
+        x: 482
+        y: 120
+        width: 63
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.15873, y: 0.823529}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: df717925b1d17c74a8cbc4340e76763c
-      internalID: 423634288
+      spriteID: 6f89590f7cd015841876315c21b07861
+      internalID: 393310982
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_walk02
+      name: Worker_walk_00_15
       rect:
         serializedVersion: 2
-        x: 560
-        y: 358
-        width: 280
-        height: 179
+        x: 595
+        y: 83
+        width: 59
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.101695, y: 0.875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 592cbc170dc9c24418c60171eab6a56f
-      internalID: 844156914
+      spriteID: 396c872174d3bc744b3eee4efffdde4f
+      internalID: -1770458229
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_walk03
+      name: Worker_walk_01_00
       rect:
         serializedVersion: 2
-        x: 840
-        y: 358
-        width: 280
-        height: 179
+        x: 862
+        y: 120
+        width: 59
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.084746, y: 0.823529}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8a64e6612a18133459c929f697049e0e
-      internalID: 310423474
+      spriteID: 97283077c944ba24285acaab8334d7e1
+      internalID: 1256682755
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_walk04
+      name: Worker_walk_01_01
       rect:
         serializedVersion: 2
-        x: 1120
-        y: 358
-        width: 280
-        height: 179
+        x: 285
+        y: 120
+        width: 64
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.15625, y: 0.823529}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2b5c0d6d9c66baf41b9bc496875fcbd2
-      internalID: -1854463322
+      spriteID: 8b27fb3bc9a918049a9f565fbd0262a4
+      internalID: 1847946722
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_walk05
+      name: Worker_walk_01_02
       rect:
         serializedVersion: 2
-        x: 1400
-        y: 358
-        width: 280
-        height: 179
+        x: 145
+        y: 120
+        width: 68
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.220588, y: 0.823529}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 62c9b9266d1629a4293c4c34e62d16c7
-      internalID: -1357861204
+      spriteID: 1aea7bdc81ca52541837bb2eab216581
+      internalID: -1586408246
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_walk06
+      name: Worker_walk_01_03
       rect:
         serializedVersion: 2
-        x: 1680
-        y: 358
-        width: 280
-        height: 179
+        x: 757
+        y: 140
+        width: 71
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.239437, y: 0.823529}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 47c1a28ed3f0e66459080817678e0e58
-      internalID: 1577767078
+      spriteID: e3830051c982b8541af71fbecc535f46
+      internalID: 116801531
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_walk07
+      name: Worker_walk_01_04
       rect:
         serializedVersion: 2
-        x: 1960
-        y: 358
-        width: 280
-        height: 179
+        x: 2
+        y: 120
+        width: 70
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.242857, y: 0.823529}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 51c8cdf29a28beb45bed4f60fae73ea0
-      internalID: 582884774
+      spriteID: 20c510aeae2265545856a25cde86604b
+      internalID: -1193781156
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_walk08
+      name: Worker_walk_01_05
       rect:
         serializedVersion: 2
-        x: 2240
-        y: 358
-        width: 280
-        height: 179
+        x: 819
+        y: 102
+        width: 67
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.208955, y: 0.875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: be012c30b7d0a154688e8ab01fe7dc89
-      internalID: -160410773
+      spriteID: 51347b702fd63074e972db7b1cfc8e85
+      internalID: 2072157444
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_walk09
+      name: Worker_walk_01_06
       rect:
         serializedVersion: 2
-        x: 2520
-        y: 358
-        width: 280
-        height: 179
+        x: 208
+        y: 83
+        width: 65
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.169231, y: 0.875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4b53fc00b71b7b44aae2e73121aeaa56
-      internalID: -756168137
+      spriteID: ac32739496eb00244b3e53f9f5e654a2
+      internalID: -39856512
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_walk10
+      name: Worker_walk_01_07
       rect:
         serializedVersion: 2
-        x: 2800
-        y: 358
-        width: 280
-        height: 179
+        x: 923
+        y: 120
+        width: 59
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.084746, y: 0.823529}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c194d816f8787ba4a8e4014a0ec50e7a
-      internalID: -2020903095
+      spriteID: e3cb20c2e94f979418c944905f497613
+      internalID: 1964544368
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_walk11
+      name: Worker_walk_01_08
       rect:
         serializedVersion: 2
-        x: 3080
-        y: 358
-        width: 280
-        height: 179
+        x: 676
+        y: 120
+        width: 60
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.1, y: 0.823529}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d8c4bc0135b53f14b8074da027db376c
-      internalID: -334751465
+      spriteID: 2e7f3bb70041d5149821188333a62696
+      internalID: 535609292
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_idle
+      name: Worker_walk_01_09
       rect:
         serializedVersion: 2
-        x: 3360
-        y: 358
-        width: 280
-        height: 179
+        x: 351
+        y: 120
+        width: 64
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.15625, y: 0.823529}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 871bbf18a44e92744a28650e2ea6a4ab
-      internalID: 707521236
+      spriteID: 000768f50c7352f41b31bd06679462b6
+      internalID: -1778937013
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_left_walk00
+      name: Worker_walk_01_10
       rect:
         serializedVersion: 2
-        x: 0
-        y: 179
-        width: 280
-        height: 179
+        x: 74
+        y: 120
+        width: 69
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.217391, y: 0.823529}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 28cd1383dbc43f14f95a02d375e3ede9
-      internalID: 454306755
+      spriteID: 352b788d65511f54ba544cfc64e4657c
+      internalID: 591085768
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_left_walk01
+      name: Worker_walk_01_11
       rect:
         serializedVersion: 2
-        x: 280
-        y: 179
-        width: 280
-        height: 179
+        x: 830
+        y: 140
+        width: 71
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.239437, y: 0.823529}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2046552891d28dd4d8978ea2562c0b12
-      internalID: 1516226119
+      spriteID: b0821e2b650224f44b389ff7f3c67993
+      internalID: 888922690
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_left_walk02
+      name: Worker_walk_01_12
       rect:
         serializedVersion: 2
-        x: 560
-        y: 179
-        width: 280
-        height: 179
+        x: 888
+        y: 102
+        width: 67
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.208955, y: 0.8125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0ddef8484bf92714aa0ff9eebf285b3e
-      internalID: -740437859
+      spriteID: bd460a758d98d4748b29319b807b655e
+      internalID: -840258097
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_left_walk03
+      name: Worker_walk_01_13
       rect:
         serializedVersion: 2
-        x: 840
-        y: 179
-        width: 280
-        height: 179
+        x: 749
+        y: 102
+        width: 68
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.205882, y: 0.8125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: db988b077c19a6a4aae537ec8ceef536
-      internalID: -314557388
+      spriteID: 953b0e1b29f098f459de407ffc54590e
+      internalID: -1881855383
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_left_walk04
+      name: Worker_walk_01_14
       rect:
         serializedVersion: 2
-        x: 1120
-        y: 179
-        width: 280
-        height: 179
+        x: 275
+        y: 83
+        width: 65
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.169231, y: 0.8125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: bee445d6cf8792942a902b5a99ba11b8
-      internalID: 1494885448
+      spriteID: be4d34465aca12b4e99633b806e869e5
+      internalID: 2117189452
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_left_walk05
+      name: Worker_walk_01_15
       rect:
         serializedVersion: 2
-        x: 1400
-        y: 179
-        width: 280
-        height: 179
+        x: 2
+        y: 101
+        width: 59
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.084746, y: 0.823529}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 44bf7ff770faa654abb93f23616ddd1f
-      internalID: 566516639
+      spriteID: bb22100c3d5b3e540859a4d59ab81c64
+      internalID: 590687525
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_left_walk06
+      name: Worker_walk_02_00
       rect:
         serializedVersion: 2
-        x: 1680
-        y: 179
-        width: 280
-        height: 179
+        x: 656
+        y: 83
+        width: 59
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.101695, y: 0.8125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ab8f1f3a147770040b7478ba5ae6bef3
-      internalID: 145096030
+      spriteID: 7b66ec18fc65dbd438cb79ea6f1a33eb
+      internalID: 1439718717
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_left_walk07
+      name: Worker_walk_02_01
       rect:
         serializedVersion: 2
-        x: 1960
-        y: 179
-        width: 280
-        height: 179
+        x: 282
+        y: 66
+        width: 62
+        height: 15
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.145161, y: 0.866667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0310eacbffb50654ea5a050d31f7d901
-      internalID: 577645082
+      spriteID: ea715934dc9dcaa49bdbcc4e511f4979
+      internalID: -1283802053
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_left_walk08
+      name: Worker_walk_02_02
       rect:
         serializedVersion: 2
-        x: 2240
-        y: 179
-        width: 280
-        height: 179
+        x: 757
+        y: 161
+        width: 66
+        height: 18
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.19697, y: 0.722222}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 88a916dc614f8c84b89616bb9f1bd7b2
-      internalID: 1814653168
+      spriteID: 3852f9e901a4b974b8b1792a25776212
+      internalID: -1241672046
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_left_walk09
+      name: Worker_walk_02_03
       rect:
         serializedVersion: 2
-        x: 2520
-        y: 179
-        width: 280
-        height: 179
+        x: 57
+        y: 160
+        width: 67
+        height: 19
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.208955, y: 0.684211}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d3358b99d626b404abd82452e3e8bd73
-      internalID: -1059467656
+      spriteID: bb933251f715e61439c700ca536793af
+      internalID: -1873612734
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_left_walk10
+      name: Worker_walk_02_04
       rect:
         serializedVersion: 2
-        x: 2800
-        y: 179
-        width: 280
-        height: 179
+        x: 244
+        y: 182
+        width: 68
+        height: 20
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.220588, y: 0.65}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1226ff7ae4d28344b8397631eae2fbfd
-      internalID: 1359002162
+      spriteID: 3edc0a07a1e709649b7d744a49d0303a
+      internalID: -771191084
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_left_walk11
+      name: Worker_walk_02_05
       rect:
         serializedVersion: 2
-        x: 3080
-        y: 179
-        width: 280
-        height: 179
+        x: 261
+        y: 160
+        width: 65
+        height: 19
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.184615, y: 0.684211}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 39f5cb00384139c48a166eb9d1dc3ad4
-      internalID: 43441345
+      spriteID: 48936f760ba55124fa3a6236957ade6c
+      internalID: 1348921606
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_back_left_idle
+      name: Worker_walk_02_06
       rect:
         serializedVersion: 2
-        x: 3360
-        y: 179
-        width: 280
-        height: 179
+        x: 547
+        y: 120
+        width: 63
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.15873, y: 0.764706}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3534f02341034ac499cc8d33a0c7b1ca
-      internalID: -1086964532
+      spriteID: d3c942c1be5d56a45904901e18130f03
+      internalID: 1428163538
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_left_walk00
+      name: Worker_walk_02_07
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 280
-        height: 179
+        x: 717
+        y: 83
+        width: 59
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.101695, y: 0.8125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 37f46ed741530c04690a810f10c44ebd
-      internalID: -260438468
+      spriteID: 3e6c4dbaf129a964b81e93a7e420e09b
+      internalID: 653322201
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_left_walk01
+      name: Worker_walk_02_08
       rect:
         serializedVersion: 2
-        x: 280
-        y: 0
-        width: 280
-        height: 179
+        x: 468
+        y: 66
+        width: 56
+        height: 15
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.053571, y: 0.866667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9282bf991e95b914c9e3b05be9574475
-      internalID: -1901207418
+      spriteID: 0ce0205b24f5a004db914befa853a710
+      internalID: 1440709105
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_left_walk02
+      name: Worker_walk_02_09
       rect:
         serializedVersion: 2
-        x: 560
-        y: 0
-        width: 280
-        height: 179
+        x: 2
+        y: 139
+        width: 59
+        height: 18
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.101695, y: 0.722222}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 529eb16409c7e074a9723f7c4925ab11
-      internalID: 1650894575
+      spriteID: 418ab9b564ed6ef4bbdf24489ecbfc04
+      internalID: 1249797636
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_left_walk03
+      name: Worker_walk_02_10
       rect:
         serializedVersion: 2
-        x: 840
-        y: 0
-        width: 280
-        height: 179
+        x: 661
+        y: 205
+        width: 62
+        height: 21
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.145161, y: 0.619048}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e725abcddd5e13b44958746cb04110be
-      internalID: 1528059364
+      spriteID: 7dc53f733df9b6540b0f1ffa22490c57
+      internalID: -95882518
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_left_walk04
+      name: Worker_walk_02_11
       rect:
         serializedVersion: 2
-        x: 1120
-        y: 0
-        width: 280
-        height: 179
+        x: 719
+        y: 232
+        width: 64
+        height: 22
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.171875, y: 0.590909}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4aeac80f86ee4dc4e879f8a0a7ceae3c
-      internalID: -273142304
+      spriteID: cd40b6eb40e40c844bd979402e7860b9
+      internalID: -1962078098
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_left_walk05
+      name: Worker_walk_02_12
       rect:
         serializedVersion: 2
-        x: 1400
-        y: 0
-        width: 280
-        height: 179
+        x: 915
+        y: 232
+        width: 62
+        height: 22
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.16129, y: 0.590909}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ff8d17261fcc9a046b896b35a002d103
-      internalID: -2005718986
+      spriteID: a124ce7262633e142bfcde25052f2985
+      internalID: -2042081522
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_left_walk06
+      name: Worker_walk_02_13
       rect:
         serializedVersion: 2
-        x: 1680
-        y: 0
-        width: 280
-        height: 179
+        x: 63
+        y: 181
+        width: 59
+        height: 21
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.118644, y: 0.619048}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 765f5cd967f8fc047b435910430e10e0
-      internalID: 1861240306
+      spriteID: 2876291f12eb2ee42807086070dc5676
+      internalID: 1912899038
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_left_walk07
+      name: Worker_walk_02_14
       rect:
         serializedVersion: 2
-        x: 1960
-        y: 0
-        width: 280
-        height: 179
+        x: 515
+        y: 160
+        width: 57
+        height: 19
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.070175, y: 0.684211}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6c6ad83f9032c98489114b36dcf7e53f
-      internalID: 459761450
+      spriteID: 45c507d5d0dede541b8f65b4987b84ca
+      internalID: 119593789
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_left_walk08
+      name: Worker_walk_02_15
       rect:
         serializedVersion: 2
-        x: 2240
-        y: 0
-        width: 280
-        height: 179
+        x: 243
+        y: 139
+        width: 56
+        height: 18
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.053571, y: 0.722222}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a4ae503d3ba874b4bafd32d89363e144
-      internalID: 1581792423
+      spriteID: 8bc3b7f0ee4fc3d45892010107efcf1a
+      internalID: 1140075919
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_left_walk09
+      name: Worker_walk_03_00
       rect:
         serializedVersion: 2
-        x: 2520
-        y: 0
-        width: 280
-        height: 179
+        x: 2
+        y: 65
+        width: 57
+        height: 16
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.087719, y: 0.8125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e9498ce4900258041803732d2ea1d902
-      internalID: 2114351672
+      spriteID: d5db356b4966f6742ab9746477c85f30
+      internalID: -1105626088
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_left_walk10
+      name: Worker_walk_03_01
       rect:
         serializedVersion: 2
-        x: 2800
-        y: 0
-        width: 280
-        height: 179
+        x: 184
+        y: 101
+        width: 57
+        height: 17
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.087719, y: 0.764706}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 098139e7a8ce95245a71bfc4d76d887e
-      internalID: -271237194
+      spriteID: 980b156f07dbf614fbe63ff4341449f0
+      internalID: 133749797
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_left_walk11
+      name: Worker_walk_03_02
       rect:
         serializedVersion: 2
-        x: 3080
-        y: 0
-        width: 280
-        height: 179
+        x: 124
+        y: 181
+        width: 58
+        height: 21
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.103448, y: 0.619048}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c2c8caf62937f92448eb0916c25600e9
-      internalID: -1295379450
+      spriteID: 6607607174425eb4996bec64c946fe1a
+      internalID: -1970857152
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Worker_Shadow_front_left_idle
+      name: Worker_walk_03_03
       rect:
         serializedVersion: 2
-        x: 3360
-        y: 0
-        width: 280
-        height: 179
+        x: 304
+        y: 231
+        width: 58
+        height: 23
       alignment: 9
-      pivot: {x: 0.332, y: 0.25643}
+      pivot: {x: 0.103448, y: 0.565217}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4a9b0f1b58749e14ba3cad2c0f4cb785
-      internalID: 1663237582
+      spriteID: 1ceae07a8970e874ca8d8f66ead867f8
+      internalID: -1855502857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_03_04
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 231
+        width: 56
+        height: 23
+      alignment: 9
+      pivot: {x: 0.071429, y: 0.565217}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c0355a95393ce34ebe99a7a75bfd058
+      internalID: -231565255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_03_05
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 204
+        width: 55
+        height: 22
+      alignment: 9
+      pivot: {x: 0.054545, y: 0.590909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdee86b9497df744f8ff7ea570cb5394
+      internalID: -640944509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_03_06
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 159
+        width: 53
+        height: 20
+      alignment: 9
+      pivot: {x: 0.037736, y: 0.65}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69ec4a3f5e1a09d4e891f651f6f14d0d
+      internalID: -1233826670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_03_07
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 139
+        width: 55
+        height: 18
+      alignment: 9
+      pivot: {x: 0.054545, y: 0.722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e0afc3c6e5a28a40ba608d63b8ab498
+      internalID: -1229161599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_03_08
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 65
+        width: 56
+        height: 16
+      alignment: 9
+      pivot: {x: 0.071429, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d29bab27837bf94abd96a818d4a1acb
+      internalID: 1366655981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_03_09
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 139
+        width: 58
+        height: 18
+      alignment: 9
+      pivot: {x: 0.103448, y: 0.722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d5ef20040792c54ba861e8e2357430f
+      internalID: 390457481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_03_10
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 204
+        width: 58
+        height: 22
+      alignment: 9
+      pivot: {x: 0.103448, y: 0.590909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2438177a694b11d4da0ad9e6c5dcfca8
+      internalID: 1088802785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_03_11
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 230
+        width: 57
+        height: 24
+      alignment: 9
+      pivot: {x: 0.105263, y: 0.541667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80b9a09f7587fba4382f8b9a21f10d63
+      internalID: -399019166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_03_12
+      rect:
+        serializedVersion: 2
+        x: 179
+        y: 230
+        width: 57
+        height: 24
+      alignment: 9
+      pivot: {x: 0.105263, y: 0.541667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 188ec9894369e5a4caedd1d693562989
+      internalID: 1590373004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_03_13
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 204
+        width: 56
+        height: 22
+      alignment: 9
+      pivot: {x: 0.089286, y: 0.590909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a56e94e76bd3c4741883c508d819dd81
+      internalID: -83580068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_03_14
+      rect:
+        serializedVersion: 2
+        x: 906
+        y: 182
+        width: 56
+        height: 20
+      alignment: 9
+      pivot: {x: 0.089286, y: 0.65}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 586a58779b57a9340b93c3488a9789e0
+      internalID: 372253600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_03_15
+      rect:
+        serializedVersion: 2
+        x: 301
+        y: 139
+        width: 56
+        height: 18
+      alignment: 9
+      pivot: {x: 0.089286, y: 0.722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44e362a0a75b36b438dbb92f248ad84d
+      internalID: 150301811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_04_00
+      rect:
+        serializedVersion: 2
+        x: 526
+        y: 66
+        width: 55
+        height: 15
+      alignment: 9
+      pivot: {x: 0.090909, y: 0.866667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef4a912b88b2f4440aa034f39e72aabf
+      internalID: 293677655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_04_01
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 139
+        width: 55
+        height: 18
+      alignment: 9
+      pivot: {x: 0.072727, y: 0.722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a83455408a5c6614ab28840bbff39c8f
+      internalID: -1706516029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_04_02
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 205
+        width: 61
+        height: 21
+      alignment: 9
+      pivot: {x: 0.163934, y: 0.619048}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a95f633536a3a744baef1872c7a93986
+      internalID: -2127319390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_04_03
+      rect:
+        serializedVersion: 2
+        x: 785
+        y: 232
+        width: 64
+        height: 22
+      alignment: 9
+      pivot: {x: 0.203125, y: 0.590909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6583a4010ce5b0d4b996bbd461b9c0f0
+      internalID: 1624014703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_04_04
+      rect:
+        serializedVersion: 2
+        x: 652
+        y: 232
+        width: 65
+        height: 22
+      alignment: 9
+      pivot: {x: 0.215385, y: 0.590909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2de37f905f96604d9c9c851fc7429e4
+      internalID: -1750445832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_04_05
+      rect:
+        serializedVersion: 2
+        x: 915
+        y: 205
+        width: 61
+        height: 21
+      alignment: 9
+      pivot: {x: 0.180328, y: 0.619048}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37ace63dc6d179d40856cc264f144ef6
+      internalID: 317758855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_04_06
+      rect:
+        serializedVersion: 2
+        x: 455
+        y: 160
+        width: 58
+        height: 19
+      alignment: 9
+      pivot: {x: 0.137931, y: 0.684211}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b10e685bc10a53a4c9f6ed316c3fd5ba
+      internalID: 1519104761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_04_07
+      rect:
+        serializedVersion: 2
+        x: 531
+        y: 139
+        width: 55
+        height: 18
+      alignment: 9
+      pivot: {x: 0.090909, y: 0.722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a2b6add5900d0b42956a48c0b7a657e
+      internalID: 533098233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_04_08
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 65
+        width: 52
+        height: 16
+      alignment: 9
+      pivot: {x: 0.038462, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa756ec5660799c4ca467d4a193167a3
+      internalID: -455097623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_04_09
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 66
+        width: 60
+        height: 15
+      alignment: 9
+      pivot: {x: 0.166667, y: 0.866667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e3169ff2bf81b8468d8d701d572d804
+      internalID: -513526944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_04_10
+      rect:
+        serializedVersion: 2
+        x: 825
+        y: 161
+        width: 66
+        height: 18
+      alignment: 9
+      pivot: {x: 0.242424, y: 0.722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 412b642cd4b2ae74eb7ce49a7f71902c
+      internalID: -1281448840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_04_11
+      rect:
+        serializedVersion: 2
+        x: 593
+        y: 182
+        width: 67
+        height: 20
+      alignment: 9
+      pivot: {x: 0.253731, y: 0.65}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ba4b9de35d60af419b6f84e85b861dc
+      internalID: -549215027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_04_12
+      rect:
+        serializedVersion: 2
+        x: 314
+        y: 182
+        width: 68
+        height: 20
+      alignment: 9
+      pivot: {x: 0.264706, y: 0.65}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56aa9d69235d417439b4d7212fda4f73
+      internalID: 1658768870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_04_13
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 160
+        width: 65
+        height: 19
+      alignment: 9
+      pivot: {x: 0.230769, y: 0.684211}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64a4757384f553642a7e4e5e893c1504
+      internalID: -2097416668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_04_14
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 120
+        width: 60
+        height: 17
+      alignment: 9
+      pivot: {x: 0.183333, y: 0.764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe9ba4f994360de43877d9460eef0837
+      internalID: 822723981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_04_15
+      rect:
+        serializedVersion: 2
+        x: 839
+        y: 83
+        width: 58
+        height: 16
+      alignment: 9
+      pivot: {x: 0.137931, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4611fb9b493870b41b64047998bb6968
+      internalID: 1290602868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_05_00
+      rect:
+        serializedVersion: 2
+        x: 475
+        y: 101
+        width: 54
+        height: 17
+      alignment: 9
+      pivot: {x: 0.074074, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f82b8885422d90a4480c62feda6c55b2
+      internalID: 1842861470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_05_01
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 83
+        width: 58
+        height: 16
+      alignment: 9
+      pivot: {x: 0.137931, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7bf6ff60a49496143a1312e71398cc10
+      internalID: 374378215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_05_02
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 83
+        width: 67
+        height: 16
+      alignment: 9
+      pivot: {x: 0.253731, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d9379fa4b3d95e4b8552cac7b5ba540
+      internalID: -861680629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_05_03
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 102
+        width: 70
+        height: 16
+      alignment: 9
+      pivot: {x: 0.285714, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fab1c6429ecc94f428749232407897f8
+      internalID: 661829252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_05_04
+      rect:
+        serializedVersion: 2
+        x: 531
+        y: 102
+        width: 71
+        height: 16
+      alignment: 9
+      pivot: {x: 0.295775, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 758a0d11b54c0f34aa5b758f88b0c6b4
+      internalID: -839987942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_05_05
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 83
+        width: 67
+        height: 16
+      alignment: 9
+      pivot: {x: 0.268657, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a15f3bcfa26e6f4cbc8afc8b8fc6a50
+      internalID: 956635000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_05_06
+      rect:
+        serializedVersion: 2
+        x: 342
+        y: 83
+        width: 62
+        height: 16
+      alignment: 9
+      pivot: {x: 0.209677, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e9e02205c6d5de459f0a3aed83c8af7
+      internalID: -1618038028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_05_07
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 83
+        width: 58
+        height: 16
+      alignment: 9
+      pivot: {x: 0.155172, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 929e13d588fe08a4fb5c8bebe6c13fe3
+      internalID: 49864416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_05_08
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 65
+        width: 52
+        height: 16
+      alignment: 9
+      pivot: {x: 0.057692, y: 0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 359eda346de9908479cb00d7d285e47c
+      internalID: 783077535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_05_09
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 101
+        width: 59
+        height: 17
+      alignment: 9
+      pivot: {x: 0.152542, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8fa2854a6c49f94da5b7609afb45b01
+      internalID: -2083193779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_05_10
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 120
+        width: 68
+        height: 17
+      alignment: 9
+      pivot: {x: 0.264706, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6477bc364c4f2e24c98961bdee551062
+      internalID: -1967535320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_05_11
+      rect:
+        serializedVersion: 2
+        x: 903
+        y: 140
+        width: 71
+        height: 17
+      alignment: 9
+      pivot: {x: 0.295775, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9112650ce0b7192418c2904fd922dd87
+      internalID: 1337207915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_05_12
+      rect:
+        serializedVersion: 2
+        x: 604
+        y: 102
+        width: 71
+        height: 16
+      alignment: 9
+      pivot: {x: 0.295775, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48cfab8f53d5aef40806649e441719bd
+      internalID: 947003117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_05_13
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 83
+        width: 66
+        height: 16
+      alignment: 9
+      pivot: {x: 0.257576, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9708b62b7206ba646ad8e695a90b7660
+      internalID: -1274851690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_05_14
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 83
+        width: 62
+        height: 16
+      alignment: 9
+      pivot: {x: 0.209677, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a77c26a947d08646a972ab42c20c58b
+      internalID: 194477229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_05_15
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 101
+        width: 57
+        height: 17
+      alignment: 9
+      pivot: {x: 0.140351, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d61bde1a77fb67c4a8514d6e4cdd1959
+      internalID: -1980515528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_06_00
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 65
+        width: 53
+        height: 16
+      alignment: 9
+      pivot: {x: 0.056604, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5edf59f5fdfbf154193aee738750d54c
+      internalID: 1772399347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_06_01
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 101
+        width: 58
+        height: 17
+      alignment: 9
+      pivot: {x: 0.137931, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c725e39b271aae41a734b22566c7597
+      internalID: 519823270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_06_02
+      rect:
+        serializedVersion: 2
+        x: 893
+        y: 161
+        width: 65
+        height: 18
+      alignment: 9
+      pivot: {x: 0.230769, y: 0.777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 815a10c07b9bfff42b347fbb43fb3cb2
+      internalID: 1551292681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_06_03
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 182
+        width: 68
+        height: 20
+      alignment: 9
+      pivot: {x: 0.264706, y: 0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7e1ee44d749bd9439f9d292bb48b780
+      internalID: 411802714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_06_04
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 182
+        width: 68
+        height: 20
+      alignment: 9
+      pivot: {x: 0.264706, y: 0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5441e51be08fd424e9dc2e65b1d6ca51
+      internalID: -1098681182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_06_05
+      rect:
+        serializedVersion: 2
+        x: 662
+        y: 182
+        width: 66
+        height: 20
+      alignment: 9
+      pivot: {x: 0.242424, y: 0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1484b9dfe9af70741af5840650c9597c
+      internalID: -568896741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_06_06
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 120
+        width: 62
+        height: 17
+      alignment: 9
+      pivot: {x: 0.193548, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6155b570cef5dc948a948ef0cabf4179
+      internalID: 290286550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_06_07
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 83
+        width: 59
+        height: 16
+      alignment: 9
+      pivot: {x: 0.152542, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b51d030426482e2409c7bae82777ca9a
+      internalID: -1855776953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_06_08
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 139
+        width: 55
+        height: 18
+      alignment: 9
+      pivot: {x: 0.090909, y: 0.777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45b4c9daafd09364f8485e9e1d584c6e
+      internalID: 909547588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_06_09
+      rect:
+        serializedVersion: 2
+        x: 964
+        y: 182
+        width: 55
+        height: 20
+      alignment: 9
+      pivot: {x: 0.072727, y: 0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f15bfe1fa17b6f449b99041907e8523
+      internalID: 905792696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_06_10
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 205
+        width: 62
+        height: 21
+      alignment: 9
+      pivot: {x: 0.177419, y: 0.714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: adfddddf90d6480489b5ad1c408adba1
+      internalID: -859121633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_06_11
+      rect:
+        serializedVersion: 2
+        x: 530
+        y: 205
+        width: 64
+        height: 21
+      alignment: 9
+      pivot: {x: 0.203125, y: 0.666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55198b0bf65048d4888c5b1ad9fc04bb
+      internalID: -151108149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_06_12
+      rect:
+        serializedVersion: 2
+        x: 596
+        y: 205
+        width: 63
+        height: 21
+      alignment: 9
+      pivot: {x: 0.206349, y: 0.666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f6a381c0ff13904381130eae29eadeb
+      internalID: -647964234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_06_13
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 204
+        width: 61
+        height: 22
+      alignment: 9
+      pivot: {x: 0.180328, y: 0.636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82d8b3e4734eba2449c5601bd1bde9ee
+      internalID: 19487590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_06_14
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 181
+        width: 58
+        height: 21
+      alignment: 9
+      pivot: {x: 0.137931, y: 0.666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58b1593d777d33f46bfa8ab3fd61a9b0
+      internalID: -1133496137
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_06_15
+      rect:
+        serializedVersion: 2
+        x: 645
+        y: 139
+        width: 54
+        height: 18
+      alignment: 9
+      pivot: {x: 0.074074, y: 0.777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 479fe685654f4a2448e657808446daa3
+      internalID: 957900414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_07_00
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 139
+        width: 54
+        height: 18
+      alignment: 9
+      pivot: {x: 0.055556, y: 0.833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01adf892534ba88438a7bd062c288aaf
+      internalID: -52367112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_07_01
+      rect:
+        serializedVersion: 2
+        x: 730
+        y: 182
+        width: 57
+        height: 20
+      alignment: 9
+      pivot: {x: 0.105263, y: 0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ede7fabad794a374f95ee49e6dd8deef
+      internalID: 1231490998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_07_02
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 204
+        width: 57
+        height: 22
+      alignment: 9
+      pivot: {x: 0.105263, y: 0.681818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5fe788cef7da1e64cbc16d99de9e8d8a
+      internalID: -684932113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_07_03
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 229
+        width: 57
+        height: 25
+      alignment: 9
+      pivot: {x: 0.105263, y: 0.64}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0ce0da466998034c9bbb4b4143a47fb
+      internalID: -189813992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_07_04
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 228
+        width: 57
+        height: 26
+      alignment: 9
+      pivot: {x: 0.105263, y: 0.653846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04f39e82740c53d46a906a46b822827c
+      internalID: -1267954606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_07_05
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 231
+        width: 57
+        height: 23
+      alignment: 9
+      pivot: {x: 0.105263, y: 0.652174}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7462f2f3ce18ed4dbc215204fbb5686
+      internalID: 83058249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_07_06
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 204
+        width: 56
+        height: 22
+      alignment: 9
+      pivot: {x: 0.089286, y: 0.681818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4ad71182cb89874982b6d8d2c9951b8
+      internalID: -1940932991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_07_07
+      rect:
+        serializedVersion: 2
+        x: 574
+        y: 160
+        width: 56
+        height: 19
+      alignment: 9
+      pivot: {x: 0.089286, y: 0.789474}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 649bba23df40edc4d94213bd3911a239
+      internalID: -1827723823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_07_08
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 139
+        width: 56
+        height: 18
+      alignment: 9
+      pivot: {x: 0.089286, y: 0.833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8da8291de5f99a54d8c8fd59e9653532
+      internalID: -1653203303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_07_09
+      rect:
+        serializedVersion: 2
+        x: 789
+        y: 182
+        width: 57
+        height: 20
+      alignment: 9
+      pivot: {x: 0.087719, y: 0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32f83e1d0e07b844c8c2e43202d690e3
+      internalID: -1698514261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_07_10
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 204
+        width: 58
+        height: 22
+      alignment: 9
+      pivot: {x: 0.103448, y: 0.681818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8247d11b4de613d4292af912111bd23d
+      internalID: -258167625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_07_11
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 231
+        width: 57
+        height: 23
+      alignment: 9
+      pivot: {x: 0.087719, y: 0.652174}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d2436b82fe762643836b4282d48336e
+      internalID: 589703794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_07_12
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 231
+        width: 55
+        height: 23
+      alignment: 9
+      pivot: {x: 0.072727, y: 0.652174}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8aefb9542c457534bae8bb85e20bd90f
+      internalID: 1937436923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_07_13
+      rect:
+        serializedVersion: 2
+        x: 597
+        y: 231
+        width: 53
+        height: 23
+      alignment: 9
+      pivot: {x: 0.037736, y: 0.652174}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f351ccf2db4e8fd49bd8beb5568912d3
+      internalID: -1784797914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_07_14
+      rect:
+        serializedVersion: 2
+        x: 475
+        y: 204
+        width: 53
+        height: 22
+      alignment: 9
+      pivot: {x: 0.037736, y: 0.681818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac03767f6fd1e1a45a60fa896acdb607
+      internalID: 1790557611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_walk_07_15
+      rect:
+        serializedVersion: 2
+        x: 632
+        y: 160
+        width: 54
+        height: 19
+      alignment: 9
+      pivot: {x: 0.055556, y: 0.789474}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e780319806c86334ca57d48d6d1db64e
+      internalID: -1583658324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_idle_00_00
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 101
+        width: 57
+        height: 17
+      alignment: 9
+      pivot: {x: 0.052632, y: 0.882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 775bbdcf9e507754c8ac06ae6daaec16
+      internalID: -974221016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_idle_01_00
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 101
+        width: 55
+        height: 17
+      alignment: 9
+      pivot: {x: 0, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8b7fc61faf5d3b42bbcb8400605bce9
+      internalID: 700036234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_idle_02_00
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 139
+        width: 57
+        height: 18
+      alignment: 9
+      pivot: {x: 0.052632, y: 0.722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74b70a26b30853341a2126cedb25088e
+      internalID: -448980176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_idle_03_00
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 139
+        width: 59
+        height: 18
+      alignment: 9
+      pivot: {x: 0.101695, y: 0.722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4c209389c7ab9b4daf412ae65cbe8ad
+      internalID: -894661524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_idle_04_00
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 161
+        width: 61
+        height: 18
+      alignment: 9
+      pivot: {x: 0.163934, y: 0.722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16f474adb11f3b14c91ee7c60384853e
+      internalID: 1754948298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_idle_05_00
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 120
+        width: 60
+        height: 17
+      alignment: 9
+      pivot: {x: 0.15, y: 0.823529}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8675d6acfee57e24c92c9530cfb9c592
+      internalID: -1781551545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_idle_06_00
+      rect:
+        serializedVersion: 2
+        x: 470
+        y: 83
+        width: 61
+        height: 16
+      alignment: 9
+      pivot: {x: 0.163934, y: 0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 548b241b02fafa14a9a4e0c944d30233
+      internalID: -1386151537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Worker_idle_07_00
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 66
+        width: 58
+        height: 15
+      alignment: 9
+      pivot: {x: 0.103448, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f043c49a7872e6345ae956cdc57d6913
+      internalID: -1002411583
       vertices: []
       indices: 
       edges: []
@@ -1896,58 +3744,142 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Worker_Shadow_back_idle: 707521236
-      Worker_Shadow_back_left_idle: -1086964532
-      Worker_Shadow_back_left_walk00: 454306755
-      Worker_Shadow_back_left_walk01: 1516226119
-      Worker_Shadow_back_left_walk02: -740437859
-      Worker_Shadow_back_left_walk03: -314557388
-      Worker_Shadow_back_left_walk04: 1494885448
-      Worker_Shadow_back_left_walk05: 566516639
-      Worker_Shadow_back_left_walk06: 145096030
-      Worker_Shadow_back_left_walk07: 577645082
-      Worker_Shadow_back_left_walk08: 1814653168
-      Worker_Shadow_back_left_walk09: -1059467656
-      Worker_Shadow_back_left_walk10: 1359002162
-      Worker_Shadow_back_left_walk11: 43441345
-      Worker_Shadow_back_walk00: 1694921884
-      Worker_Shadow_back_walk01: 423634288
-      Worker_Shadow_back_walk02: 844156914
-      Worker_Shadow_back_walk03: 310423474
-      Worker_Shadow_back_walk04: -1854463322
-      Worker_Shadow_back_walk05: -1357861204
-      Worker_Shadow_back_walk06: 1577767078
-      Worker_Shadow_back_walk07: 582884774
-      Worker_Shadow_back_walk08: -160410773
-      Worker_Shadow_back_walk09: -756168137
-      Worker_Shadow_back_walk10: -2020903095
-      Worker_Shadow_back_walk11: -334751465
-      Worker_Shadow_front_idle: 1498014163
-      Worker_Shadow_front_left_idle: 1663237582
-      Worker_Shadow_front_left_walk00: -260438468
-      Worker_Shadow_front_left_walk01: -1901207418
-      Worker_Shadow_front_left_walk02: 1650894575
-      Worker_Shadow_front_left_walk03: 1528059364
-      Worker_Shadow_front_left_walk04: -273142304
-      Worker_Shadow_front_left_walk05: -2005718986
-      Worker_Shadow_front_left_walk06: 1861240306
-      Worker_Shadow_front_left_walk07: 459761450
-      Worker_Shadow_front_left_walk08: 1581792423
-      Worker_Shadow_front_left_walk09: 2114351672
-      Worker_Shadow_front_left_walk10: -271237194
-      Worker_Shadow_front_left_walk11: -1295379450
-      Worker_Shadow_front_walk00: -309064545
-      Worker_Shadow_front_walk01: -1765052449
-      Worker_Shadow_front_walk02: 1444035462
-      Worker_Shadow_front_walk03: 1391895608
-      Worker_Shadow_front_walk04: -1910575989
-      Worker_Shadow_front_walk05: -1068036753
-      Worker_Shadow_front_walk06: -1664893185
-      Worker_Shadow_front_walk07: 689905835
-      Worker_Shadow_front_walk08: 907821638
-      Worker_Shadow_front_walk09: 578798598
-      Worker_Shadow_front_walk10: 740678986
-      Worker_Shadow_front_walk11: -1983147823
+      Worker_idle_00_00: -974221016
+      Worker_idle_01_00: 700036234
+      Worker_idle_02_00: -448980176
+      Worker_idle_03_00: -894661524
+      Worker_idle_04_00: 1754948298
+      Worker_idle_05_00: -1781551545
+      Worker_idle_06_00: -1386151537
+      Worker_idle_07_00: -1002411583
+      Worker_walk_00_00: -832047505
+      Worker_walk_00_01: -2021342501
+      Worker_walk_00_02: -856088820
+      Worker_walk_00_03: 1266041929
+      Worker_walk_00_04: 1909112560
+      Worker_walk_00_05: -2133108106
+      Worker_walk_00_06: -1812771432
+      Worker_walk_00_07: 890410915
+      Worker_walk_00_08: 122900548
+      Worker_walk_00_09: 2105435078
+      Worker_walk_00_10: 1627206306
+      Worker_walk_00_11: 1788732809
+      Worker_walk_00_12: -108375199
+      Worker_walk_00_13: 1619585963
+      Worker_walk_00_14: 393310982
+      Worker_walk_00_15: -1770458229
+      Worker_walk_01_00: 1256682755
+      Worker_walk_01_01: 1847946722
+      Worker_walk_01_02: -1586408246
+      Worker_walk_01_03: 116801531
+      Worker_walk_01_04: -1193781156
+      Worker_walk_01_05: 2072157444
+      Worker_walk_01_06: -39856512
+      Worker_walk_01_07: 1964544368
+      Worker_walk_01_08: 535609292
+      Worker_walk_01_09: -1778937013
+      Worker_walk_01_10: 591085768
+      Worker_walk_01_11: 888922690
+      Worker_walk_01_12: -840258097
+      Worker_walk_01_13: -1881855383
+      Worker_walk_01_14: 2117189452
+      Worker_walk_01_15: 590687525
+      Worker_walk_02_00: 1439718717
+      Worker_walk_02_01: -1283802053
+      Worker_walk_02_02: -1241672046
+      Worker_walk_02_03: -1873612734
+      Worker_walk_02_04: -771191084
+      Worker_walk_02_05: 1348921606
+      Worker_walk_02_06: 1428163538
+      Worker_walk_02_07: 653322201
+      Worker_walk_02_08: 1440709105
+      Worker_walk_02_09: 1249797636
+      Worker_walk_02_10: -95882518
+      Worker_walk_02_11: -1962078098
+      Worker_walk_02_12: -2042081522
+      Worker_walk_02_13: 1912899038
+      Worker_walk_02_14: 119593789
+      Worker_walk_02_15: 1140075919
+      Worker_walk_03_00: -1105626088
+      Worker_walk_03_01: 133749797
+      Worker_walk_03_02: -1970857152
+      Worker_walk_03_03: -1855502857
+      Worker_walk_03_04: -231565255
+      Worker_walk_03_05: -640944509
+      Worker_walk_03_06: -1233826670
+      Worker_walk_03_07: -1229161599
+      Worker_walk_03_08: 1366655981
+      Worker_walk_03_09: 390457481
+      Worker_walk_03_10: 1088802785
+      Worker_walk_03_11: -399019166
+      Worker_walk_03_12: 1590373004
+      Worker_walk_03_13: -83580068
+      Worker_walk_03_14: 372253600
+      Worker_walk_03_15: 150301811
+      Worker_walk_04_00: 293677655
+      Worker_walk_04_01: -1706516029
+      Worker_walk_04_02: -2127319390
+      Worker_walk_04_03: 1624014703
+      Worker_walk_04_04: -1750445832
+      Worker_walk_04_05: 317758855
+      Worker_walk_04_06: 1519104761
+      Worker_walk_04_07: 533098233
+      Worker_walk_04_08: -455097623
+      Worker_walk_04_09: -513526944
+      Worker_walk_04_10: -1281448840
+      Worker_walk_04_11: -549215027
+      Worker_walk_04_12: 1658768870
+      Worker_walk_04_13: -2097416668
+      Worker_walk_04_14: 822723981
+      Worker_walk_04_15: 1290602868
+      Worker_walk_05_00: 1842861470
+      Worker_walk_05_01: 374378215
+      Worker_walk_05_02: -861680629
+      Worker_walk_05_03: 661829252
+      Worker_walk_05_04: -839987942
+      Worker_walk_05_05: 956635000
+      Worker_walk_05_06: -1618038028
+      Worker_walk_05_07: 49864416
+      Worker_walk_05_08: 783077535
+      Worker_walk_05_09: -2083193779
+      Worker_walk_05_10: -1967535320
+      Worker_walk_05_11: 1337207915
+      Worker_walk_05_12: 947003117
+      Worker_walk_05_13: -1274851690
+      Worker_walk_05_14: 194477229
+      Worker_walk_05_15: -1980515528
+      Worker_walk_06_00: 1772399347
+      Worker_walk_06_01: 519823270
+      Worker_walk_06_02: 1551292681
+      Worker_walk_06_03: 411802714
+      Worker_walk_06_04: -1098681182
+      Worker_walk_06_05: -568896741
+      Worker_walk_06_06: 290286550
+      Worker_walk_06_07: -1855776953
+      Worker_walk_06_08: 909547588
+      Worker_walk_06_09: 905792696
+      Worker_walk_06_10: -859121633
+      Worker_walk_06_11: -151108149
+      Worker_walk_06_12: -647964234
+      Worker_walk_06_13: 19487590
+      Worker_walk_06_14: -1133496137
+      Worker_walk_06_15: 957900414
+      Worker_walk_07_00: -52367112
+      Worker_walk_07_01: 1231490998
+      Worker_walk_07_02: -684932113
+      Worker_walk_07_03: -189813992
+      Worker_walk_07_04: -1267954606
+      Worker_walk_07_05: 83058249
+      Worker_walk_07_06: -1940932991
+      Worker_walk_07_07: -1827723823
+      Worker_walk_07_08: -1653203303
+      Worker_walk_07_09: -1698514261
+      Worker_walk_07_10: -258167625
+      Worker_walk_07_11: 589703794
+      Worker_walk_07_12: 1937436923
+      Worker_walk_07_13: -1784797914
+      Worker_walk_07_14: 1790557611
+      Worker_walk_07_15: -1583658324
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

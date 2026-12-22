@@ -24,6 +24,7 @@ public sealed partial class SpeedBoostEffect : MonoBehaviour
 
     public bool IsPlaying => remaining > 0f;
     public float Remaining => remaining;
+    public float Fraction => duration > 0f ? remaining / duration : 0f;
 
     private const float PopOut = 0.25f;
     private const float LastSeconds = 3f;

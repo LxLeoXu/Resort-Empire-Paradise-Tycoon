@@ -35,9 +35,11 @@ Hotové APK sú v [Releases](https://github.com/LxLeoXu/Resort-Empire-Paradise-T
 | `Assets/Scripts` | kód hry: `Buildings`, `People`, `Waves`, `UI`, `Island`, `Persistence` (ukladanie hry), `Tutorial`, `Audio`, `Resources` |
 | `Assets/Prefabs` | budovy, ostrov, lode, postavy, horná lišta a okná (`Panels`) |
 | `Assets/Art` | grafika ostrova, budov, postáv, lodí, efektov a UI |
+| `Assets/Audio` | hudba hry (`Music_WarmSea.ogg`, vygenerovaná v ElevenLabs), prehráva ju `Resources/GameAudio.prefab` |
 | `Assets/Shaders` | voda, vlny pri pobreží, vietor a žiara |
 | `Assets/Data` | vlny hostí (`PrototypeWaves.asset`) a VIP hostia |
 | `Assets/Localization` | texty hry (`GameTexts`), zatiaľ len angličtina |
+| `Docs` | [štýlový list obrazoviek](Docs/style_sheet.png): písmo, farby, tlačidlá a okná |
 
 ## Práca s vetvami
 
@@ -62,7 +64,7 @@ Hotové APK sú v [Releases](https://github.com/LxLeoXu/Resort-Empire-Paradise-T
 1. Preneste vytvorený APK súbor do telefónu s Androidom.
 2. Otvorte APK súbor.
 3. V prípade potreby povoľte inštaláciu aplikácií z daného zdroja.
-4. Nainštalujte a spustite aplikáciu **Paradise Tycoon2D**.
+4. Nainštalujte a spustite aplikáciu **Paradise Tycoon**.
 5. Overte, či sa hra otvorí na ostrove s oknom dennej odmeny. Pri prvej hre po jeho zatvorení začne tutoriál.
 
 Ak inštalácia zlyhá, najprv odinštalujte starú verziu. Android nedovolí nainštalovať APK s nižším Bundle Version Code ani APK zostavené na inom počítači (má iný podpis). Odinštalovanie zmaže aj uloženú hru.

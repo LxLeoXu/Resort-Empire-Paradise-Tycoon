@@ -30,6 +30,9 @@ public sealed class NoWorkerMarker : MonoBehaviour
 
     public Vector3 BadgePosition => marker != null ? marker.position : transform.position;
 
+    /// <summary>Middle of the badge without its bobbing.</summary>
+    public Vector3 BadgeRestPosition => marker != null ? marker.parent.TransformPoint(restPosition) : transform.position;
+
     private void Awake()
     {
         service = GetComponent<BuildingService>();
@@ -84,7 +87,7 @@ public sealed class NoWorkerMarker : MonoBehaviour
             recoveringText.gameObject.SetActive(recovering);
 
             if (recovering)
-                recoveringText.text = GameText.Get("building_recovering", "RECOVERING");
+                recoveringText.text = GameText.Get("building_recovering", "Recovering");
         }
     }
 

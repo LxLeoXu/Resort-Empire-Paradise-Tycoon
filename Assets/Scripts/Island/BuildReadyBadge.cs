@@ -51,7 +51,7 @@ public class BuildReadyBadge : MonoBehaviour
         chipImage.type = Image.Type.Sliced;
         chipImage.pixelsPerUnitMultiplier = chipSprite.border.y > 0f ? chipSprite.border.y / (h * 0.5f) * (100f / chipSprite.pixelsPerUnit) : 1f;
         chip = chipImage.rectTransform;
-        chip.anchoredPosition = new Vector2(0f, -(size * 0.5f + h * 0.5f - size * 0.08f));
+        chip.anchoredPosition = new Vector2(0f, -(size * 0.5f + h * 0.5f + size * 0.04f));
         var row = chip.gameObject.AddComponent<HorizontalLayoutGroup>();
         row.padding = new RectOffset(Mathf.RoundToInt(h * 0.18f), Mathf.RoundToInt(h * 0.36f), 0, 0);
         row.spacing = Mathf.Round(h * 0.12f);

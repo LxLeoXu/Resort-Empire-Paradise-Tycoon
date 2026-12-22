@@ -182,7 +182,10 @@ public sealed partial class WorkerRoster : MonoBehaviour, IGameSaveParticipant
         Changed?.Invoke();
 
         if (previousBuilding != null)
+        {
+            GameAudio.Play(GameSound.WorkerMove);
             WorkerMoved?.Invoke(worker, previousBuilding, building);
+        }
 
         return true;
     }
@@ -271,6 +274,7 @@ public sealed partial class WorkerRoster : MonoBehaviour, IGameSaveParticipant
 
     internal void CompleteHire()
     {
+        GameAudio.Play(GameSound.Hire);
         ResourceManager.Instance.AddResource(ResourceType.ResortValue, hireResortValue);
         GamePersistence.Instance?.SaveNow();
     }

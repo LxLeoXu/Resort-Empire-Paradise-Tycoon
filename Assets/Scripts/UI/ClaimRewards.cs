@@ -14,15 +14,9 @@ public partial class ClaimRewards : MonoBehaviour
     [Tooltip("Sem pretiahni celé okno S4 (aby sa po Claim zatvorilo)")]
     [SerializeField] private GameObject s4Root;
 
-    private VipGuestController vipOwner;
-    public bool IsVipResult => vipOwner != null;
-    public void BindVipResult(VipGuestController owner) { vipOwner = owner; RefreshButton(); }
-    public static ClaimRewards FindOrdinaryClaim()
-    {
-        foreach (var claim in FindObjectsByType<ClaimRewards>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            if (!claim.IsVipResult) return claim;
-        return null;
-    }
+    public static ClaimRewards FindOrdinaryClaim() =>
+        FindFirstObjectByType<ClaimRewards>(FindObjectsInactive.Include);
+
     public bool HasPendingFirstFiveStarBonus => HasPendingReward && pendingRewards.firstFiveStarBonus;
     private WaveRewardsData pendingRewards;
     private bool rewardPrepared = false;
@@ -185,6 +179,7 @@ public partial class ClaimRewards : MonoBehaviour
         }
         Debug.Log($"[CLAIM] +{credit.coins} Coins, +{credit.energy} Energy, +{credit.resortValue} Resort Value, " +
             $"+{credit.materials} Materials, +{credit.gems} Gems. Materials: {manager.GetResource(ResourceType.Materials)}");
+        GameAudio.Play(GameSound.Claim);
         OnClaimed?.Invoke();
 
         // 1. ZAVRIEME OKNO S4
