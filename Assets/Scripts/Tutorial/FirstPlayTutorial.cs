@@ -10,7 +10,7 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
 {
-    public enum Step { Idle, Welcome, Needs, PickWorker, DropWorker, CloseStaff, Serve, Claim, Upgrade, Finished }
+    public enum Step { Idle, Welcome, Needs, PickWorker, DropWorker, CloseStaff, Serve, Claim, Upgrade, Currencies, Growth, Finished }
     public enum Progress { NotStarted, Running, Completed, Skipped }
     private enum TextArg { None, Need, Building }
 
@@ -21,21 +21,39 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
         public bool moveDone;
     }
 
+    // Kam smie bublina: Below = radšej pod cieľ, Under = iba pod okno, ktoré je skoro cez celú výšku, Beside = iba vedľa tlačidla.
+    private enum Place { Auto, Below, Under, Beside }
+
     private struct Target
     {
         public RectTransform hole;
         public RectTransform point;
+        public RectTransform avoid; // bublina to nemá zakryť, hoci to nie je zvýraznené
         public Transform context;
         public string key;
         public TextArg arg;
         public NeedType need;
         public int dot;
         public bool banner;
-        public bool below;
+        public float tapSide; // kam na šírku tlačidla ukazuje prst (-0.5 až 0.5), aby ruka nezakryla nápis ani cenu; 0 = samo
+        public Place place;
+        public List<RectTransform> pills;
+        public bool Card => pills != null;
+    }
+
+    [Serializable]
+    private struct CurrencyColumn
+    {
+        public ResourceType type;
+        [Tooltip("Nemíňa sa, len rastie: patrí na druhú kartu.")]
+        public bool growth;
+        public RectTransform root;
+        public TMP_Text title;
+        public TMP_Text text;
     }
 
     private const string ResourceName = "FirstPlayTutorial";
-    private const int DotCount = 5;
+    private const float MaxSettleSeconds = 1f;
     private const BindingFlags Fields = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 
     [Header("Časti")]
@@ -56,12 +74,23 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
     [SerializeField] private Button skipNo;
     [SerializeField] private TMP_Text skipNoLabel;
 
+    [Header("Karta s menami")]
+    [SerializeField] private RectTransform currencyCard;
+    [SerializeField] private TMP_Text currencyTitle;
+    [SerializeField] private CurrencyColumn[] currencyColumns;
+    [SerializeField] private Button currencyButton;
+    [SerializeField] private TMP_Text currencyButtonLabel;
+    [SerializeField] private float currencyColumnStep = 336f;
+    [SerializeField] private float currencySidePadding = 28f;
+
     [Header("Vzhľad")]
     [SerializeField] private Color dotCurrent = new Color32(255, 126, 64, 255);
     [SerializeField] private Color dotDone = new Color32(69, 26, 3, 255);
     [SerializeField] private Color dotTodo = new Color32(214, 211, 209, 255);
     [Tooltip("O koľko je zvýraznenie väčšie než cieľ (jednotky plátna).")]
     [SerializeField] private float holePadding = 14f;
+    [Tooltip("To isté pre pilulky v hornej lište (vľavo, dole, vpravo, hore). Ich obrázok má priehľadné okraje, dole najväčší, preto je dole záporné.")]
+    [SerializeField] private Vector4 pillPadding = new Vector4(2f, -10f, 2f, 10f);
     [SerializeField] private float holeRadius = 30f;
     [SerializeField] private float bubbleMaxWidth = 680f;
     [SerializeField] private float bubbleMinWidth = 360f;
@@ -93,14 +122,15 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
 
     private Progress progress;
     private Step step = Step.Idle;
-    private bool moveDone, began, saveFailed, upgradeSeen, shown, snapHole, covered;
+    private bool moveDone, began, saveFailed, upgradeSeen, currenciesSeen, growthSeen, shown, settled, covered;
     private float startTimer, waitTimer, claimedAt = -1f, toastUntil, coveredFor, nextCoverage, nextSaveTry;
     private float spotVisibility, handAlpha, bubbleAlpha, skipAlpha, popTime = 1f, hintMissingFor;
     private Vector2 textSize;
     private string bannerKey;
     private int confirmModals;
     private float bannerSince;
-    private Rect holeRect;
+    private float placedFor;
+    private Rect holeRect, lastTarget, handArea;
     private Target current;
     private string shownText;
     private string lastKey;
@@ -114,12 +144,17 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
     private DailyRewardController dailyController;
     private SuddenRushPanel rushPanel;
     private WelcomeGuestsVisibility welcome;
+    private NextWavePanel nextWave;
+    private WaveNeedsPanel needsPanel;
+    private RectTransform settingsButton;
     private WorkerAssignUI staff;
     private UpgradeModalUI upgrade;
     private RectTransform canvasRect;
     private CanvasGroup handGroup, bubbleGroup, skipGroup;
     private ModalWindow[] modals = Array.Empty<ModalWindow>();
     private NeedCardUI[] needCards = Array.Empty<NeedCardUI>();
+    private readonly List<RectTransform> currencyPills = new();
+    private readonly List<RectTransform> growthPills = new();
     private readonly List<RaycastResult> hits = new();
     private readonly Vector3[] corners = new Vector3[4];
     private readonly HashSet<string> warned = new();
@@ -159,6 +194,8 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
         skipButton.onClick.AddListener(OpenSkipConfirm);
         skipYes.onClick.AddListener(Skip);
         skipNo.onClick.AddListener(CloseSkipConfirm);
+        currencyButton.onClick.AddListener(CloseCurrencies);
+        currencyCard.gameObject.SetActive(false);
         skipConfirm.SetActive(false);
         ApplyVisuals();
     }
@@ -202,6 +239,12 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
 
     private void CloseSkipConfirm() => skipConfirm.SetActive(false);
 
+    private void CloseCurrencies()
+    {
+        if (step == Step.Currencies) currenciesSeen = true;
+        else if (step == Step.Growth) growthSeen = true;
+    }
+
     private void Update()
     {
         float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
@@ -243,10 +286,18 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
         roster = WorkerRoster.Instance;
         roster.WorkerMoved += OnWorkerMoved;
         welcome = FindFirstObjectByType<WelcomeGuestsVisibility>(FindObjectsInactive.Include);
+        nextWave = FindFirstObjectByType<NextWavePanel>(FindObjectsInactive.Include);
+        needsPanel = FindFirstObjectByType<WaveNeedsPanel>(FindObjectsInactive.Include);
+        settingsButton = SettingsButton();
         staff = FindFirstObjectByType<WorkerAssignUI>(FindObjectsInactive.Include);
         upgrade = FindFirstObjectByType<UpgradeModalUI>(FindObjectsInactive.Include);
         rushPanel = FindFirstObjectByType<SuddenRushPanel>(FindObjectsInactive.Include);
         needCards = FindObjectsByType<NeedCardUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        currencyPills.Clear();
+        growthPills.Clear();
+        foreach (var counter in FindObjectsByType<ResourceCounter>(FindObjectsSortMode.None))
+            foreach (var column in currencyColumns)
+                if (column.type == counter.Type) (column.growth ? growthPills : currencyPills).Add(RectOf(counter));
         modals = FindObjectsByType<ModalWindow>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         skipLabel.text = Localize("tut_skip");
         Debug.Log("[Tutorial] Started at wave " + session.WaveNumber + " (" + session.State + ")");
@@ -278,7 +329,8 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
         {
             Debug.Log("[Tutorial] " + step + " -> " + next);
             step = next;
-            snapHole = true;
+            settled = false;
+            placedFor = 0f;
             covered = false;
             coveredFor = 0f;
             modals = FindObjectsByType<ModalWindow>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -311,7 +363,7 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
                 if (session.WaveNumber == 0)
                 {
                     var button = welcome != null ? welcome.GetComponent<Button>() : null;
-                    target = new Target { hole = RectOf(button), point = RectOf(button), key = "tut_welcome", dot = 1 };
+                    target = new Target { hole = RectOf(button), point = RectOf(button), avoid = RectOf(nextWave), tapSide = 0.38f, key = "tut_welcome", dot = 1 };
                     return Step.Welcome;
                 }
                 return AfterClaim(out target);
@@ -323,13 +375,13 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
                     if (staffOpen && staff.SelectedSource == null)
                     {
                         var card = WorkerRow(plannedSource);
-                        target = new Target { hole = card, point = card, context = staff.transform, key = "tut_pick", arg = TextArg.Building, need = plannedSource.Need, dot = 3 };
+                        target = new Target { hole = card, point = card, avoid = RectOf(StaffCard(plannedSource)), context = staff.transform, key = "tut_pick", arg = TextArg.Building, need = plannedSource.Need, dot = 3 };
                         return Step.PickWorker;
                     }
                     if (staffOpen)
                     {
                         var card = WorkerRow(plannedTarget);
-                        target = new Target { hole = card, point = card, context = staff.transform, key = "tut_drop", arg = TextArg.Building, need = plannedTarget.Need, dot = 3 };
+                        target = new Target { hole = card, point = card, avoid = RectOf(StaffCard(plannedTarget)), context = staff.transform, key = "tut_drop", arg = TextArg.Building, need = plannedTarget.Need, dot = 3 };
                         return Step.DropWorker;
                     }
                     var need = RectOf(NeedCard(plannedTarget.Need));
@@ -344,7 +396,7 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
                 {
                     claimedAt = -1f;
                     var button = RectOf(Field<Button>(claim, "claimButton"));
-                    target = new Target { hole = button, point = button, context = claim.transform, key = "tut_claim", dot = 4, below = true };
+                    target = new Target { hole = button, point = button, context = claim.transform, key = "tut_claim", dot = 4, place = Place.Beside, tapSide = -0.2f };
                     return Step.Claim;
                 }
                 if (claim != null && !claim.HasClaimedWave(session.WaveNumber))
@@ -367,12 +419,52 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
             bool canUpgrade = upgradeButton != null && upgradeButton.isActiveAndEnabled && upgradeButton.IsInteractable();
             var point = canUpgrade ? RectOf(upgradeButton) : RectOf(Field<Button>(upgrade, "laterButton"));
             target = new Target { hole = window != null ? window : (RectTransform)upgrade.transform, point = point, context = upgrade.transform,
-                key = canUpgrade ? "tut_upgrade" : "tut_continue", dot = 5 };
+                key = canUpgrade ? "tut_upgrade" : "tut_continue", dot = 5, place = Place.Under, tapSide = 0.38f };
             return Step.Upgrade;
         }
-        if (upgradeSeen) return Step.Finished;
+        if (upgradeSeen) return ExplainCurrencies(out target);
         if (claimedAt < 0f) claimedAt = Time.unscaledTime;
-        return Time.unscaledTime - claimedAt < upgradeGrace ? Step.Idle : Step.Finished;
+        return Time.unscaledTime - claimedAt < upgradeGrace ? Step.Idle : ExplainCurrencies(out target);
+    }
+
+    private Step ExplainCurrencies(out Target target)
+    {
+        if (!currenciesSeen && currencyPills.Count > 0)
+        {
+            target = CardTarget("tut_currencies", currencyPills);
+            return Step.Currencies;
+        }
+        if (!growthSeen && growthPills.Count > 0)
+        {
+            target = CardTarget("tut_growth", growthPills);
+            target.avoid = settingsButton;
+            return Step.Growth;
+        }
+        target = default;
+        return Step.Finished;
+    }
+
+    private static Target CardTarget(string key, List<RectTransform> pills) =>
+        new Target { hole = pills[0], pills = pills, key = key, dot = 6, place = Place.Below };
+
+    private static RectTransform SettingsButton()
+    {
+        foreach (var button in FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
+                if (button.onClick.GetPersistentMethodName(i) == nameof(ModalWindow.Open) && button.onClick.GetPersistentTarget(i) is ModalWindow window && window.GetComponentInChildren<VolumeSlider>(true) != null)
+                    return RectOf(button);
+        return null;
+    }
+
+    private bool HoleRect(Target target, out Rect rect)
+    {
+        if (!LocalRect(target.hole, out rect)) return false;
+        if (!target.Card) return true;
+        foreach (var pill in target.pills)
+            if (Visible(pill) && LocalRect(pill, out Rect other))
+                rect = Rect.MinMaxRect(Mathf.Min(rect.xMin, other.xMin), Mathf.Min(rect.yMin, other.yMin),
+                    Mathf.Max(rect.xMax, other.xMax), Mathf.Max(rect.yMax, other.yMax));
+        return true;
     }
 
     private bool PlanMove()
@@ -478,17 +570,17 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
 
         bool targetOk = !target.banner && target.hole != null && Visible(target.hole) &&
             (target.point == null || (Visible(target.point) && Interactable(target.point))) &&
-            !ForeignModalOpen(target.hole) && LocalRect(target.hole, out Rect hole);
+            !ForeignModalOpen(target.hole) && HoleRect(target, out _);
         if (targetOk && Time.unscaledTime >= nextCoverage)
         {
             nextCoverage = Time.unscaledTime + 0.1f;
-            bool reachable = Reachable(target.point != null ? target.point : target.hole);
+            bool reachable = target.Card || Reachable(target.point != null ? target.point : target.hole);
             coveredFor = reachable ? 0f : coveredFor + 0.1f;
             covered = coveredFor >= coveredGrace;
         }
         if (confirm && ActiveModalCount() > confirmModals) { skipConfirm.SetActive(false); confirm = false; }
         bool spot = running && targetOk && !covered && !confirm;
-        bool hint = running && !target.banner && !string.IsNullOrEmpty(target.key);
+        bool hint = running && !target.banner && !target.Card && !string.IsNullOrEmpty(target.key);
         if (target.key != bannerKey) { bannerKey = target.key; bannerSince = Time.unscaledTime; }
         Transform context = target.hole != null ? target.hole : target.context;
         hintMissingFor = hint && !spot && !confirm && !ForeignModalOpen(context) ? hintMissingFor + dt : 0f;
@@ -496,35 +588,53 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
             ((finishing && target.banner) || (running && target.banner && Time.unscaledTime - bannerSince < bannerSeconds) ||
              hintMissingFor > hintFallbackDelay);
 
+        bool settling = false;
         if (spot)
         {
-            LocalRect(target.hole, out Rect raw);
-            Rect padded = new Rect(raw.x - holePadding, raw.y - holePadding, raw.width + holePadding * 2f, raw.height + holePadding * 2f);
-            if (snapHole || spotVisibility <= 0.01f) holeRect = padded;
-            else
+            HoleRect(target, out Rect raw);
+            Vector4 pad = target.Card ? pillPadding : Vector4.one * holePadding;
+            Rect padded = Rect.MinMaxRect(raw.xMin - pad.x, raw.yMin - pad.y, raw.xMax + pad.z, raw.yMax + pad.w);
+            // Okno sa pri otvorení vysúva alebo naskakuje. Zvýraznenie ide s ním, bublina a ruka počkajú, kým sa cieľ zastaví.
+            bool firstFrame = placedFor <= 0f, follow = !settled;
+            if (!settled && !firstFrame)
+                settled = !IntroPlaying(target.hole) && (Same(raw, lastTarget) || placedFor > MaxSettleSeconds);
+            settling = !settled;
+            placedFor += dt;
+            lastTarget = raw;
+            if (spotVisibility <= 0.01f || (follow && !firstFrame)) holeRect = padded;
+            else if (!firstFrame)
             {
                 float k = 1f - Mathf.Exp(-dt * 16f);
                 holeRect = new Rect(Vector2.Lerp(holeRect.position, padded.position, k), Vector2.Lerp(holeRect.size, padded.size, k));
             }
-            snapHole = false;
             spotlight.SetHole(holeRect, holeRadius);
         }
 
-        SetText(spot || banner ? target.key : null, target.arg, target.need);
+        bool guide = spot && !settling;
+        SetText(guide || banner ? target.key : null, target.arg, target.need, target.Card);
         spotVisibility = Mathf.MoveTowards(spotVisibility, spot ? 1f : 0f, dt / 0.22f);
-        handAlpha = Mathf.MoveTowards(handAlpha, spot && target.point != null && !confirm ? 1f : 0f, dt / 0.18f);
-        bubbleAlpha = Mathf.MoveTowards(bubbleAlpha, (spot || banner) && shownText != null && !confirm ? 1f : 0f, dt / 0.18f);
+        handAlpha = Mathf.MoveTowards(handAlpha, guide && target.point != null && !confirm ? 1f : 0f, dt / 0.18f);
+        bubbleAlpha = Mathf.MoveTowards(bubbleAlpha, (guide || banner) && shownText != null && !confirm ? 1f : 0f, dt / 0.18f);
         skipAlpha = Mathf.MoveTowards(skipAlpha, running && !confirm ? 1f : 0f, dt / 0.2f);
         popTime += dt;
 
-        if (spot && target.point != null && LocalRect(target.point, out Rect pointRect)) PlaceHand(pointRect);
+        if (guide && target.point != null && LocalRect(target.point, out Rect pointRect)) PlaceHand(pointRect, target);
         if (shownText != null)
         {
             if (banner) PlaceBanner(target.dot);
-            else if (spot) PlaceBubble(target.dot, target.below);
+            else if (guide) PlaceBubble(target);
         }
         spotlight.SetBlocking(spot && spotVisibility > 0.05f && !confirm);
         ApplyVisuals();
+    }
+
+    private static bool Same(Rect a, Rect b) =>
+        (a.min - b.min).sqrMagnitude < 0.25f && (a.max - b.max).sqrMagnitude < 0.25f;
+
+    private static bool IntroPlaying(Transform target)
+    {
+        var intro = target.GetComponentInParent<WindowIntro>();
+        return intro != null && intro.Playing;
     }
 
     private void ApplyVisuals()
@@ -545,7 +655,7 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
         group.interactable = alpha > 0.5f;
     }
 
-    private void SetText(string key, TextArg arg, NeedType need)
+    private void SetText(string key, TextArg arg, NeedType need, bool card)
     {
         if (key == lastKey && arg == lastArg && need == lastNeed) return;
         lastKey = key;
@@ -560,26 +670,57 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
         };
         if (text == shownText) return;
         shownText = text;
-        bubbleText.text = text;
-        textSize = MeasureText(text);
+        currencyCard.gameObject.SetActive(card);
+        bubbleText.gameObject.SetActive(!card);
+        if (card) FillCurrencyCard(text);
+        else
+        {
+            bubbleText.text = text;
+            textSize = MeasureText(text);
+        }
         popTime = 0f;
         bubbleAlpha = 0f;
     }
 
-    private void PlaceHand(Rect point)
+    private void FillCurrencyCard(string title)
     {
+        bool growth = step == Step.Growth;
+        var columns = Array.FindAll(currencyColumns, column => column.growth == growth);
+        foreach (var column in currencyColumns) column.root.gameObject.SetActive(column.growth == growth);
+        for (int i = 0; i < columns.Length; i++)
+        {
+            var column = columns[i];
+            column.root.anchoredPosition = new Vector2((i - (columns.Length - 1) * 0.5f) * currencyColumnStep, column.root.anchoredPosition.y);
+            column.title.text = GameText.Resource(column.type);
+            column.text.text = Localize("tut_currency_" + column.type.ToString().ToLowerInvariant());
+        }
+        currencyCard.sizeDelta = new Vector2(columns.Length * currencyColumnStep + currencySidePadding * 2f, currencyCard.sizeDelta.y);
+        currencyTitle.text = title;
+        currencyButtonLabel.text = Localize(!growth && growthPills.Count > 0 ? "tut_currencies_next" : "tut_currencies_ok");
+    }
+
+    private void PlaceHand(Rect point, Target target)
+    {
+        float tapSide = target.tapSide;
         Rect safe = SafeRect();
-        float sx = safe.xMax - point.xMax >= point.xMin - safe.xMin ? 1f : -1f;
-        float sy = point.yMin - safe.yMin >= handReach + 40f ? -1f : 1f;
+        float sx = tapSide != 0f ? Mathf.Sign(tapSide) : safe.xMax - point.xMax >= point.xMin - safe.xMin ? 1f : -1f;
+        // Pod tlačidlom okna býva bublina, tam ruka nesmie: ukazuje zhora.
+        float sy = target.place != Place.Under && target.place != Place.Beside && point.yMin - safe.yMin >= handReach + 40f ? -1f : 1f;
         Vector2 dir = new Vector2(-sx, -sy).normalized;
-        Vector2 tip = point.center + new Vector2(sx * point.width * 0.2f, sy * point.height * 0.15f);
+        Vector2 tip = point.center + new Vector2((tapSide != 0f ? tapSide : sx * 0.2f) * point.width, sy * point.height * 0.15f);
         float cycle = Mathf.Repeat(Time.unscaledTime / 1.3f, 1f);
-        float offset = cycle < 0.3f ? Mathf.Lerp(26f, 0f, Smooth(cycle / 0.3f))
-            : cycle < 0.45f ? 0f : Mathf.Lerp(0f, 26f, Smooth((cycle - 0.45f) / 0.55f));
+        const float swing = 26f;
+        float offset = cycle < 0.3f ? Mathf.Lerp(swing, 0f, Smooth(cycle / 0.3f))
+            : cycle < 0.45f ? 0f : Mathf.Lerp(0f, swing, Smooth((cycle - 0.45f) / 0.55f));
         float press = cycle >= 0.3f && cycle < 0.45f ? Mathf.Sin((cycle - 0.3f) / 0.15f * Mathf.PI) : 0f;
         hand.anchoredPosition = tip - dir * offset;
         hand.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f);
         hand.localScale = new Vector3(sx, 1f, 1f) * (1f - 0.08f * press);
+
+        // Celá dráha ruky, nie jej okamžitá poloha. Inak by bublina preskakovala v rytme ruky.
+        Vector2 back = tip - dir * swing, reach = new Vector2(handReach, handReach);
+        Vector2 min = Vector2.Min(tip, back) - reach, max = Vector2.Max(tip, back) + reach;
+        handArea = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
     }
 
     private Vector2 MeasureText(string text)
@@ -599,6 +740,7 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
 
     private Vector2 BubbleSize(bool withDots)
     {
+        if (currencyCard.gameObject.activeSelf) return currencyCard.sizeDelta + new Vector2(0f, withDots ? dotsHeight : 0f);
         float width = Mathf.Clamp(textSize.x + bubblePadding.x * 2f, bubbleMinWidth, bubbleMaxWidth);
         return new Vector2(width, textSize.y + bubblePadding.y * 2f + (withDots ? dotsHeight : 0f));
     }
@@ -619,39 +761,48 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
         Vector2 size = BubbleSize(dot > 0);
         LayoutBubble(size, dot);
         Rect safe = SafeRect();
-        bubble.anchoredPosition = new Vector2(safe.center.x, safe.yMax - 150f - size.y * 0.5f);
+        float x = safe.center.x;
+        // Na užšej obrazovke by zakryl potreby v paneli vlny, preto ostane vľavo od neho.
+        RectTransform needs = RectOf(needsPanel);
+        if (needs != null && Visible(needs) && LocalRect(needs, out Rect panel))
+            x = Mathf.Max(safe.xMin + 16f + size.x * 0.5f, Mathf.Min(x, panel.xMin - bubbleGap - size.x * 0.5f));
+        bubble.anchoredPosition = new Vector2(x, safe.yMax - 150f - size.y * 0.5f);
     }
 
-    private void PlaceBubble(int dot, bool preferBelow)
+    private void PlaceBubble(Target target)
     {
-        Vector2 size = BubbleSize(dot > 0);
-        LayoutBubble(size, dot);
+        Vector2 size = BubbleSize(target.dot > 0);
+        LayoutBubble(size, target.dot);
         Rect safe = SafeRect();
         Rect hole = holeRect;
-        Rect handBox = new Rect(hand.anchoredPosition - new Vector2(handReach, handReach), new Vector2(handReach, handReach) * 2f);
+        Rect handBox = target.point != null && target.place != Place.Under ? handArea : default;
+        Rect avoidBox = LocalRect(target.avoid, out Rect avoidRect) ? avoidRect : default;
         Rect skipBox = LocalRect((RectTransform)skipButton.transform, out Rect skipRect) ? skipRect : default;
         float gap = bubbleGap, w = size.x, h = size.y;
         float bestScore = float.MaxValue;
         Vector2 best = hole.center;
-        bool lower = !preferBelow && hole.center.y < safe.center.y;
+        bool lower = target.place == Place.Auto && hole.center.y < safe.center.y;
+        // Na tablete sa vedľa tlačidla nezmestí, vtedy ide pod neho.
+        bool beside = target.place == Place.Beside && Mathf.Max(hole.xMin - safe.xMin, safe.xMax - hole.xMax) >= w + gap + 16f;
+        float edge = target.place == Place.Under ? 8f : 16f;
 
         void Try(Vector2 pos, float pref)
         {
-            Vector2 p = new Vector2(Mathf.Clamp(pos.x, safe.xMin + 16f + w * 0.5f, safe.xMax - 16f - w * 0.5f),
-                Mathf.Clamp(pos.y, safe.yMin + 16f + h * 0.5f, safe.yMax - 16f - h * 0.5f));
+            Vector2 p = new Vector2(Mathf.Clamp(pos.x, safe.xMin + edge + w * 0.5f, safe.xMax - edge - w * 0.5f),
+                Mathf.Clamp(pos.y, safe.yMin + edge + h * 0.5f, safe.yMax - edge - h * 0.5f));
             Rect box = new Rect(p - size * 0.5f, size);
-            float score = Overlap(box, hole) * 8f + Overlap(box, handBox) * 4f + Overlap(box, skipBox) * 8f
+            float score = Overlap(box, hole) * 8f + Overlap(box, handBox) * 4f + Overlap(box, avoidBox) * 4f + Overlap(box, skipBox) * 8f
                 + (p - pos).magnitude * 30f + pref * 2000f + (p - hole.center).magnitude;
             if (score < bestScore) { bestScore = score; best = p; }
         }
 
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < 5 && !beside; i++)
         {
             float x = i switch { 0 => hole.center.x, 1 => hole.xMin + w * 0.5f, 2 => hole.xMax - w * 0.5f, 3 => hole.center.x - w * 0.5f, _ => hole.center.x + w * 0.5f };
-            Try(new Vector2(x, hole.yMax + gap + h * 0.5f), lower ? 0f : 2f);
+            if (target.place != Place.Under) Try(new Vector2(x, hole.yMax + gap + h * 0.5f), lower ? 0f : 2f);
             Try(new Vector2(x, hole.yMin - gap - h * 0.5f), lower ? 2f : 0f);
         }
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 3 && target.place != Place.Under; i++)
         {
             float y = i switch { 0 => hole.center.y, 1 => hole.yMax - h * 0.5f, _ => hole.yMin + h * 0.5f };
             Try(new Vector2(hole.xMin - gap - w * 0.5f, y), 1f);
@@ -742,10 +893,13 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
         var data = new PointerEventData(events) { position = RectTransformUtility.WorldToScreenPoint(CanvasCamera(target), center) };
         hits.Clear();
         events.RaycastAll(data, hits);
+        // Cieľ nemusí sám chytať dotyk (sloty pracovníkov v S3), stačí, že ťuk spracuje to isté tlačidlo.
+        var handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(target.gameObject);
         foreach (var hit in hits)
         {
             if (hit.gameObject.transform.IsChildOf(transform)) continue;
-            return hit.gameObject.transform.IsChildOf(target);
+            return hit.gameObject.transform.IsChildOf(target) ||
+                (handler != null && ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit.gameObject) == handler);
         }
         return true;
     }
@@ -768,8 +922,18 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
             "tut_close_staff" => "Great! Close the panel to watch your guests.",
             "tut_serve" => "Your staff is serving the guests. Watch the wave!",
             "tut_claim" => "Wave complete! Claim your rewards.",
-            "tut_upgrade" => "Upgrade now to serve more guests, or later.",
+            "tut_upgrade" => "Upgrade for more guests, or tap Later.",
             "tut_continue" => "All good! Tap to keep playing.",
+            "tut_currencies" => "What you can spend",
+            "tut_currency_coins" => "Build, upgrade and hire staff",
+            "tut_currency_materials" => "Bigger upgrades and VIP requests",
+            "tut_currency_gems" => "Hire managers and VIP staff",
+            "tut_currency_energy" => "Speed up busy buildings",
+            "tut_growth" => "How your resort grows",
+            "tut_currency_resortvalue" => "Score for guests and upgrades",
+            "tut_currency_reputation" => "From VIP guests, unlocks new areas",
+            "tut_currencies_next" => "Next",
+            "tut_currencies_ok" => "Got it",
             "tut_done" => "You're all set! Have fun with your resort.",
             "tut_skip" => "Skip",
             "tut_skip_question" => "Skip the tutorial?",
