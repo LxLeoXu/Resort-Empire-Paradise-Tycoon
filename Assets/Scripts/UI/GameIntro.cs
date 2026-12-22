@@ -128,7 +128,8 @@ public sealed class GameIntro : MonoBehaviour, IPointerDownHandler
         var main = GetComponent<Canvas>();
         int w = Mathf.RoundToInt(main.pixelRect.width), h = Mathf.RoundToInt(main.pixelRect.height);
         if (w < 8 || h < 8 || !SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGB32)) return;
-        snapRT = new RenderTexture(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { name = "GameIntro logo" };
+        // URP needs a depth buffer on a camera's target, without one the frame logs two render pass errors
+        snapRT = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { name = "GameIntro logo" };
         if (!snapRT.Create()) { Destroy(snapRT); snapRT = null; return; }
 
         capture = new GameObject("GameIntroCapture");
