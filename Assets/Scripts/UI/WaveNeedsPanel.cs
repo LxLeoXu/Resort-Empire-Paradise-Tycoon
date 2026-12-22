@@ -10,6 +10,7 @@ public class WaveNeedsPanel : MonoBehaviour
     [Header("Referencie")]
     [SerializeField] private WaveManager waveManager;
     [SerializeField] private TextMeshProUGUI guestsBadgeText;
+    [SerializeField] private TextMeshProUGUI arrivalText;
 
     [SerializeField] private GameObject complaintRow;
     private TMP_Text complaintText;
@@ -320,6 +321,7 @@ public class WaveNeedsPanel : MonoBehaviour
                     building = builtNeeds[card.needType]
                 };
 
+                card.SetBuilding(builtNeeds[card.needType]);
                 card.UpdateProgress(0, countForThisWave);
                 card.ShowStatus(NeedCardStatus.Ok, string.Empty);
 
@@ -527,13 +529,11 @@ public class WaveNeedsPanel : MonoBehaviour
             waveManager.Session == null)
             return;
 
-        string status = waveManager.Session.ArrivalsEnded
-            ? GameText.Get("s2_all_guests_arrived", "All guests arrived")
-            : GameText.Get("s2_guests_arriving", "Guests arriving...");
-
-        guestsBadgeText.text =
-            GameText.Get("s2_guests_status", "{0}\nGUESTS: {1}/{2}", status,
-                waveManager.Session.GuestsServed, waveManager.Session.GuestTotal);
+        guestsBadgeText.text = $"{waveManager.Session.GuestsServed}/{waveManager.Session.GuestTotal}";
+        if (arrivalText != null)
+            arrivalText.text = waveManager.Session.ArrivalsEnded
+                ? GameText.Get("s2_all_guests_arrived", "All guests arrived")
+                : GameText.Get("s2_guests_arriving", "Guests arriving...");
     }
 
     private void OnArrivalEnded(int waveNumber)

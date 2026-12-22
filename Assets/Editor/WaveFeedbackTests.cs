@@ -75,7 +75,7 @@ public static class WaveFeedbackTests
             Check("Unity JSON retains feedback", restored.GetMostDelayedNeed(8) == NeedType.Food && restored.GetBestServedNeedType() == NeedType.Food);
             WaveS4Connector.BuildFeedback(restored, 8, out string positive, out string negative);
             Check("Localized argument positive", positive == "Food went great!");
-            Check("Localized argument improvement", negative == "Restaurant capacity needs improvement");
+            Check("Localized argument improvement", negative == "Restaurant needs more capacity");
             restored.RestoreState(new WaveSave());
             WaveS4Connector.BuildFeedback(restored, 8, out positive, out negative);
             Check("Localized no data", positive == "Not enough data yet");

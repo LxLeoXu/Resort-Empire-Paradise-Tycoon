@@ -1,61 +1,53 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public partial class S4FigmaResultsUI : MonoBehaviour
+// S4: výsledok vlny. Odmenu pripraví ClaimRewards, vyplatí ju až tlačidlo Claim rewards.
+public sealed class S4FigmaResultsUI : MonoBehaviour
 {
-    [Header("Performance")]
+    [Serializable]
+    private sealed class FeedbackRow
+    {
+        public GameObject root;
+        public Image icon;
+        public TMP_Text text;
+    }
+
+    [Header("Výkon")]
+    [SerializeField] private TMP_Text waveText;
     [SerializeField] private TMP_Text guestsText;
     [SerializeField] private TMP_Text satisfactionText;
-    [SerializeField] private TMP_Text statusLine1Text;
-    [SerializeField] private TMP_Text statusLine2Text;
-    
+    [SerializeField] private FeedbackRow positiveRow;
+    [SerializeField] private FeedbackRow improvementRow;
+    [SerializeField] private Sprite goodIcon;
+    [SerializeField] private Sprite warningIcon;
+    [SerializeField] private StarRow stars;
 
-[Header("Rewards")]
-[SerializeField] private TMP_Text coinsRewardText;
-// SCRUM-531: Rozpis ziskanych minci.
-[SerializeField] private TMP_Text coinsBreakdownText;
-[SerializeField] private TMP_Text energyRewardText;
-[SerializeField] private TMP_Text resortValueRewardText;
-
-// SCRUM-503: Zobrazenie ziskanych materialov
-[SerializeField] private TMP_Text materialsRewardText;
-
-    [Header("Stars")]
-    [SerializeField] private Image[] starImages;
-
-    [SerializeField]
-    private Color activeStarColor =
-        new Color(1f, 0.75f, 0.10f);
-
-    [SerializeField]
-    private Color inactiveStarColor =
-        new Color(0.62f, 0.65f, 0.68f);
-
-    [Header("Claim")]
+    [Header("Odmeny")]
+    [Tooltip("SCRUM-531: z čoho sa skladajú mince")]
+    [SerializeField] private TMP_Text coinsBreakdownText;
+    [Tooltip("Štítok v riadku mincí: násobič podľa spokojnosti")]
+    [SerializeField] private GameObject coinBoostTag;
+    [SerializeField] private TMP_Text coinBoostText;
+    [SerializeField] private RewardRow[] rewardRows;
     [SerializeField] private ClaimRewards claimRewards;
+
     [SerializeField] private bool hideOnStart = true;
 
     private bool resultsShown;
 
-    public bool HasClaimedWave(int waveId)
-    {
-        return claimRewards != null &&
-               claimRewards.HasClaimedWave(waveId);
-    }
+    public bool HasClaimedWave(int waveId) => claimRewards != null && claimRewards.HasClaimedWave(waveId);
 
-    public void BeginTestWave(int waveId)
-    {
-        claimRewards?.BeginTestWave(waveId);
-    }
+    public void BeginTestWave(int waveId) => claimRewards?.BeginTestWave(waveId);
 
     private void OnEnable()
     {
-        if (claimRewards != null)
-        {
-            claimRewards.OnClaimed -= HideResults;
-            claimRewards.OnClaimed += HideResults;
-        }
+        if (claimRewards == null) return;
+        claimRewards.OnClaimed -= HideResults;
+        claimRewards.OnClaimed += HideResults;
     }
 
     private void OnDisable()
@@ -68,28 +60,6 @@ public partial class S4FigmaResultsUI : MonoBehaviour
     {
         if (hideOnStart && !resultsShown)
             gameObject.SetActive(false);
-    }
-
-    public void ShowResults(
-        int servedGuests,
-        int satisfactionPercent)
-    {
-        ShowResults(
-            servedGuests,
-            -1,
-            satisfactionPercent);
-    }
-
-    public void ShowResults(
-        int servedGuests,
-        int totalGuests,
-        int satisfactionPercent)
-    {
-        ShowWaveResults(
-            0,
-            servedGuests,
-            totalGuests,
-            satisfactionPercent);
     }
 
     public bool ShowWaveResults(
@@ -108,64 +78,35 @@ public partial class S4FigmaResultsUI : MonoBehaviour
 
         if (claimRewards == null)
         {
-            Debug.LogError(
-                "S4: ClaimRewards nie je priradeny!",
-                this);
-
+            Debug.LogError("S4: ClaimRewards nie je priradeny!", this);
             return false;
         }
 
         ResourceManager manager = ResourceManager.Instance;
-
         if (manager == null)
         {
-            Debug.LogError(
-                "S4: ResourceManager neexistuje!",
-                this);
-
+            Debug.LogError("S4: ResourceManager neexistuje!", this);
             return false;
         }
 
         int guests = Mathf.Max(0, servedGuests);
-        // Keep rewards and the coin breakdown based on completed services.
+        // Odmena aj rozpis mincí sa počítajú z vybavených potrieb, nie z hostí.
         int rewardNeeds = Mathf.Max(0, servedNeeds ?? servedGuests);
+        int satisfaction = Mathf.Clamp(satisfactionPercent, 0, 100);
 
-        int satisfaction = Mathf.Clamp(
-            satisfactionPercent,
-            0,
-            100);
-
-        WaveRewardsData calculated =
-            WaveRewardCalculator.CalculateRewards(
-                rewardNeeds,
-                satisfaction);
-
-        int currentEnergy =
-            manager.GetResource(ResourceType.Energy);
-
-        int energySpace = Mathf.Max(
-            0,
-            ResourceManager.MaxEnergy - currentEnergy);
-
-        int vipMaterials = Mathf.Max(0, vipServed);
-
-        int waveMaterials = Mathf.Max(
-            0,
-            calculated.materials);
-
-        int totalMaterials = waveMaterials + vipMaterials;
+        WaveRewardsData calculated = WaveRewardCalculator.CalculateRewards(rewardNeeds, satisfaction);
+        int energySpace = Mathf.Max(0, ResourceManager.MaxEnergy - manager.GetResource(ResourceType.Energy));
 
         WaveRewardsData rewards = new WaveRewardsData(
             Mathf.Max(0, calculated.coins),
             Mathf.Clamp(calculated.energy, 0, energySpace),
             Mathf.Max(0, calculated.resortValue),
-            totalMaterials,
+            Mathf.Max(0, calculated.materials) + Mathf.Max(0, vipServed),
             Mathf.Max(0, calculated.reputation));
 
-        int gems = manager.GetFirstFiveStarGemReward(waveId, WaveRewardCalculator.GetStarRating(satisfaction),
+        rewards.gems = manager.GetFirstFiveStarGemReward(waveId, WaveRewardCalculator.GetStarRating(satisfaction),
             claimRewards.HasPendingFirstFiveStarBonus);
-        rewards.gems = gems;
-        rewards.firstFiveStarBonus = gems > 0;
+        rewards.firstFiveStarBonus = rewards.gems > 0;
 
         // Iba nova vlna moze pripravit novu odmenu.
         bool alreadyPrepared = restoreExistingReward && claimRewards.HasPendingReward && claimRewards.CaptureState().waveId == waveId;
@@ -174,60 +115,27 @@ public partial class S4FigmaResultsUI : MonoBehaviour
             ? claimRewards.PrepareCompletedWave(waveId, rewards)
             : claimRewards.SetRewardsForWave(waveId, rewards)))
         {
-            Debug.LogWarning(
-                "S4: Odmena pre tuto vlnu sa neda znova pripravit.");
-
+            Debug.LogWarning("S4: Odmena pre tuto vlnu sa neda znova pripravit.");
             return false;
         }
 
-        if (guestsText != null)
+        Put(waveText, GameText.Get("s4_wave_number", "Wave {0}", waveId));
+        Put(guestsText, totalGuests > 0 ? guests + "/" + totalGuests : guests.ToString());
+        Put(satisfactionText, satisfaction + "%");
+        ShowFeedback(positiveRow, positiveFeedback, positiveFeedback != GameText.Get("WaveFeedback_NoData", "Not enough data yet"));
+        ShowFeedback(improvementRow, negativeFeedback, negativeFeedback == GameText.Get("WaveFeedback_Smooth", "Everything ran smoothly"));
+        ShowCoinsBreakdown(rewardNeeds, satisfaction, rewards.coins);
+        ShowRewards(type => type switch
         {
-            guestsText.text = totalGuests > 0
-                ? guests + "/" + totalGuests
-                : guests.ToString();
-        }
-
-        if (!IsVipVariant)
-        {
-            SetWaveHeadings();
-            SetNamedText("SatisfactionLabel", GetWaveSatisfactionLabel());
-        }
-
-        if (satisfactionText != null)
-            satisfactionText.text = satisfaction + "%";
-
-        SetFeedback(statusLine1Text, positiveFeedback);
-        SetFeedback(statusLine2Text, negativeFeedback);
-
-        if (coinsRewardText != null)
-            coinsRewardText.text =
-                GameText.Get("reward_coins", "+{0} Coins", rewards.coins);
-            // SCRUM-531: Rozpis musi zodpovedat pripravenej odmene.
-ShowCoinsBreakdown(
-    rewardNeeds,
-    satisfaction,
-    rewards.coins);
-
-        if (energyRewardText != null)
-            energyRewardText.text = GameText.Get("reward_energy", "+{0} Energy", rewards.energy);
-
-        if (resortValueRewardText != null)
-            resortValueRewardText.text =
-                GameText.Get("s5_resort_gain", "+{0} Resort Value", rewards.resortValue);
-
-        if (materialsRewardText != null)
-            materialsRewardText.text =
-                GameText.Get("reward_materials", "+{0} Materials", rewards.materials);
-
-        if (reputationRewardText != null)
-            reputationRewardText.text =
-                GameText.Get("reward_reputation", "+{0} Reputation", rewards.reputation);
-
-        ShowGemReward(rewards.gems);
-        UpdateStars(satisfaction);
-
-        resultsShown = true;
-        gameObject.SetActive(true);
+            ResourceType.Reputation => rewards.reputation,
+            ResourceType.Coins => rewards.coins,
+            ResourceType.Energy => rewards.energy,
+            ResourceType.Materials => rewards.materials,
+            ResourceType.ResortValue => rewards.resortValue,
+            ResourceType.Gems => rewards.gems,
+            _ => 0
+        });
+        Open(WaveRewardCalculator.GetStarRating(satisfaction));
 
         Debug.Log(
             $"[S4 REWARDS] Wave {waveId}: " +
@@ -239,108 +147,40 @@ ShowCoinsBreakdown(
             $"Materials={rewards.materials}, " +
             $"Reputation={rewards.reputation}, " +
             $"VIP Served={vipServed}");
-
         return true;
     }
 
-    private void SetWaveHeadings()
+    // Záloha, keby chýbal prefab S8: odmeny VIP návštevy sú už vyplatené, okno ich len ukáže.
+    public void ShowVipResults(
+        int completedRequests,
+        int totalRequests,
+        int satisfactionPercent,
+        int rating,
+        List<VipReward> earnedRewards)
     {
-        SetNamedText("TitleText", GameText.Get("s4_wave_complete", "WAVE COMPLETE!"));
-        SetNamedText("PerformanceTitle", GameText.Get("s4_performance", "PERFORMANCE"));
-        SetNamedText("GuestsLabel", GameText.Get("s4_guests_served", "Guests Served"));
-        SetNamedText("RewardsTitle", GameText.Get("s4_rewards_earned", "REWARDS EARNED"));
-    }
+        if (claimRewards != null)
+            claimRewards.PrepareVipDisplayOnly();
 
-    private static string GetWaveSatisfactionLabel() =>
-        GameText.Get("WaveSatisfaction_Label", "Wave Satisfaction");
+        Put(waveText, GameText.Get("s8_visit_completed_message", "VIP Visit Completed!"));
+        Put(guestsText, completedRequests + "/" + totalRequests);
+        Put(satisfactionText, satisfactionPercent + "%");
+        ShowFeedback(positiveRow, null, true);
+        ShowFeedback(improvementRow, null, true);
+        if (coinsBreakdownText != null)
+            coinsBreakdownText.gameObject.SetActive(false);
+        if (coinBoostTag != null)
+            coinBoostTag.SetActive(false);
 
-// SCRUM-531 + SCRUM-532 + SCRUM-533
-private void ShowCoinsBreakdown(
-    int servedNeeds,
-    int satisfactionPercent,
-    int actualCoins)
-{
-    if (coinsBreakdownText == null)
-        return;
-
-    // Rozpis patri iba beznej vlne S4, nie VIP S8.
-    if (IsVipVariant)
-    {
-        coinsBreakdownText.gameObject.SetActive(false);
-        return;
-    }
-
-    coinsBreakdownText.gameObject.SetActive(true);
-
-    int stars = WaveRewardCalculator.GetStarRating(
-        satisfactionPercent);
-
-    float multiplier = WaveRewardCalculator.GetCoinMultiplier(
-        satisfactionPercent);
-
-    int calculatedCoins = WaveRewardCalculator.CalculateCoins(
-        servedNeeds,
-        satisfactionPercent);
-
-    // Pri obnovenej starej odmene nesmieme zobrazit
-    // nespravny matematicky rozpis.
-    bool matches = calculatedCoins == actualCoins;
-
-    string key = matches
-        ? "WaveCoins_Breakdown"
-        : "WaveCoins_Saved";
-
-    string fallback = matches
-        ? "{0} needs × {1} Coins × {2:0.00} ({3}★) = {4} Coins"
-        : "Saved reward: {0} Coins";
-
-    object[] arguments = matches
-        ? new object[]
+        ShowRewards(type =>
         {
-            servedNeeds,
-            WaveRewardCalculator.CoinsPerNeed,
-            multiplier,
-            stars,
-            actualCoins
-        }
-        : new object[] { actualCoins };
-
-    coinsBreakdownText.text = GameText.Get(key, fallback, arguments);
-}
-    private void UpdateStars(int satisfaction)
-    {
-        int stars =
-            WaveRewardCalculator.GetStarRating(satisfaction);
-
-        if (starImages == null)
-            return;
-
-        for (int i = 0; i < starImages.Length; i++)
-        {
-            if (starImages[i] != null)
-            {
-                starImages[i].color =
-                    i < stars
-                        ? activeStarColor
-                        : inactiveStarColor;
-            }
-        }
-    }
-
-    private void SetFeedback(
-        TMP_Text textField,
-        string message)
-    {
-        if (textField == null)
-            return;
-
-        bool hasMessage =
-            !string.IsNullOrWhiteSpace(message);
-
-        textField.gameObject.SetActive(hasMessage);
-
-        if (hasMessage)
-            textField.text = message;
+            int amount = 0;
+            if (earnedRewards != null)
+                foreach (var reward in earnedRewards)
+                    if (reward.resource == type)
+                        amount += reward.amount;
+            return amount;
+        });
+        Open(rating);
     }
 
     public void HideResults()
@@ -349,87 +189,49 @@ private void ShowCoinsBreakdown(
         gameObject.SetActive(false);
     }
 
-    public void ShowVipResults(
-        int completedRequests,
-        int totalRequests,
-        int satisfactionPercent,
-        int stars,
-        System.Collections.Generic.List<VipReward> earnedRewards)
+    private void Open(int rating)
     {
-        if (claimRewards != null)
-            claimRewards.PrepareVipDisplayOnly();
-
-        // The fallback reuses S4: ordinary-wave rows must not leak into VIP results.
-        if (!IsVipVariant) SetWaveHeadings();
-        SetNamedText("SatisfactionLabel", GameText.Get("s8_vip_rating", "VIP rating"));
-        if (coinsBreakdownText != null) coinsBreakdownText.gameObject.SetActive(false);
-        if (gemsRewardText != null) gemsRewardText.gameObject.SetActive(false);
-
-        if (guestsText != null)
-            guestsText.text = $"{completedRequests}/{totalRequests}";
-
-        if (satisfactionText != null)
-            satisfactionText.text = $"{satisfactionPercent}%";
-
-        SetFeedback(statusLine1Text, GameText.Get("s8_visit_completed_message", "VIP Visit Completed!"));
-        SetFeedback(statusLine2Text, null);
-
-        int coins = 0, energy = 0, resort = 0, materials = 0, reputation = 0;
-        if (earnedRewards != null)
-        {
-            foreach (var r in earnedRewards)
-            {
-                switch (r.resource)
-                {
-                    case ResourceType.Coins: coins += r.amount; break;
-                    case ResourceType.Energy: energy += r.amount; break;
-                    case ResourceType.ResortValue: resort += r.amount; break;
-                    case ResourceType.Materials: materials += r.amount; break;
-                    case ResourceType.Reputation: reputation += r.amount; break;
-                }
-            }
-        }
-
-        if (coinsRewardText != null) coinsRewardText.text = GameText.Get("reward_coins", "+{0} Coins", coins);
-        if (energyRewardText != null) energyRewardText.text = GameText.Get("reward_energy", "+{0} Energy", energy);
-        if (resortValueRewardText != null) resortValueRewardText.text = GameText.Get("s5_resort_gain", "+{0} Resort Value", resort);
-        if (materialsRewardText != null) materialsRewardText.text = GameText.Get("reward_materials", "+{0} Materials", materials);
-        if (reputationRewardText != null) reputationRewardText.text = GameText.Get("reward_reputation", "+{0} Reputation", reputation);
-
-        if (starImages != null)
-        {
-            for (int i = 0; i < starImages.Length; i++)
-            {
-                if (starImages[i] != null)
-                    starImages[i].color = i < stars ? activeStarColor : inactiveStarColor;
-            }
-        }
-
         resultsShown = true;
         gameObject.SetActive(true);
+        if (stars != null)
+            stars.Show(rating);
     }
 
-#if UNITY_EDITOR
-    public void EditorBind(
-        TMP_Text guests,
-        TMP_Text satisfaction,
-        TMP_Text status1,
-        TMP_Text status2,
-        TMP_Text coins,
-        TMP_Text energy,
-        TMP_Text resort,
-        Image[] stars,
-        ClaimRewards claim)
+    private void ShowRewards(Func<ResourceType, int> amountOf)
     {
-        guestsText = guests;
-        satisfactionText = satisfaction;
-        statusLine1Text = status1;
-        statusLine2Text = status2;
-        coinsRewardText = coins;
-        energyRewardText = energy;
-        resortValueRewardText = resort;
-        starImages = stars;
-        claimRewards = claim;
+        if (rewardRows == null) return;
+        foreach (var row in rewardRows)
+            row.Show(amountOf(row.resource));
     }
-#endif
+
+    private void ShowFeedback(FeedbackRow row, string message, bool good)
+    {
+        if (row == null || row.root == null) return;
+        row.root.SetActive(!string.IsNullOrWhiteSpace(message));
+        row.icon.sprite = good ? goodIcon : warningIcon;
+        row.text.text = message;
+    }
+
+    private void ShowCoinsBreakdown(int servedNeeds, int satisfactionPercent, int actualCoins)
+    {
+        if (coinsBreakdownText == null) return;
+
+        // Obnovená alebo sčítaná odmena nesedí s výpočtom tejto vlny, nesprávny rozpis neukážeme.
+        bool matches = WaveRewardCalculator.CalculateCoins(servedNeeds, satisfactionPercent) == actualCoins;
+        coinsBreakdownText.gameObject.SetActive(true);
+        coinsBreakdownText.text = matches
+            ? GameText.Get("WaveCoins_Breakdown", "{0} needs × {1} × satisfaction", servedNeeds, WaveRewardCalculator.CoinsPerNeed)
+            : GameText.Get("WaveCoins_Saved", "Includes a saved reward");
+
+        if (coinBoostTag == null) return;
+        coinBoostTag.SetActive(matches);
+        Put(coinBoostText, GameText.Get("WaveCoins_Boost", "×{0}",
+            WaveRewardCalculator.GetCoinMultiplier(satisfactionPercent).ToString("0.##", CultureInfo.InvariantCulture)));
+    }
+
+    private static void Put(TMP_Text field, string value)
+    {
+        if (field != null)
+            field.text = value;
+    }
 }

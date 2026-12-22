@@ -25,7 +25,7 @@ public class LocalizedResortValue : MonoBehaviour
 
         localization.StringReference.Arguments = new object[]
         {
-            manager.GetResource(ResourceType.ResortValue).ToString("N0")
+            manager.GetResource(ResourceType.ResortValue).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)
         };
 
         manager.OnResourceChanged += OnResourceChanged;
@@ -39,7 +39,7 @@ public class LocalizedResortValue : MonoBehaviour
 
         localization.StringReference.Arguments = new object[]
         {
-            amount.ToString("N0")
+            amount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)
         };
 
         localization.RefreshString();

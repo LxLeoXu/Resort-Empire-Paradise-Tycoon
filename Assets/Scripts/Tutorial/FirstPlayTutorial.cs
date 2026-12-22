@@ -262,7 +262,7 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
     private void Advance(float dt)
     {
         var claim = subscribedClaim;
-        if ((claim == null || claim.IsVipResult) && Time.unscaledTime >= claimLookupAt)
+        if (claim == null && Time.unscaledTime >= claimLookupAt)
         {
             claimLookupAt = Time.unscaledTime + 1f;
             claim = ClaimRewards.FindOrdinaryClaim();
@@ -771,10 +771,10 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
             "tut_upgrade" => "Upgrade now to serve more guests, or later.",
             "tut_continue" => "All good! Tap to keep playing.",
             "tut_done" => "You're all set! Have fun with your resort.",
-            "tut_skip" => "SKIP",
+            "tut_skip" => "Skip",
             "tut_skip_question" => "Skip the tutorial?",
-            "tut_skip_yes" => "SKIP",
-            "tut_skip_no" => "BACK",
+            "tut_skip_yes" => "Skip",
+            "tut_skip_no" => "Back",
             _ => string.Empty
         };
         return GameText.Get(key, fallback, args);

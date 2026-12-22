@@ -39,6 +39,7 @@ public class UpgradeModalUI : MonoBehaviour
     [Header("Buttons")]
     [SerializeField] private Button upgradeButton;
     [SerializeField] private Button laterButton;
+    [SerializeField] private Sprite mainButtonSprite, secondaryButtonSprite;
 
     [Header("Recommendation presentation")]
     [SerializeField] private TextMeshProUGUI windowTitle;
@@ -48,8 +49,6 @@ public class UpgradeModalUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI laterButtonLabel;
     private bool presentationCaptured;
     private TMP_Text messageLabel, upgradeButtonLabel;
-    private Vector2 originalWindowSize, originalHeaderSize;
-    private HorizontalAlignmentOptions originalTitleAlignment;
     private bool[] originalContentVisible;
 
     [Header("Hiring")]
@@ -107,12 +106,6 @@ public class UpgradeModalUI : MonoBehaviour
         presentationCaptured = true;
         if (noUpgradeContent != null) messageLabel = noUpgradeContent.GetComponent<TMP_Text>();
         if (upgradeButton != null) upgradeButtonLabel = upgradeButton.GetComponentInChildren<TMP_Text>(true);
-        if (windowTitle != null)
-        {
-            originalHeaderSize = windowTitle.rectTransform.sizeDelta;
-            originalTitleAlignment = windowTitle.horizontalAlignment;
-        }
-        if (windowRect != null) originalWindowSize = windowRect.sizeDelta;
         if (managerName != null) managerNameDefault = managerName.text;
         if (managerNote != null) managerNoteDefault = managerNote.text;
         originalContentVisible = new bool[upgradeOnlyContent != null ? upgradeOnlyContent.Length : 0];
@@ -123,16 +116,12 @@ public class UpgradeModalUI : MonoBehaviour
     private void SetRecommendationPresentation(bool hasRecommendation)
     {
         CapturePresentation();
-        if (windowTitle != null)
-        {
-            windowTitle.rectTransform.sizeDelta = hasRecommendation ? originalHeaderSize :
-                new Vector2(Mathf.Max(originalHeaderSize.x, originalWindowSize.x - 100), originalHeaderSize.y);
-            windowTitle.horizontalAlignment = hasRecommendation ? originalTitleAlignment : HorizontalAlignmentOptions.Center;
-        }
-        if (windowRect != null) windowRect.sizeDelta = originalWindowSize;
         for (int i = 0; i < originalContentVisible.Length; i++)
             if (upgradeOnlyContent[i] != null) upgradeOnlyContent[i].SetActive(hasRecommendation && originalContentVisible[i]);
         if (upgradeButton != null) upgradeButton.gameObject.SetActive(hasRecommendation);
+        // V okne je vždy jedno hlavné tlačidlo: bez ponuky vylepšenia je ním Continue.
+        if (laterButton != null && mainButtonSprite != null && secondaryButtonSprite != null)
+            laterButton.image.sprite = hasRecommendation ? secondaryButtonSprite : mainButtonSprite;
         if (noUpgradeContent != null) noUpgradeContent.SetActive(!hasRecommendation);
     }
 
@@ -262,24 +251,24 @@ public class UpgradeModalUI : MonoBehaviour
         var building = targetBuilding;
         bool offerUpgrade = building != null && building.CanUpgrade;
         string bName = building == null ? null : GameText.Building(building.offeredNeed, building.buildingName);
-        if (laterButtonLabel != null) laterButtonLabel.text = offerUpgrade ? GameText.Get("s5_later", "LATER") : GameText.Get("s5_continue", "CONTINUE");
+        if (laterButtonLabel != null) laterButtonLabel.text = offerUpgrade ? GameText.Get("s5_later", "Later") : GameText.Get("s5_continue", "Continue");
         if (buildingIcon != null) buildingIcon.enabled = building != null && building.buildingIcon != null;
         if (!offerUpgrade)
         {
             bool atMax = building != null && building.currentLevel >= building.EffectiveMaxLevel;
-            if (windowTitle != null) windowTitle.text = atMax ? GameText.Get("s5_max_level", "MAX LEVEL REACHED") : GameText.Get("s5_no_upgrade_needed", "NO UPGRADE NEEDED");
+            if (windowTitle != null) windowTitle.text = atMax ? GameText.Get("s5_max_level", "Max level reached") : GameText.Get("s5_no_upgrade_needed", "No upgrade needed");
             if (messageLabel != null)
                 messageLabel.text = atMax ? GameText.Get("s5_max_level_message", "{0} is already at its maximum level.", bName) : GameText.Get("s5_no_upgrade_message", "All buildings kept up with demand this wave.");
             if (missingCoinsText != null) missingCoinsText.gameObject.SetActive(false);
-            SetSlotsRowVisible(false);
+            SetRowVisible(slotsBefore, false);
             SetMaterialCostVisible(false);
             if (upgradeButton != null) upgradeButton.interactable = false;
             RebuildRightSideLayouts();
             return;
         }
 
-        if (windowTitle != null) windowTitle.text = GameText.Get("s5_upgrade_available", "UPGRADE AVAILABLE!");
-        if (upgradeButtonLabel != null) upgradeButtonLabel.text = GameText.Get("s5_upgrade_now", "UPGRADE NOW");
+        if (windowTitle != null) windowTitle.text = GameText.Get("s5_upgrade_available", "Upgrade available");
+        if (upgradeButtonLabel != null) upgradeButtonLabel.text = GameText.Get("s5_upgrade_now", "Upgrade now");
         if (buildingTitle != null) buildingTitle.text = bName;
         if (buildingIcon != null && building.buildingIcon != null) buildingIcon.sprite = building.buildingIcon;
 
@@ -288,7 +277,8 @@ public class UpgradeModalUI : MonoBehaviour
             : GameText.Get("s5_upgrade_description_slots", "Upgrade to add a worker slot and improve quality.");
 
         bool slotsIncrease = building.NextWorkerSlots > building.CurrentWorkerSlots;
-        SetSlotsRowVisible(slotsIncrease);
+        SetRowVisible(slotsBefore, slotsIncrease);
+        SetRowVisible(capacityBefore, building.NextCapacity > building.CurrentCapacity);
 
         if (slotsBefore != null && slotsAfter != null)
         {
@@ -333,7 +323,7 @@ public class UpgradeModalUI : MonoBehaviour
                 : $"{cost}";
         }
 
-        if (resortValueText != null) resortValueText.text = GameText.Get("s5_resort_gain", "+{0} Resort Value", gain);
+        if (resortValueText != null) resortValueText.text = $"+{gain}";
 
         RefreshAffordability();
         RebuildRightSideLayouts();
@@ -373,10 +363,11 @@ public class UpgradeModalUI : MonoBehaviour
             LayoutRebuilder.ForceRebuildLayoutImmediate(parent);
     }
 
-    private void SetSlotsRowVisible(bool visible)
+    // Riadok, v ktorom sa nič nemení (7 -> 7), sa neukazuje.
+    private static void SetRowVisible(TMP_Text before, bool visible)
     {
-        if (slotsBefore == null) return;
-        Transform row = slotsBefore.transform.parent != null ? slotsBefore.transform.parent.parent : null;
+        if (before == null) return;
+        Transform row = before.transform.parent != null ? before.transform.parent.parent : null;
         if (row != null) row.gameObject.SetActive(visible);
     }
 
@@ -486,30 +477,15 @@ public class UpgradeModalUI : MonoBehaviour
 
         bool hired = roster.HasSpecialist(role);
         bool canHire = roster.CanHireSpecialist(role);
-        string name = GameText.Role(roster.GetSpecialistName(role));
         int cost = roster.GetSpecialistHireCost(role);
 
         button.interactable = !hired && canHire;
         button.gameObject.SetActive(!hired);
         SetHiredBadge(button, hired);
 
-        TMP_Text costLabel = null;
-        TMP_Text titleLabel = null;
-        foreach (var tmp in button.GetComponentsInChildren<TMP_Text>(true))
-        {
-            if (tmp.gameObject.name == "Text") costLabel = tmp;
-            else if (titleLabel == null) titleLabel = tmp;
-        }
-
-        Transform coinIcon = button.transform.Find("CoinsIcon");
-        if (coinIcon != null)
-            coinIcon.gameObject.SetActive(!hired);
-
-        if (titleLabel != null)
-            titleLabel.text = hired ? name.ToUpperInvariant() : GameText.Get("s5_hire_role", "HIRE {0}", name.ToUpperInvariant());
-
-        if (costLabel != null)
-            costLabel.text = hired ? GameText.Get("common_hired", "HIRED") : $"{cost}";
+        // Na tlačidle je len cena, najatie ukazuje odznak vedľa neho.
+        var costLabel = button.GetComponentInChildren<TMP_Text>(true);
+        if (costLabel != null) costLabel.text = $"{cost}";
     }
 
     private static string FormatQualityTier(int level) => level switch

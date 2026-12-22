@@ -131,7 +131,7 @@ public static class ProgressionVerification
                 var nextLabel = (TMPro.TextMeshProUGUI)s5.FindProperty("laterButtonLabel").objectReferenceValue;
                 var nextButton = (UnityEngine.UI.Button)s5.FindProperty("laterButton").objectReferenceValue;
                 var upgradeAction = (UnityEngine.UI.Button)s5.FindProperty("upgradeButton").objectReferenceValue;
-                Require(heading.text == "NO UPGRADE NEEDED" && nextLabel.text == "CONTINUE" && !upgradeAction.gameObject.activeInHierarchy,
+                Require(heading.text == "No upgrade needed" && nextLabel.text == "Continue" && !upgradeAction.gameObject.activeInHierarchy,
                     "Empty S5 has correct title, Continue and no Upgrade button");
                 Require(!upgrade.transform.Find("Window/BuildingCard").gameObject.activeSelf && !upgrade.transform.Find("Window/Description").gameObject.activeSelf &&
                     upgrade.transform.Find("Window/NoUpgradeContent").gameObject.activeSelf, "Empty S5 hides all stale card, comparison and cost content");
@@ -156,17 +156,17 @@ public static class ProgressionVerification
                 Require(claim.SetRewardsForWave(3, new WaveRewardsData(1, 0, 0)), "S4 reward prepared");
                 claim.Claim();
                 Require(upgrade.gameObject.activeInHierarchy && upgrade.TargetBuilding != null && upgrade.TargetBuilding.offeredNeed == NeedType.Food, "Actual S4 Claim automatically opens S5 for the longest bottleneck");
-                Require(heading.text == "UPGRADE AVAILABLE!" && nextLabel.text == "LATER" && upgradeAction.gameObject.activeInHierarchy &&
+                Require(heading.text == "Upgrade available" && nextLabel.text == "Later" && upgradeAction.gameObject.activeInHierarchy &&
                     upgrade.transform.Find("Window/BuildingCard").gameObject.activeSelf && !messageRect.gameObject.activeSelf,
                     "Normal S5 presentation is restored after an empty result");
                 var restaurant = upgrade.TargetBuilding;
                 int previousLevel = restaurant.currentLevel;
                 restaurant.currentLevel = BuildingInfo.MaxLevel;
                 upgrade.OpenRecommended();
-                Require(upgrade.TargetBuilding == restaurant && heading.text == "MAX LEVEL REACHED" &&
+                Require(upgrade.TargetBuilding == restaurant && heading.text == "Max level reached" &&
                     message.gameObject.activeInHierarchy && message.text == $"{restaurant.buildingName} is already at its maximum level." &&
                     !upgradeAction.gameObject.activeInHierarchy && !upgrade.transform.Find("Window/Description").gameObject.activeInHierarchy &&
-                    nextLabel.text == "CONTINUE", "Max-level bottleneck shows the building name and Continue without a price or purchase");
+                    nextLabel.text == "Continue", "Max-level bottleneck shows the building name and Continue without a price or purchase");
                 nextButton.onClick.Invoke();
                 Require(!upgrade.gameObject.activeInHierarchy, "Continue closes the max-level result");
                 restaurant.currentLevel = previousLevel;
@@ -199,6 +199,7 @@ public static class ProgressionVerification
                 GamePersistence.DisableSaving = false;
                 foreach (var r in vip.Definition.requirements.Where(r => !r.bonus).Skip(1)) Require(vip.TryFulfillRequirement(r.id), "Mandatory VIP requirement fulfilled");
                 var bonus = vip.Definition.requirements.Single(r => r.bonus);
+                resources.SpendResource(ResourceType.Materials, resources.GetResource(ResourceType.Materials));
                 materials = resources.GetResource(ResourceType.Materials);
                 Require(!vip.TryFulfillRequirement(bonus.id) && resources.GetResource(ResourceType.Materials) == materials, "Missing materials do not change VIP progress");
                 resources.AddResource(ResourceType.Materials, bonus.materials);

@@ -93,7 +93,7 @@ internal static class GameText
             string name = line.Substring(4);
             string label = name switch
             {
-                "Sunset coctail" => Get("vip_request_welcome_basket", name),
+                "Sunset coctail" or "Sunset cocktail" => Get("vip_request_welcome_basket", name),
                 "Pool day" => Get("vip_request_room_preparation", name),
                 "Seafood dinner" => Get("vip_request_photo_spot", name),
                 "Local souvenirs" => Get("vip_request_local_souvenirs", name),

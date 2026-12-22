@@ -186,7 +186,7 @@ resultsDisplayed = resultsUI.ShowWaveResults(
             : GameText.Get("WaveFeedback_Positive", "{0} went great!", GameText.Need(best));
         negative = delayed == NeedType.None
             ? GameText.Get("WaveFeedback_Smooth", "Everything ran smoothly")
-            : GameText.Get("WaveFeedback_Improvement", "{0} capacity needs improvement", GameText.Building(delayed));
+            : GameText.Get("WaveFeedback_Improvement", "{0} needs more capacity", GameText.Building(delayed));
     }
 
 }

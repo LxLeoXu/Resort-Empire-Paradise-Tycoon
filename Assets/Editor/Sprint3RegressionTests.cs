@@ -130,7 +130,7 @@ public static class Sprint3RegressionTests
             var view = New("Ordinary S4").AddComponent<S4FigmaResultsUI>();
             var breakdown = New("Coins breakdown").AddComponent<TextMeshProUGUI>();
             var gems = New("Gems row").AddComponent<TextMeshProUGUI>();
-            Set(view, "claimRewards", claim); Set(view, "coinsBreakdownText", breakdown); Set(view, "gemsRewardText", gems);
+            Set(view, "claimRewards", claim); Set(view, "coinsBreakdownText", breakdown); Set(view, "rewardRows", new[] { new RewardRow { resource = ResourceType.Gems, root = gems.gameObject, amountText = gems } });
             breakdown.gameObject.SetActive(true); gems.gameObject.SetActive(true);
             string pending = JsonUtility.ToJson(claim.CaptureState());
             int coinsBefore = manager.GetResource(ResourceType.Coins);
@@ -175,7 +175,7 @@ public static class Sprint3RegressionTests
 
             definition = ScriptableObject.CreateInstance<VipGuestDefinition>();
             for (int i = 0; i < 4; i++) definition.requirements.Add(new VipRequirement { id = "r" + i, description = "Request " + i, bonus = i == 3, materials = 10 });
-            var vip = New("Isolated VIP").AddComponent<VipGuestController>(); Set(vip, "definition", definition); Set(vip, "ready", true);
+            var vip = New("Isolated VIP").AddComponent<VipGuestController>(); Set(vip, "guests", new List<VipGuestSlot> { new VipGuestSlot { definition = definition } }); Set(vip, "ready", true);
             var visit = new VipVisitSave { offered = true, waiting = true, guestId = definition.guestId, afterWave = 3,
                 fulfilled = new List<string> { "r0" }, activeTimers = new List<VipRequirementTimerSave> {
                     new VipRequirementTimerSave { requirementId = "r0", remainingSeconds = 4.5f, durationSeconds = 12f } } };

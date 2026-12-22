@@ -160,15 +160,46 @@ public static class StaffAndNeedCardTests
                 Check(recovery.text.Contains("Building") && !recovery.text.Contains("{"), "Recovery includes building name");
                 Color recovering = recovery.color;
                 card.ShowStatus(NeedCardStatus.Satisfied, "Building");
-                Check(recovery.color != recovering && recovery.text == "SATISFIED" &&
+                Check(recovery.color != recovering && recovery.text == "Satisfied" &&
                     !warning.transform.parent.gameObject.activeSelf, "Satisfied badge");
                 card.ShowStatus(NeedCardStatus.Ok, "Building");
                 Check(!recovery.transform.parent.gameObject.activeSelf, "Clear on next wave");
             }
+            CheckBoost(cards[0], instance);
             setComplaint.Invoke(controller, new object[] { NeedType.None });
             Check(!complaint.transform.parent.gameObject.activeSelf, "Hide complaint when the queue clears");
         }
         finally { Object.DestroyImmediate(panel); }
+    }
+
+    private static void CheckBoost(NeedCardUI card, BindingFlags instance)
+    {
+        var building = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/buildings/Restaurant.prefab"));
+        try
+        {
+            var service = building.GetComponentInChildren<BuildingService>(true);
+            var effect = service.GetComponent<SpeedBoostEffect>();
+            typeof(BuildingService).GetField("speedBoost", instance).SetValue(service, effect);
+            var refresh = typeof(NeedCardUI).GetMethod("RefreshBoost", instance);
+            var tag = card.transform.Find("BoostTag").gameObject;
+            var row = card.transform.Find("RecoveringSection").gameObject;
+            card.SetBuilding(service);
+
+            refresh.Invoke(card, null);
+            Check(!tag.activeSelf && !row.activeSelf, "No boost sign before the boost");
+            effect.Play(15f);
+            refresh.Invoke(card, null);
+            Check(tag.activeSelf && row.activeSelf && tag.GetComponentInChildren<TMP_Text>().text.Contains("15"), "Boost sign with the seconds left");
+            card.ShowStatus(NeedCardStatus.NoWorker, "Building");
+            Check(tag.activeSelf && !row.activeSelf, "Boost sign stays beside a warning");
+            card.ShowStatus(NeedCardStatus.Ok, "Building");
+            effect.Stop();
+            refresh.Invoke(card, null);
+            Check(!row.activeSelf, "Boost row closes with the boost");
+            card.GetComponent<NeedCardBoost>().Refresh(null, false, 0f, 1f);
+            Check(!tag.activeSelf, "Boost sign fades out");
+        }
+        finally { Object.DestroyImmediate(building); }
     }
 
     private static void Check(bool condition, string label)

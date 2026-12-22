@@ -103,6 +103,8 @@ public sealed partial class BuildingService : MonoBehaviour
 
     internal void RestoreManager(bool hired) => HasManager = hired && ManagerOffer != null;
     public bool IsBoosted => speedBoost != null && speedBoost.IsPlaying;
+    public float BoostRemaining => speedBoost != null ? speedBoost.Remaining : 0f;
+    public float BoostFraction => speedBoost != null ? speedBoost.Fraction : 0f;
     public bool BoostUsedThisWave => boostUsedThisWave;
 
     public bool CanBoost => speedBoost != null && info != null && info.isBuilt && !boostUsedThisWave

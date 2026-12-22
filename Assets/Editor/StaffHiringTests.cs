@@ -78,7 +78,7 @@ public static class StaffHiringTests
             Check(!buildings[1].TryHireManager() && !buildings[1].TryHireManager(ResourceType.Gems),"No duplicate manager");
             Button("buildingSelector").onClick.Invoke();
             worker.onClick.Invoke();
-            Check(!worker.interactable && Label(worker)=="Upgrade buildings to open more shifts" &&
+            Check(!worker.interactable && ((TMP_Text)fields.FindProperty("workerNote").objectReferenceValue).text=="Upgrade buildings to open more shifts" &&
                 roster.WorkerPrice==800 && wallet.GetResource(ResourceType.Coins)==4000,"Second price and localized limit");
             hireManager.onClick.Invoke();
             Button("butlerGemsButton").onClick.Invoke();

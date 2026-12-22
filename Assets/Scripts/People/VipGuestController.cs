@@ -108,6 +108,7 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
     public int Star4Threshold => star4Threshold;
     public int Star5Threshold => star5Threshold;
     public int MissingRoleStarCap => missingRoleStarCap;
+    public int ReputationReward => vipReputationReward;
 
     public string SaveKey => "vip-guests.v1";
     public string LastError { get; private set; }
@@ -703,7 +704,7 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
             // S7 has already committed all VIP rewards at this point.
             // Prefer the real purple S8 prefab; do not grant any resources in S8.
             if (!S8VipFigmaPanel.TryShowCompleted(
-                    guest, CurrentVisit, satisfactionPercent, stars, grantedRewards))
+                    guest, CurrentVisit, stars, grantedRewards))
             {
                 Debug.LogWarning("VIP: Purple S8 is unavailable; using the S4 results fallback.");
                 if (resultsUI == null)

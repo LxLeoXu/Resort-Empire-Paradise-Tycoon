@@ -88,7 +88,7 @@ public class ResourceCounter : MonoBehaviour
 
             case ResourceType.ResortValue:
                 valueText.text =
-                    GameText.Get("resort_value", "Resort Value: {0}", amount.ToString("N0"));
+                    GameText.Get("resort_value", "Resort Value: {0}", amount.ToString("N0", CultureInfo.InvariantCulture));
                 break;
 
             case ResourceType.Coins:

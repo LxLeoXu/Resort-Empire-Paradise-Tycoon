@@ -5,11 +5,11 @@ using UnityEngine.UI;
 
 public class S7_VipRequestBoardUI : MonoBehaviour
 {
-
-    private static readonly Color ColorReadySummary = new Color(0.086f, 0.396f, 0.204f); // #166534
-    private static readonly Color ColorError = new Color(0.725f, 0.11f, 0.11f);         // #B91C1C
-    private static readonly Color ColorServeEnabled = new Color(0.271f, 0.102f, 0.012f);// #451A03
-    private static readonly Color ColorServeDisabled = new Color(0.49f, 0.447f, 0.588f); // #7D7296
+    private static readonly Color ColorReadySummary = new Color32(0x15, 0x80, 0x3D, 0xFF);
+    private static readonly Color ColorNothingReady = new Color32(0x6B, 0x4A, 0x2E, 0xFF);
+    private static readonly Color ColorServeEnabled = new Color32(0x45, 0x1A, 0x03, 0xFF);
+    private static readonly Color ColorServeDisabled = new Color32(0x75, 0x61, 0x4F, 0xFF);
+    private const float ErrorSeconds = 2.5f;
 
     [Header("Ovládanie okna")]
     [SerializeField] private Button closeButton;
@@ -17,8 +17,10 @@ public class S7_VipRequestBoardUI : MonoBehaviour
     [Header("Ľavý panel (dynamické prvky)")]
     [SerializeField] private Image portraitImage;
     [SerializeField] private TMP_Text guestNameText;
-    [SerializeField] private Image[] miniStatusIcons = new Image[4];
+    [SerializeField] private GameObject servingReadyIcon;
     [SerializeField] private TMP_Text servingAmountText;
+    [Tooltip("Červená hláška pod štítkom (málo materiálu alebo energie). Zmizne sama.")]
+    [SerializeField] private TMP_Text errorText;
 
     [Header("Riadky požiadaviek")]
     [SerializeField] private S7_VIPRowUI[] rows = new S7_VIPRowUI[4];
@@ -27,20 +29,13 @@ public class S7_VipRequestBoardUI : MonoBehaviour
     [SerializeField] private Button serveAllButton;
     [SerializeField] private Image serveAllIcon;
     [SerializeField] private TMP_Text serveAllText;
-    [SerializeField] private Sprite serveEnabledIconSprite;
-    [SerializeField] private Sprite serveDisabledIconSprite;
 
-    [Header("Predvolené ikony potrieb")]
-    [SerializeField] private Sprite roomsIcon;
-    [SerializeField] private Sprite drinksIcon;
-    [SerializeField] private Sprite foodIcon;
-    [SerializeField] private Sprite relaxIcon;
-    [SerializeField] private Sprite oceanViewIcon;
+    [Header("Ikony potrieb")]
+    [SerializeField] private NeedIconSet needIcons;
 
     private VipGuestController controller;
     private WorkerRoster subscribedRoster;
-    private float errorMessageUntil = -1f;
-    private string errorMessage = "";
+    private float errorUntil;
 
     private void Awake()
     {
@@ -97,7 +92,7 @@ public class S7_VipRequestBoardUI : MonoBehaviour
         controller.Changed += Refresh;
         controller.VipCompleted += OnVipCompleted;
 
-        errorMessageUntil = -1f;
+        HideError();
         gameObject.SetActive(true);
         Refresh();
     }
@@ -125,11 +120,8 @@ public class S7_VipRequestBoardUI : MonoBehaviour
             }
         }
 
-        if (errorMessageUntil > 0f && Time.unscaledTime >= errorMessageUntil)
-        {
-            errorMessageUntil = -1f;
-            UpdateSummaryText(controller.GetReadyCount());
-        }
+        if (errorText.gameObject.activeSelf && Time.unscaledTime >= errorUntil)
+            HideError();
     }
 
     private void OnResourceChanged(ResourceType type, int newAmount)
@@ -170,8 +162,6 @@ public class S7_VipRequestBoardUI : MonoBehaviour
             if (reqs == null || i >= reqs.Count)
             {
                 rows[i].gameObject.SetActive(false);
-                if (i < miniStatusIcons.Length && miniStatusIcons[i] != null)
-                    miniStatusIcons[i].gameObject.SetActive(false);
                 continue;
             }
 
@@ -179,7 +169,6 @@ public class S7_VipRequestBoardUI : MonoBehaviour
             var state = controller.GetRequirementState(req);
             if (state == VipRequirementState.Ready) readyCount++;
 
-            Sprite icon = req.icon != null ? req.icon : GetNeedSprite(req.needType);
             bool isRoleMissing = !controller.IsRoleAvailable(req);
             int starCap = controller.GetRequirementStarCap(req);
 
@@ -189,19 +178,13 @@ public class S7_VipRequestBoardUI : MonoBehaviour
             rows[i].Bind(
                 req,
                 state,
-                icon,
+                needIcons.For(req),
                 playerMaterials,
                 controller.GetRemainingSeconds(req.id),
                 controller.GetTotalDuration(req.id),
                 isRoleMissing,
                 starCap,
                 HandleFixClicked);
-
-            if (i < miniStatusIcons.Length && miniStatusIcons[i] != null)
-            {
-                miniStatusIcons[i].gameObject.SetActive(true);
-                miniStatusIcons[i].sprite = rows[i].GetStatusSprite(state);
-            }
         }
 
         UpdateSummaryText(readyCount);
@@ -218,9 +201,7 @@ public class S7_VipRequestBoardUI : MonoBehaviour
 
         if (have < req.materials)
         {
-            errorMessage = GameText.Get("vip_not_enough_materials", $"Need {req.materials} Materials (have {have})", have, req.materials);
-            errorMessageUntil = Time.unscaledTime + 2.5f;
-            UpdateSummaryText(controller.GetReadyCount());
+            ShowError(GameText.Get("vip_not_enough_materials", "Need {1} materials,\nyou have {0}", have, req.materials));
             return;
         }
 
@@ -236,8 +217,7 @@ public class S7_VipRequestBoardUI : MonoBehaviour
 
         if (result == VipSpeedUpResult.NotEnoughEnergy)
         {
-            S7_VIPRowUI row = FindRow(req);
-            if (row != null) row.ShowSpeedUpHint();
+            ShowError(GameText.Get("vip_energy_hint", "Not enough energy. Energy is earned from waves."));
         }
         else if (result == VipSpeedUpResult.Failed)
         {
@@ -245,15 +225,16 @@ public class S7_VipRequestBoardUI : MonoBehaviour
         }
     }
 
-    private S7_VIPRowUI FindRow(VipRequirement req)
+    private void ShowError(string message)
     {
-        var reqs = controller.Definition.requirements;
-        for (int i = 0; i < rows.Length && i < reqs.Count; i++)
-        {
-            if (reqs[i] == req)
-                return rows[i];
-        }
-        return null;
+        errorText.text = message;
+        errorUntil = Time.unscaledTime + ErrorSeconds;
+        errorText.gameObject.SetActive(true);
+    }
+
+    private void HideError()
+    {
+        errorText.gameObject.SetActive(false);
     }
 
     private void OnServeAllClicked()
@@ -264,43 +245,15 @@ public class S7_VipRequestBoardUI : MonoBehaviour
 
     private void UpdateSummaryText(int readyCount)
     {
-        if (servingAmountText == null) return;
-
-        if (errorMessageUntil > 0f)
-        {
-            servingAmountText.text = errorMessage;
-            servingAmountText.color = ColorError;
-        }
-        else
-        {
-            servingAmountText.text = GameText.Get("vip_ready_to_serve", $"{readyCount} ready to serve", readyCount);
-            servingAmountText.color = ColorReadySummary;
-        }
+        servingReadyIcon.SetActive(readyCount > 0);
+        servingAmountText.text = GameText.Get("vip_ready_to_serve", "{0} ready to serve", readyCount);
+        servingAmountText.color = readyCount > 0 ? ColorReadySummary : ColorNothingReady;
     }
 
     private void UpdateServeAllButton(bool canServe)
     {
-        if (serveAllButton != null)
-            serveAllButton.interactable = canServe;
-
-        if (serveAllIcon != null)
-        {
-            Sprite spr = canServe ? serveEnabledIconSprite : serveDisabledIconSprite;
-            if (spr != null) serveAllIcon.sprite = spr;
-        }
-
-        if (serveAllText != null)
-            serveAllText.color = canServe ? ColorServeEnabled : ColorServeDisabled;
+        serveAllButton.interactable = canServe;
+        serveAllText.color = canServe ? ColorServeEnabled : ColorServeDisabled;
+        serveAllIcon.color = new Color(1f, 1f, 1f, canServe ? 1f : 0.55f);
     }
-
-    private Sprite GetNeedSprite(NeedType type) => type switch
-    {
-        NeedType.Rooms => roomsIcon,
-        NeedType.Drinks => drinksIcon,
-        NeedType.Food => foodIcon,
-        NeedType.Relax => relaxIcon,
-        NeedType.OceanView => oceanViewIcon,
-        _ => drinksIcon
-    };
-
 }

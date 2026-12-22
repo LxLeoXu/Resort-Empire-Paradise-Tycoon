@@ -199,10 +199,6 @@ MonoBehaviour:
     m_Key: vip_state_ready
     m_Metadata:
       m_Items: []
-  - m_Id: 11082869764149248
-    m_Key: vip_state_in_progress
-    m_Metadata:
-      m_Items: []
   - m_Id: 11082870405877760
     m_Key: vip_state_completed
     m_Metadata:
@@ -329,10 +325,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 13500242579374092
     m_Key: s2_catching_up
-    m_Metadata:
-      m_Items: []
-  - m_Id: 12083809735503872
-    m_Key: vip_role_cap
     m_Metadata:
       m_Items: []
   - m_Id: 12427484694925312
@@ -547,20 +539,12 @@ MonoBehaviour:
     m_Key: building_recovering
     m_Metadata:
       m_Items: []
-  - m_Id: 19374224509493274
-    m_Key: s2_satisfaction
-    m_Metadata:
-      m_Items: []
   - m_Id: 19374224509493275
     m_Key: s2_all_guests_arrived
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493276
     m_Key: s2_guests_arriving
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19374224509493277
-    m_Key: s2_guests_status
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493278
@@ -611,10 +595,6 @@ MonoBehaviour:
     m_Key: vip_guest_travel_blogger
     m_Metadata:
       m_Items: []
-  - m_Id: 19374224509493290
-    m_Key: vip_request
-    m_Metadata:
-      m_Items: []
   - m_Id: 19374224509493291
     m_Key: vip_maybe_later
     m_Metadata:
@@ -629,14 +609,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 19374224509493294
     m_Key: vip_requests_progress
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19374224509493295
-    m_Key: vip_request_cost
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19374224509493296
-    m_Key: vip_request_cost_completed
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493297
@@ -673,22 +645,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 19374224509493305
     m_Key: s8_guest_feedback
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19374224509493306
-    m_Key: s8_requests_answered
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19374224509493307
-    m_Key: s8_stay_rating
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19374224509493308
-    m_Key: s8_requests_served
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19374224509493309
-    m_Key: s8_stars
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493310
@@ -749,10 +705,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 19374224509493324
     m_Key: rush_already_sped_up
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19374224509493325
-    m_Key: next_wave_summary
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493326
@@ -833,6 +785,70 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 21949759508963330
     m_Key: settings_nature
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21957709065609216
+    m_Key: vip_service_good
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21957709115940864
+    m_Key: vip_service_risky
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21957709115940865
+    m_Key: vip_difficulty_easy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21957709115940866
+    m_Key: vip_difficulty_medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21957709115940867
+    m_Key: vip_difficulty_hard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21957709115940868
+    m_Key: vip_you_can_earn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21959076542930944
+    m_Key: s8_requests_of
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21959076547125248
+    m_Key: s8_rewards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21959076547125249
+    m_Key: s8_perfect_tag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21966225016872960
+    m_Key: s4_wave_number
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21969422762631168
+    m_Key: s2_premium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21971224958590976
+    m_Key: next_wave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22111566177492992
+    m_Key: WaveCoins_Boost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22113622737018880
+    m_Key: s2_boost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22113622778961920
+    m_Key: s2_boost_short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22113622778961921
+    m_Key: s2_boost_active
     m_Metadata:
       m_Items: []
   m_Metadata:

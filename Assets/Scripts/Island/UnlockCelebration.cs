@@ -31,7 +31,7 @@ public class UnlockCelebration : MonoBehaviour
         public Color ringColor = Color.white;
         public Color puffColor = new Color(0.96f, 0.9f, 0.78f, 1f);
         [Tooltip("{0} = the area's title")]
-        public string titleFormat = "{0} UNLOCKED!";
+        public string titleFormat = "{0} unlocked!";
         [Tooltip("Particles rise and sway (lanterns) instead of flying up and falling (drops)")]
         public bool rise;
         public int count = 8;
@@ -156,7 +156,7 @@ public class UnlockCelebration : MonoBehaviour
         shineRt.localRotation = Quaternion.Euler(0f, 0f, -22f);
         var t = Node("Title", banner, new Vector2(0f, 9f));
         t.sizeDelta = new Vector2(RibbonWidth - 200f, 80f);
-        label = Text(t, GameText.Get("s9_unlocked", s.titleFormat, GameText.Area(title)).ToUpperInvariant(), 40f);
+        label = Text(t, GameText.Get("s9_unlocked", s.titleFormat, GameText.Area(title)), 40f);
         label.enableAutoSizing = true;
         label.fontSizeMin = 24f;
         label.fontSizeMax = 40f;
