@@ -500,6 +500,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1983935017152472640}
   - component: {fileID: 7959768704915312680}
+  - component: {fileID: 17867580226385637}
+  - component: {fileID: 4925096035588494689}
   m_Layer: 5
   m_Name: QuitModal
   m_TagString: Untagged
@@ -540,6 +542,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6882bd498df293a4d8fbf430a7598e61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ModalWindow
+--- !u!114 &17867580226385637
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6914845135903216411}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82ab9ca699258e14bbf20f4024906e74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WindowIntro
+  content: {fileID: 4925096035588494689}
+  window: {fileID: 7749680579024565952}
+  groups: []
+--- !u!225 &4925096035588494689
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6914845135903216411}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &7344106934011809332
 GameObject:
   m_ObjectHideFlags: 0

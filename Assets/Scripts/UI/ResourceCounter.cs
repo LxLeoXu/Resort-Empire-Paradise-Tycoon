@@ -16,6 +16,8 @@ public class ResourceCounter : MonoBehaviour
     private int shownAmount = -1;
     private int shownTarget = -1;
 
+    public ResourceType Type => resourceType;
+
     private void Start()
     {
         manager = ResourceManager.Instance;
@@ -25,6 +27,9 @@ public class ResourceCounter : MonoBehaviour
             Debug.LogError("ResourceCounter: Missing manager or text!");
             return;
         }
+
+        // Nová suma sa v lište dopočíta, nepreskočí.
+        valueText.gameObject.AddComponent<RollingNumber>();
 
         // SampleScene already binds this label through LocalizedResortValue.
         if (resourceType == ResourceType.ResortValue &&

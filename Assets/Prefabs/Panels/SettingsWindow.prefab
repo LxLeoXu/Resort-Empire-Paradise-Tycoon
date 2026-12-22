@@ -2762,6 +2762,8 @@ GameObject:
   - component: {fileID: 1433865936940821963}
   - component: {fileID: 4669923414871101826}
   - component: {fileID: 6666742362151400757}
+  - component: {fileID: 1776042222512967308}
+  - component: {fileID: 6268612767435693628}
   m_Layer: 5
   m_Name: SettingsWindow
   m_TagString: Untagged
@@ -2842,6 +2844,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6882bd498df293a4d8fbf430a7598e61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ModalWindow
+--- !u!114 &1776042222512967308
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6298917381404468776}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82ab9ca699258e14bbf20f4024906e74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WindowIntro
+  content: {fileID: 6268612767435693628}
+  window: {fileID: 812857032362024840}
+  groups: []
+--- !u!225 &6268612767435693628
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6298917381404468776}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &6315913371346917559
 GameObject:
   m_ObjectHideFlags: 0
@@ -3320,7 +3349,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.5882353}
+  m_Color: {r: 0.101960786, g: 0.047058824, b: 0.015686275, a: 0.8509804}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1

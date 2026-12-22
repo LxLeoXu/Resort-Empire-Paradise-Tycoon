@@ -763,6 +763,8 @@ GameObject:
   - component: {fileID: 2377555088822550759}
   - component: {fileID: 2367049299850625510}
   - component: {fileID: 4426062247169524544}
+  - component: {fileID: 3998648453879258845}
+  - component: {fileID: 748620823812472643}
   m_Layer: 5
   m_Name: S7_VipRequestBoard Variant
   m_TagString: Untagged
@@ -875,6 +877,51 @@ MonoBehaviour:
     drinks: {fileID: 21300000, guid: f2d6df6159fd0e64bb84eadd96c1e793, type: 3}
     relax: {fileID: 21300000, guid: 24dd9c13bb1351c4dab51db29f64c7bf, type: 3}
     oceanView: {fileID: 21300000, guid: 9d85bc0fd65f96f4ab1d78ad27e11923, type: 3}
+--- !u!114 &3998648453879258845
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4329002299901914379}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82ab9ca699258e14bbf20f4024906e74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WindowIntro
+  content: {fileID: 748620823812472643}
+  window: {fileID: 1182389536093762554}
+  groups:
+  - parts:
+    - {fileID: 7955617981433740218}
+    at: 0.1
+    step: 0
+    fromScale: 0.85
+  - parts:
+    - {fileID: 3567768473016949395}
+    - {fileID: 5975445380098876754}
+    - {fileID: 6513314249211785785}
+    - {fileID: 8828619713675083966}
+    at: 0.16
+    step: 0.06
+    fromScale: 0.94
+  - parts:
+    - {fileID: 8763692489086948855}
+    at: 0.38
+    step: 0
+    fromScale: 0.85
+--- !u!225 &748620823812472643
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4329002299901914379}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &6116420032186325197
 GameObject:
   m_ObjectHideFlags: 0

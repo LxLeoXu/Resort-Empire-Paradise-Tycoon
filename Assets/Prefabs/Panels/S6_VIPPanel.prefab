@@ -816,6 +816,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3103710625084452926}
+  - component: {fileID: 7400163628128074280}
   m_Layer: 5
   m_Name: Request_4
   m_TagString: Untagged
@@ -849,6 +850,18 @@ RectTransform:
   m_AnchoredPosition: {x: 1018, y: -466}
   m_SizeDelta: {x: 1020, y: 84}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &7400163628128074280
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 480797846148739663}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &546902524708366282
 GameObject:
   m_ObjectHideFlags: 0
@@ -2381,6 +2394,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3370799762457393846}
+  - component: {fileID: 6492964105101568897}
   m_Layer: 5
   m_Name: Request_2
   m_TagString: Untagged
@@ -2414,6 +2428,18 @@ RectTransform:
   m_AnchoredPosition: {x: 1018, y: -298}
   m_SizeDelta: {x: 1020, y: 84}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &6492964105101568897
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1871493992891797689}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &2061910136532438124
 GameObject:
   m_ObjectHideFlags: 0
@@ -4468,6 +4494,8 @@ GameObject:
   m_Component:
   - component: {fileID: 95203644541477606}
   - component: {fileID: 379633320368465398}
+  - component: {fileID: 8566600239366421794}
+  - component: {fileID: 709853676502413851}
   m_Layer: 5
   m_Name: S6_VIPPanel
   m_TagString: Untagged
@@ -4566,6 +4594,51 @@ MonoBehaviour:
   openRequestsButton: {fileID: 4854224701802441057}
   maybeLaterButton: {fileID: 7185922371597019417}
   declineButton: {fileID: 2091414223864758118}
+--- !u!114 &8566600239366421794
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4667806649371103386}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82ab9ca699258e14bbf20f4024906e74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WindowIntro
+  content: {fileID: 709853676502413851}
+  window: {fileID: 7854095172903832373}
+  groups:
+  - parts:
+    - {fileID: 14709625297840890}
+    at: 0.1
+    step: 0
+    fromScale: 0.85
+  - parts:
+    - {fileID: 1618111621050786588}
+    - {fileID: 3370799762457393846}
+    - {fileID: 7641191434543795527}
+    - {fileID: 3103710625084452926}
+    at: 0.16
+    step: 0.06
+    fromScale: 0.94
+  - parts:
+    - {fileID: 8134262770397356510}
+    at: 0.38
+    step: 0
+    fromScale: 0.85
+--- !u!225 &709853676502413851
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4667806649371103386}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &4706912185209580474
 GameObject:
   m_ObjectHideFlags: 0
@@ -5986,6 +6059,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7641191434543795527}
+  - component: {fileID: 5855553622519951842}
   m_Layer: 5
   m_Name: Request_3
   m_TagString: Untagged
@@ -6019,6 +6093,18 @@ RectTransform:
   m_AnchoredPosition: {x: 1018, y: -382}
   m_SizeDelta: {x: 1020, y: 84}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &5855553622519951842
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6476451847385094837}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &6539139608208984351
 GameObject:
   m_ObjectHideFlags: 0
@@ -7818,6 +7904,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1618111621050786588}
+  - component: {fileID: 397273085101053819}
   m_Layer: 5
   m_Name: Request_1
   m_TagString: Untagged
@@ -7850,6 +7937,18 @@ RectTransform:
   m_AnchoredPosition: {x: 1018, y: -214}
   m_SizeDelta: {x: 1020, y: 84}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &397273085101053819
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8668275117009842984}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &8760899723501388003
 GameObject:
   m_ObjectHideFlags: 0

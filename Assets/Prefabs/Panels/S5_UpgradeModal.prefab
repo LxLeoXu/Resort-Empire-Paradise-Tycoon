@@ -463,6 +463,7 @@ GameObject:
   - component: {fileID: 2439636940427939985}
   - component: {fileID: 4097524629727474328}
   - component: {fileID: 4433803637694242614}
+  - component: {fileID: 4781399097671544314}
   m_Layer: 5
   m_Name: Workers
   m_TagString: Untagged
@@ -521,6 +522,18 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!225 &4781399097671544314
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 230983032886894731}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &290124023380679946
 GameObject:
   m_ObjectHideFlags: 0
@@ -669,6 +682,7 @@ GameObject:
   - component: {fileID: 1202220371979288696}
   - component: {fileID: 632513413452945529}
   - component: {fileID: 2047698297009439878}
+  - component: {fileID: 4242662725873975822}
   m_Layer: 5
   m_Name: Gain
   m_TagString: Untagged
@@ -726,6 +740,18 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!225 &4242662725873975822
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 437246542930532841}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &439050191198845947
 GameObject:
   m_ObjectHideFlags: 0
@@ -3820,6 +3846,8 @@ GameObject:
   - component: {fileID: 5348141233016671122}
   - component: {fileID: 1604527737888421995}
   - component: {fileID: 4198068237831912499}
+  - component: {fileID: 4108738653128651874}
+  - component: {fileID: 1216683525741066642}
   m_Layer: 5
   m_Name: S5_UpgradeModal
   m_TagString: Untagged
@@ -3954,6 +3982,41 @@ MonoBehaviour:
   waveManager: {fileID: 0}
   poolSpot: {fileID: 0}
   bungalowsSpot: {fileID: 0}
+--- !u!114 &4108738653128651874
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2904491299301160449}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82ab9ca699258e14bbf20f4024906e74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WindowIntro
+  content: {fileID: 1216683525741066642}
+  window: {fileID: 2032461658489033690}
+  groups:
+  - parts:
+    - {fileID: 7268480244027236001}
+    - {fileID: 2353993124986632247}
+    - {fileID: 2439636940427939985}
+    - {fileID: 1202220371979288696}
+    at: 0.12
+    step: 0.05
+    fromScale: 0.94
+--- !u!225 &1216683525741066642
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2904491299301160449}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &2907006967937919036
 GameObject:
   m_ObjectHideFlags: 0
@@ -10505,6 +10568,7 @@ GameObject:
   - component: {fileID: 2353993124986632247}
   - component: {fileID: 6765172924547852546}
   - component: {fileID: 919659709966201928}
+  - component: {fileID: 8860630358230593464}
   m_Layer: 5
   m_Name: Quality
   m_TagString: Untagged
@@ -10563,6 +10627,18 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!225 &8860630358230593464
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7334465768385637781}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &7382316193183232493
 GameObject:
   m_ObjectHideFlags: 0
@@ -12490,6 +12566,7 @@ GameObject:
   - component: {fileID: 7268480244027236001}
   - component: {fileID: 991000009151654384}
   - component: {fileID: 1296791242591614072}
+  - component: {fileID: 8910571443417832439}
   m_Layer: 5
   m_Name: Capacity
   m_TagString: Untagged
@@ -12548,6 +12625,18 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!225 &8910571443417832439
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8474753538358673864}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &8549342419868835429
 GameObject:
   m_ObjectHideFlags: 0
