@@ -34,7 +34,7 @@ public partial class DevDebugManager : MonoBehaviour
     [Tooltip("Dočasne vypne okno a vyplácanie dennej odmeny (len v Editore / Development builde).")]
     [SerializeField] private bool disableDailyReward = false;
 
-    private Rect persistenceRect = new Rect(Screen.width - 290, Screen.height - 350, 270, 130);
+    private Rect persistenceRect = new Rect(Screen.width - 290, Screen.height - 350, 270, 90);
     private Rect tuningButtonRect = new Rect(25, Screen.height - 85, 180, 65);
     private Rect tuningWindowRect = new Rect(25, 30, 850, 720);
     private Rect liveSatisfactionRect = new Rect(Screen.width / 2f - 160, 20, 320, 95);
@@ -84,7 +84,7 @@ public partial class DevDebugManager : MonoBehaviour
 
     private void Start()
     {
-        persistenceRect = new Rect(Mathf.Max(15, Screen.width - 290), Mathf.Max(15, Screen.height - 350), 270, 130);
+        persistenceRect = new Rect(Mathf.Max(15, Screen.width - 290), Mathf.Max(15, Screen.height - 350), 270, 90);
         tuningButtonRect = new Rect(25, Screen.height - 85, 180, 65);
         tuningWindowRect = new Rect(30, 30, Mathf.Min(850, Screen.width * 0.8f), Screen.height * 0.90f);
         liveSatisfactionRect = new Rect((Screen.width - 320) / 2f, 15, 320, 95);
@@ -358,12 +358,21 @@ public partial class DevDebugManager : MonoBehaviour
         bool isSavingEnabled = !GamePersistence.DisableSaving;
 
         GUI.color = isSavingEnabled ? Color.green : Color.red;
-        if (GUI.Button(new Rect(10, 35, persistenceRect.width - 20, 38), isSavingEnabled ? "Save: ZAPNUTÉ" : "Save: VYPNUTÉ"))
-            GamePersistence.DisableSaving = isSavingEnabled;
-
-        GUI.color = Color.yellow;
-        if (GUI.Button(new Rect(10, 80, persistenceRect.width - 20, 38), "Zmazať Save"))
-            GamePersistence.DeleteSaveFiles();
+        if (GUI.Button(new Rect(10, 35, persistenceRect.width - 20, 42),
+            isSavingEnabled ? "Vypnúť + Zmazať" : "Save VYP (Zapnúť)"))
+        {
+            if (isSavingEnabled)
+            {
+                GamePersistence.DisableSaving = true;
+                GamePersistence.DeleteSaveFiles();
+                Debug.Log("Ukladanie je VYPNUTÉ a save bol zmazaný.");
+            }
+            else
+            {
+                GamePersistence.DisableSaving = false;
+                Debug.Log("Ukladanie je teraz ZAPNUTÉ.");
+            }
+        }
         GUI.color = Color.white;
     }
 

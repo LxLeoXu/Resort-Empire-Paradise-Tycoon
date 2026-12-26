@@ -30,18 +30,18 @@ public sealed class GameBalanceConfig : ScriptableObject
     // =========================================================================
     [Header("1. Štartovacie meny (nová hra)")]
     [Min(0)] public int startingCoins = 0;
-    [Min(0)] public int startingEnergy = 10;
+    [Min(0)] public int startingEnergy = 0;
     [Tooltip("Horný strop energie (platí vždy).")]
-    [Min(1)] public int energyCap = 50;
+    [Min(1)] public int energyCap = 10;
     [Min(0)] public int startingReputation = 0;
     [Min(0)] public int startingMaterials = 0;
     [Min(0)] public int startingGems = 0;
     [Min(0)] public int startingResortValue = 700;
 
     // =========================================================================
-    // 2. DENNÁ / COMEBACK ODMENA (jedna rovnaká odmena, prvý štart nič nedá)
+    // 2. DENNÁ / COMEBACK ODMENA
     // =========================================================================
-    [Header("2. Denná / comeback odmena (prvé spustenie hry nič nedá)")]
+    [Header("2. Denná / comeback odmena")]
     public ResourceBundle dailyReward = new ResourceBundle
     {
         coins = 0,
@@ -58,52 +58,46 @@ public sealed class GameBalanceConfig : ScriptableObject
     [Header("3. Vlny — príchod, násobič a soft debut")]
     [Min(1f)] public float waveArrivalDurationS = 90f;
     [Min(0.1f)] public float waveScaleMultiplier = 1f;
-
-    [Tooltip("Pomer novej potreby pri mäkkom debute (soft debut je vždy zapnutý).")]
     [Range(0.1f, 1f)] public float newNeedDebutRatio = 0.50f;
 
     public List<WaveDemandRow> waves = new List<WaveDemandRow>
-{
-    new WaveDemandRow { waveNumber = 1, waveScale = 1.50f, reputationReward = 15, visualGuests = 12, rooms = 8,  drinks = 8,  food = 6,  relax = 0,  oceanView = 0  },
-    new WaveDemandRow { waveNumber = 2, waveScale = 1.50f, reputationReward = 20, visualGuests = 18, rooms = 12, drinks = 16, food = 10, relax = 0,  oceanView = 0  },
-    new WaveDemandRow { waveNumber = 3, waveScale = 1.75f, reputationReward = 25, visualGuests = 24, rooms = 16, drinks = 18, food = 14, relax = 0,  oceanView = 0  },
-    new WaveDemandRow { waveNumber = 4, waveScale = 2.00f, reputationReward = 30, visualGuests = 26, rooms = 16, drinks = 18, food = 14, relax = 8,  oceanView = 0  },
-    new WaveDemandRow { waveNumber = 5, waveScale = 2.25f, reputationReward = 35, visualGuests = 34, rooms = 20, drinks = 22, food = 18, relax = 16, oceanView = 0  },
-    new WaveDemandRow { waveNumber = 6, waveScale = 2.50f, reputationReward = 40, visualGuests = 40, rooms = 25, drinks = 28, food = 22, relax = 20, oceanView = 0  },
-    new WaveDemandRow { waveNumber = 7, waveScale = 2.75f, reputationReward = 45, visualGuests = 42, rooms = 25, drinks = 28, food = 22, relax = 20, oceanView = 10 },
-    new WaveDemandRow { waveNumber = 8, waveScale = 3.00f, reputationReward = 50, visualGuests = 52, rooms = 31, drinks = 35, food = 28, relax = 25, oceanView = 16 },
-};
+    {
+        new WaveDemandRow { waveNumber = 1, waveScale = 1.00f, reputationReward = 15, visualGuests = 12, rooms = 8,  drinks = 8,  food = 6,  relax = 0,  oceanView = 0  },
+        new WaveDemandRow { waveNumber = 2, waveScale = 1.00f, reputationReward = 20, visualGuests = 18, rooms = 12, drinks = 16, food = 10, relax = 0,  oceanView = 0  },
+        new WaveDemandRow { waveNumber = 3, waveScale = 2.35f, reputationReward = 25, visualGuests = 24, rooms = 16, drinks = 18, food = 14, relax = 0,  oceanView = 0  },
+        new WaveDemandRow { waveNumber = 4, waveScale = 3.00f, reputationReward = 30, visualGuests = 26, rooms = 16, drinks = 18, food = 14, relax = 8,  oceanView = 0  },
+        new WaveDemandRow { waveNumber = 5, waveScale = 3.00f, reputationReward = 35, visualGuests = 34, rooms = 20, drinks = 22, food = 18, relax = 16, oceanView = 0  },
+        new WaveDemandRow { waveNumber = 6, waveScale = 3.00f, reputationReward = 40, visualGuests = 40, rooms = 25, drinks = 28, food = 22, relax = 20, oceanView = 0  },
+        new WaveDemandRow { waveNumber = 7, waveScale = 3.00f, reputationReward = 45, visualGuests = 42, rooms = 25, drinks = 28, food = 22, relax = 20, oceanView = 10 },
+        new WaveDemandRow { waveNumber = 8, waveScale = 3.00f, reputationReward = 50, visualGuests = 52, rooms = 31, drinks = 35, food = 28, relax = 25, oceanView = 16 },
+    };
 
     // =========================================================================
-    // 4. MINI-EVENT: SUDDEN RUSH
+    // 4. MINI-EVENT: SUDDEN RUSH (vždy v 2. vlne)
     // =========================================================================
     [Header("4. Mini-event: Sudden Rush")]
     public bool enableSuddenRush = true;
     public int rushWave => 2;
     [Min(1f)] public float rushStartTimeS = 45f;
     [Min(1)] public int rushExtraUnits = 4;
-    [Min(1f)] public float rushDurationS = 10f;
+    [Min(1f)] public float rushDurationS = 4f;
 
     // =========================================================================
     // 5. HOSTIA — POHYB, RAD, TRPEZLIVOSŤ, SPOKOJNOSŤ A VÁHY
     // =========================================================================
     [Header("5. Hostia — pohyb a rad")]
-    [Min(0.1f)] public float guestWalkingSpeed = 1.6f;
+    [Min(0.1f)] public float guestWalkingSpeed = 1.8f;
     [Min(0.1f)] public float workerWalkingSpeed = 1.8f;
     [Min(0.1f)] public float boatSpeed = 2.0f;
     [Min(0.1f)] public float queueSpacing = 0.45f;
     public bool guestsVanishAtEntrance = true;
 
     [Header("5b. Spokojnosť hostí a podlahy")]
-    [Min(0f)] public float patienceGraceS = 10f;
-    [Min(0f)] public float patienceFloorAfterS = 10f;
-    [Range(-2f, 1f)] public float unitFloor = 0.0f;
-
-    [Tooltip("Sila eskalujúcej penalizácie (0 = vypnuté). Pri exp 3.0 skús 4.0 až 6.0; pri exp 2.0 skús 1.5 až 3.0.")]
-    [Range(0f, 10f)] public float unhappyEscalationStrength = 5.0f;
-
-    [Tooltip("Strmosť krivky: 2.0 = pozvoľnejší nárast, 3.0 = prví nespokojní skoro nebolia, masa áno.")]
-    [Range(1f, 10f)] public float unhappyEscalationExponent = 3.0f;
+    [Min(0f)] public float patienceGraceS = 9f;
+    [Min(0f)] public float patienceFloorAfterS = 9f;
+    [Range(-2f, 1f)] public float unitFloor = -1.45f;
+    [Range(0f, 10f)] public float unhappyEscalationStrength = 3.25f;
+    [Range(1f, 10f)] public float unhappyEscalationExponent = 10f;
     [Range(0f, 1f)] public float waveFloor = 0.40f;
     [Range(0f, 3f)] public float qualityBonusScale = 1.0f;
     [Min(1f)] public float oceanViewWeight = 1.5f;
@@ -132,17 +126,15 @@ public sealed class GameBalanceConfig : ScriptableObject
     [Range(0, 100)] public int wavePerfectThreshold = 100;
 
     [Header("7b. Odmeny z bežnej vlny")]
-    [Min(0)] public int coinsPerNeed = 16;
+    [Min(0)] public int coinsPerNeed = 8;
     public bool useStarTableForCoinMultiplier = true;
-    [Tooltip("Násobiče mincí: 1★, 2★, 3★, 4★, 5★, Perfect.")]
     public float[] coinMultiplierByTier = new float[] { 0.4f, 0.6f, 0.8f, 1.0f, 1.2f, 1.3f };
-    [Tooltip("Energy odmena za vlnu: 1★, 2★, 3★, 4★, 5★, Perfect.")]
-    public int[] energyByWaveTier = new int[] { 0, 1, 2, 3, 5, 5 };
-    [Min(0)] public int materialsFor4StarLow = 1;
+    public int[] energyByWaveTier = new int[] { 1, 2, 3, 4, 5, 6 };
+    [Min(0)] public int materialsFor4StarLow = 11;
     [Range(0, 100)] public int materials4StarHighMinPercent = 85;
-    [Min(0)] public int materialsFor4StarHigh = 2;
-    [Min(0)] public int materialsFor5Star = 3;
-    [Min(0)] public int materialsForPerfect = 3;
+    [Min(0)] public int materialsFor4StarHigh = 11;
+    [Min(0)] public int materialsFor5Star = 16;
+    [Min(0)] public int materialsForPerfect = 21;
     public int[] reputationByWaveTier = new int[] { 0, 0, 0, 0, 0, 0 };
     [Min(0f)] public float resortValuePerNeed = 1.25f;
     public int[] resortValueBonusByWaveTier = new int[] { 0, 0, 0, 0, 0, 0 };
@@ -153,7 +145,6 @@ public sealed class GameBalanceConfig : ScriptableObject
     // 8. BUDOVY, OBSLUHA, KAPACITA A CENY UPGRADOV (Lv1–Lv5 + SPA)
     // =========================================================================
     [Header("8. Obsluha v budovách (čas)")]
-    [Tooltip("Ako dlho trvá obsluha 1 jednotky s 1 Workerom (s). Build doc: 12 s.")]
     [Min(0.1f)] public float defaultServiceDurationS = 4f;
     public bool allowPerBuildingServiceDuration = false;
 
@@ -177,52 +168,47 @@ public sealed class GameBalanceConfig : ScriptableObject
     };
 
     // =========================================================================
-    // 9. WORKERI (rýchlosť bez/s Workerom a najímanie), MANAGERI, SPECIALISTI
+    // 9. WORKERI, MANAGERI, SPECIALISTI
     // =========================================================================
     [Header("9. Workeri — rýchlosť a najímanie")]
-    [Tooltip("Rýchlosť budovy BEZ Workera (0.33 = tretina). Nikdy 0!")]
-    [Range(0.05f, 1f)] public float noWorkerSpeed = 0.33f;
-
-    [Tooltip("Rýchlosť budovy podľa počtu Workerov (1w, 2w, 3w).")]
+    [Range(0.05f, 1f)] public float noWorkerSpeed = 0.3f;
     public float[] speedByWorkerCount = new float[] { 1.0f, 1.5f, 1.8f };
-
     [Min(0)] public int startingWorkers = 2;
     [Min(0)] public int workersIncludedPerNewBuilding = 1;
     [Min(0)] public int workerHireBaseCoinCost = 400;
     [Min(0)] public int workerHireCoinCostStep = 200;
     [Min(0)] public int workerHireResortValue = 50;
-    [Range(0.1f, 0.99f)] public float workerCapRatio = 0.80f;
+    [Range(0.1f, 0.99f)] public float workerCapRatio = 0.8f;
 
     [Header("9b. Manageri (5 — násobič výkonu wave budovy + VIP roster)")]
     public List<ManagerConfig> managers = new List<ManagerConfig>
     {
-        new ManagerConfig { managerId = "receptionist", displayName = "Receptionist", buildingId = "reception",  coinPrice = 800, gemPrice = 5, speedMultiplier = 1.2f, resortValueGain = 50 },
-        new ManagerConfig { managerId = "chef",         displayName = "Chef",         buildingId = "restaurant", coinPrice = 800, gemPrice = 5, speedMultiplier = 1.2f, resortValueGain = 50 },
-        new ManagerConfig { managerId = "bartender",    displayName = "Bartender",    buildingId = "beach_bar",  coinPrice = 800, gemPrice = 5, speedMultiplier = 1.2f, resortValueGain = 50 },
-        new ManagerConfig { managerId = "lifeguard",    displayName = "Lifeguard",    buildingId = "pool",       coinPrice = 800, gemPrice = 5, speedMultiplier = 1.2f, resortValueGain = 50 },
-        new ManagerConfig { managerId = "bellhop",      displayName = "Bellhop",      buildingId = "bungalows",  coinPrice = 800, gemPrice = 5, speedMultiplier = 1.2f, resortValueGain = 50 },
+        new ManagerConfig { managerId = "receptionist", displayName = "Receptionist", buildingId = "reception",  coinPrice = 1500, gemPrice = 5, speedMultiplier = 1.2f, resortValueGain = 50 },
+        new ManagerConfig { managerId = "chef",         displayName = "Chef",         buildingId = "restaurant", coinPrice = 1500, gemPrice = 5, speedMultiplier = 1.2f, resortValueGain = 50 },
+        new ManagerConfig { managerId = "bartender",    displayName = "Bartender",    buildingId = "beach_bar",  coinPrice = 1500, gemPrice = 5, speedMultiplier = 1.2f, resortValueGain = 50 },
+        new ManagerConfig { managerId = "lifeguard",    displayName = "Lifeguard",    buildingId = "pool",       coinPrice = 1500, gemPrice = 5, speedMultiplier = 1.2f, resortValueGain = 50 },
+        new ManagerConfig { managerId = "bellhop",      displayName = "Bellhop",      buildingId = "bungalows",  coinPrice = 1500, gemPrice = 5, speedMultiplier = 1.2f, resortValueGain = 50 },
     };
 
     [Header("9c. Specialisti (2 — bez budovy, len pre VIP roster)")]
     public List<SpecialistConfig> specialists = new List<SpecialistConfig>
     {
-        new SpecialistConfig { specialistId = "butler",  displayName = "Butler",  coinPrice = 1000, gemPrice = 5, resortValueGain = 50 },
-        new SpecialistConfig { specialistId = "captain", displayName = "Captain", coinPrice = 1000, gemPrice = 5, resortValueGain = 50 },
+        new SpecialistConfig { specialistId = "butler",  displayName = "Butler",  coinPrice = 2000, gemPrice = 5, resortValueGain = 50 },
+        new SpecialistConfig { specialistId = "captain", displayName = "Captain", coinPrice = 2000, gemPrice = 5, resortValueGain = 50 },
     };
 
     // =========================================================================
-    // 10. ODOMYKANIE NOVÝCH BUDOV / OBLASTÍ (S9)
+    // 10. ODOMYKANIE NOVÝCH BUDOV / OBLASTÍ (S9) — jediné miesto pre prahy Reputácie
     // =========================================================================
     [Header("10. Area Unlocks (S9)")]
-    [Tooltip("False = gate podľa čísla vlny. True = gate podľa prahu Reputácie.")]
     public bool useReputationGatesForUnlocks = true;
 
     public List<AreaUnlockConfig> areaUnlocks = new List<AreaUnlockConfig>
-{
-    new AreaUnlockConfig { areaId = "pool",      displayName = "Pool",      isVipOnly = false, unlockAfterWave = 3, unlockReputationThreshold = 60,  coinCost = 1200, workersIncluded = 1, resortValueOnUnlock = 150 },
-    new AreaUnlockConfig { areaId = "spa",       displayName = "Spa",       isVipOnly = true,  unlockAfterWave = 5, unlockReputationThreshold = 125, coinCost = 4000, workersIncluded = 0, resortValueOnUnlock = 400 },
-    new AreaUnlockConfig { areaId = "bungalows", displayName = "Bungalows", isVipOnly = false, unlockAfterWave = 6, unlockReputationThreshold = 165, coinCost = 2500, workersIncluded = 1, resortValueOnUnlock = 250 },
-};
+    {
+        new AreaUnlockConfig { areaId = "pool",      displayName = "Pool",      isVipOnly = false, unlockAfterWave = 1, unlockReputationThreshold = 50,  coinCost = 1200, workersIncluded = 1, resortValueOnUnlock = 150 },
+        new AreaUnlockConfig { areaId = "bungalows", displayName = "Bungalows", isVipOnly = false, unlockAfterWave = 1, unlockReputationThreshold = 250, coinCost = 2500, workersIncluded = 1, resortValueOnUnlock = 250 },
+        new AreaUnlockConfig { areaId = "spa",       displayName = "Spa",       isVipOnly = true,  unlockAfterWave = 1, unlockReputationThreshold = 100, coinCost = 3000, workersIncluded = 0, resortValueOnUnlock = 400 },
+    };
 
     // =========================================================================
     // 11. ENERGY BOOSTY A REWARDED VIDEO
@@ -257,22 +243,91 @@ public sealed class GameBalanceConfig : ScriptableObject
     [Range(1, 5)] public int vipMissingRoleStarCap = 3;
     public bool payVipBonusRewardsBelow5Stars = true;
     [Min(0)] public int defaultVipReputationReward = 100;
-    [Min(0)] public int firstPerfectVipGems = 0;
+    [Min(0)] public int firstPerfectVipGems = 10;
     [Min(1f)] public float vipTimerCheckpointIntervalS = 10f;
     [Min(0f)] public float vipOfferDurationS = 0f;
 
     [Header("12b. Štyria VIP hostia (príchody, náklady, odmeny)")]
-    public bool overrideVipGuestAssets = false;
+    public bool overrideVipGuestAssets = true;
+
     public List<VipGuestConfig> vipGuests = new List<VipGuestConfig>
-{
-    CreateVip("travel-blogger", "Travel Blogger", 5, 0, 300, 100, "welcome-basket", "room-preparation", "photo-spot", "local-souvenirs"),
-    CreateVip("wedding-couple", "Wedding Couple", 6, 0, 600, 250, "honeymoon-suite", "candlelight-dinner", "couples-spa", "sunset-champagne-toast"),
-    CreateVip("investor",       "Investor",       7, 0, 850, 400, "private-business-suite", "executive-lunch", "resort-boat-tour", "premium-cocktails"),
-    CreateVip("influencer",     "Influencer",     8, 0, 999, 500, "photo-ready-room", "beach-drinks-shoot", "pool-reel", "wellness-content-shoot"),
-};
+    {
+        new VipGuestConfig
+        {
+            guestId = "travel-blogger",
+            displayName = "Travel Blogger",
+            arrivalAfterWave = 5,
+            reputationReward = 100,
+            previewCoinsMin = 1000,
+            previewCoinsMax = 1500,
+            baseRewards  = new ResourceBundle { coins = 1000, energy = 4, materials = 0, gems = 0, reputation = 80,  resortValue = 150 },
+            bonusRewards = new ResourceBundle { coins = 500,  energy = 2, materials = 0, gems = 0, reputation = 20,  resortValue = 100 },
+            requirements = new List<VipRequirementConfig>
+            {
+                new VipRequirementConfig { requirementId = "welcome-basket",         isBonus = false, startsReady = false, materialsCost = 5,  serveDurationSeconds = 12f },
+                new VipRequirementConfig { requirementId = "room-preparation",       isBonus = false, startsReady = false, materialsCost = 7,  serveDurationSeconds = 12f },
+                new VipRequirementConfig { requirementId = "photo-spot",             isBonus = false, startsReady = false, materialsCost = 5,  serveDurationSeconds = 12f },
+                new VipRequirementConfig { requirementId = "local-souvenirs",        isBonus = true,  startsReady = false, materialsCost = 9,  serveDurationSeconds = 12f },
+            }
+        },
+        new VipGuestConfig
+        {
+            guestId = "wedding-couple",
+            displayName = "Wedding Couple",
+            arrivalAfterWave = 6,
+            reputationReward = 120,
+            previewCoinsMin = 1250,
+            previewCoinsMax = 1750,
+            baseRewards  = new ResourceBundle { coins = 1250, energy = 4, materials = 0, gems = 0, reputation = 90,  resortValue = 200 },
+            bonusRewards = new ResourceBundle { coins = 1750, energy = 2, materials = 0, gems = 0, reputation = 30,  resortValue = 150 },
+            requirements = new List<VipRequirementConfig>
+            {
+                new VipRequirementConfig { requirementId = "honeymoon-suite",        isBonus = false, startsReady = false, materialsCost = 6,  serveDurationSeconds = 12f },
+                new VipRequirementConfig { requirementId = "candlelight-dinner",     isBonus = false, startsReady = false, materialsCost = 7,  serveDurationSeconds = 12f },
+                new VipRequirementConfig { requirementId = "couples-spa",            isBonus = false, startsReady = false, materialsCost = 10, serveDurationSeconds = 12f },
+                new VipRequirementConfig { requirementId = "sunset-champagne-toast", isBonus = true,  startsReady = false, materialsCost = 9,  serveDurationSeconds = 12f },
+            }
+        },
+        new VipGuestConfig
+        {
+            guestId = "investor",
+            displayName = "Investor",
+            arrivalAfterWave = 7,
+            reputationReward = 140,
+            previewCoinsMin = 1500,
+            previewCoinsMax = 2000,
+            baseRewards  = new ResourceBundle { coins = 1500, energy = 4, materials = 0, gems = 0, reputation = 100, resortValue = 250 },
+            bonusRewards = new ResourceBundle { coins = 2000, energy = 2, materials = 0, gems = 0, reputation = 40,  resortValue = 200 },
+            requirements = new List<VipRequirementConfig>
+            {
+                new VipRequirementConfig { requirementId = "private-business-suite", isBonus = false, startsReady = false, materialsCost = 10, serveDurationSeconds = 12f },
+                new VipRequirementConfig { requirementId = "executive-lunch",        isBonus = false, startsReady = false, materialsCost = 12, serveDurationSeconds = 12f },
+                new VipRequirementConfig { requirementId = "resort-boat-tour",       isBonus = false, startsReady = false, materialsCost = 15, serveDurationSeconds = 12f },
+                new VipRequirementConfig { requirementId = "premium-cocktails",      isBonus = true,  startsReady = false, materialsCost = 13, serveDurationSeconds = 12f },
+            }
+        },
+        new VipGuestConfig
+        {
+            guestId = "influencer",
+            displayName = "Influencer",
+            arrivalAfterWave = 8,
+            reputationReward = 160,
+            previewCoinsMin = 1750,
+            previewCoinsMax = 2250,
+            baseRewards  = new ResourceBundle { coins = 1750, energy = 4, materials = 0, gems = 0, reputation = 110, resortValue = 300 },
+            bonusRewards = new ResourceBundle { coins = 2250, energy = 2, materials = 0, gems = 0, reputation = 50,  resortValue = 250 },
+            requirements = new List<VipRequirementConfig>
+            {
+                new VipRequirementConfig { requirementId = "photo-ready-room",       isBonus = false, startsReady = false, materialsCost = 12, serveDurationSeconds = 12f },
+                new VipRequirementConfig { requirementId = "beach-drinks-shoot",     isBonus = false, startsReady = false, materialsCost = 14, serveDurationSeconds = 12f },
+                new VipRequirementConfig { requirementId = "pool-reel",              isBonus = false, startsReady = false, materialsCost = 16, serveDurationSeconds = 12f },
+                new VipRequirementConfig { requirementId = "wellness-content-shoot", isBonus = true,  startsReady = false, materialsCost = 18, serveDurationSeconds = 12f },
+            }
+        },
+    };
 
     // =========================================================================
-    // 14. POMOCNÉ A LOOKUP METÓDY
+    // 13. POMOCNÉ A LOOKUP METÓDY
     // =========================================================================
     public float GetWaveMultiplier(int waveNum)
     {
@@ -334,11 +389,6 @@ public sealed class GameBalanceConfig : ScriptableObject
         return s >= materials4StarHighMinPercent ? materialsFor4StarHigh : materialsFor4StarLow;
     }
 
-    public int GetWaveReputationReward(int satisfactionPercent)
-    {
-        if (reputationByWaveTier == null || reputationByWaveTier.Length < 6) return 0;
-        return Mathf.Max(0, reputationByWaveTier[GetWaveTierIndex(satisfactionPercent)]);
-    }
     public int GetWaveReputationReward(int waveId, int satisfactionPercent)
     {
         if (waveId > 0 && waves != null)
@@ -354,6 +404,12 @@ public sealed class GameBalanceConfig : ScriptableObject
                 return Mathf.Max(0, waves[idx].reputationReward);
         }
         return GetWaveReputationReward(satisfactionPercent);
+    }
+
+    public int GetWaveReputationReward(int satisfactionPercent)
+    {
+        if (reputationByWaveTier == null || reputationByWaveTier.Length < 6) return 0;
+        return Mathf.Max(0, reputationByWaveTier[GetWaveTierIndex(satisfactionPercent)]);
     }
 
     public int GetWaveResortValueBonus(int satisfactionPercent)
@@ -497,16 +553,14 @@ public sealed class GameBalanceConfig : ScriptableObject
         waveFloor = Mathf.Clamp01(waveFloor);
         unitFloor = Mathf.Clamp(unitFloor, -2f, 1f);
         unhappyEscalationStrength = Mathf.Max(0f, unhappyEscalationStrength);
-        unhappyEscalationExponent = Mathf.Max(1f, unhappyEscalationExponent);
+        unhappyEscalationExponent = Mathf.Clamp(unhappyEscalationExponent, 1f, 10f);
         oceanViewWeight = Mathf.Max(1f, oceanViewWeight);
 
         if (waves != null)
         {
             for (int i = 0; i < waves.Count; i++)
-            {
                 if (waves[i] != null && waves[i].waveScale <= 0f)
                     waves[i].waveScale = 1f;
-            }
         }
     }
 
@@ -528,9 +582,7 @@ public sealed class GameBalanceConfig : ScriptableObject
     public sealed class WaveDemandRow
     {
         [Min(1)] public int waveNumber = 1;
-        [Tooltip("Násobič veľkosti presne pre túto vlnu (1.0 = čísla bez násobenia).")]
         [Min(0.1f)] public float waveScale = 1.0f;
-        [Tooltip("Presná odmena Reputácie za dokončenie tejto vlny.")]
         [Min(0)] public int reputationReward;
         [Min(1)] public int visualGuests = 12;
         [Min(0)] public int rooms;
@@ -568,7 +620,7 @@ public sealed class GameBalanceConfig : ScriptableObject
         public string managerId;
         public string displayName;
         public string buildingId;
-        [Min(0)] public int coinPrice = 800;
+        [Min(0)] public int coinPrice = 1500;
         [Min(0)] public int gemPrice = 5;
         [Range(1f, 2f)] public float speedMultiplier = 1.2f;
         [Min(0)] public int resortValueGain = 50;
@@ -579,7 +631,7 @@ public sealed class GameBalanceConfig : ScriptableObject
     {
         public string specialistId;
         public string displayName;
-        [Min(0)] public int coinPrice = 1000;
+        [Min(0)] public int coinPrice = 2000;
         [Min(0)] public int gemPrice = 5;
         [Min(0)] public int resortValueGain = 50;
     }
@@ -590,8 +642,8 @@ public sealed class GameBalanceConfig : ScriptableObject
         public string areaId;
         public string displayName;
         public bool isVipOnly;
-        [Min(1)] public int unlockAfterWave = 3;
-        [Min(0)] public int unlockReputationThreshold = 100;
+        [Min(1)] public int unlockAfterWave = 1;
+        [Min(0)] public int unlockReputationThreshold = 50;
         [Min(0)] public int coinCost = 1200;
         [Min(0)] public int workersIncluded = 1;
         [Min(0)] public int resortValueOnUnlock = 150;
@@ -613,7 +665,7 @@ public sealed class GameBalanceConfig : ScriptableObject
     {
         public string guestId;
         public string displayName;
-        [Min(1)] public int arrivalAfterWave = 3;
+        [Min(1)] public int arrivalAfterWave = 5;
         [Min(0)] public int reputationReward = 100;
         [Min(0)] public int previewCoinsMin = 1000;
         [Min(0)] public int previewCoinsMax = 1500;
@@ -640,29 +692,4 @@ public sealed class GameBalanceConfig : ScriptableObject
             }
         };
     }
-
-    private static VipGuestConfig CreateVip(
-        string id, string displayName, int arrivalWave, int repReward,
-        int baseCoins, int bonusCoins,
-        string req1, string req2, string req3, string bonusReq)
-        {
-            return new VipGuestConfig
-            {
-                guestId = id,
-                displayName = displayName,
-                arrivalAfterWave = arrivalWave,
-                reputationReward = repReward,
-                previewCoinsMin = baseCoins,
-                previewCoinsMax = baseCoins + bonusCoins,
-                baseRewards = new ResourceBundle { coins = baseCoins },
-                bonusRewards = new ResourceBundle { coins = bonusCoins },
-                requirements = new List<VipRequirementConfig>
-            {
-                new VipRequirementConfig { requirementId = req1,     isBonus = false, startsReady = false, materialsCost = 10, serveDurationSeconds = 12f },
-                new VipRequirementConfig { requirementId = req2,     isBonus = false, startsReady = false, materialsCost = 15, serveDurationSeconds = 12f },
-                new VipRequirementConfig { requirementId = req3,     isBonus = false, startsReady = false, materialsCost = 20, serveDurationSeconds = 12f },
-                new VipRequirementConfig { requirementId = bonusReq, isBonus = true,  startsReady = false, materialsCost = 10, serveDurationSeconds = 12f },
-            }
-            };
-        }
 }

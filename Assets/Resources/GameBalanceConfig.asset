@@ -498,14 +498,14 @@ MonoBehaviour:
       energy: 4
       materials: 0
       gems: 0
-      reputation: 80
+      reputation: 0
       resortValue: 150
     bonusRewards:
       coins: 500
       energy: 2
       materials: 0
       gems: 0
-      reputation: 20
+      reputation: 0
       resortValue: 100
     requirements:
     - requirementId: welcome-basket
@@ -534,7 +534,7 @@ MonoBehaviour:
       missingRoleStarCap: 0
   - guestId: wedding-couple
     displayName: Wedding Couple
-    arrivalAfterWave: 5
+    arrivalAfterWave: 6
     reputationReward: 120
     previewCoinsMin: 1250
     previewCoinsMax: 1750
@@ -543,14 +543,14 @@ MonoBehaviour:
       energy: 4
       materials: 0
       gems: 0
-      reputation: 90
+      reputation: 0
       resortValue: 200
     bonusRewards:
       coins: 1750
       energy: 2
       materials: 0
       gems: 0
-      reputation: 30
+      reputation: 0
       resortValue: 150
     requirements:
     - requirementId: honeymoon-suite
@@ -579,7 +579,7 @@ MonoBehaviour:
       missingRoleStarCap: 0
   - guestId: investor
     displayName: Investor
-    arrivalAfterWave: 6
+    arrivalAfterWave: 7
     reputationReward: 140
     previewCoinsMin: 1500
     previewCoinsMax: 2000
@@ -588,14 +588,14 @@ MonoBehaviour:
       energy: 4
       materials: 0
       gems: 0
-      reputation: 100
+      reputation: 0
       resortValue: 250
     bonusRewards:
       coins: 2000
       energy: 2
       materials: 0
       gems: 0
-      reputation: 40
+      reputation: 0
       resortValue: 200
     requirements:
     - requirementId: private-business-suite
@@ -633,14 +633,14 @@ MonoBehaviour:
       energy: 4
       materials: 0
       gems: 0
-      reputation: 110
+      reputation: 0
       resortValue: 300
     bonusRewards:
       coins: 2250
       energy: 2
       materials: 0
       gems: 0
-      reputation: 50
+      reputation: 0
       resortValue: 250
     requirements:
     - requirementId: photo-ready-room
