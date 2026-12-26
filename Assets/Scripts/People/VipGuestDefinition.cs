@@ -5,19 +5,13 @@ using UnityEngine;
 public enum VipRequiredRole
 {
     None = 0,
-
-    // Špecialisti (bez budovy)
     Butler = 1,
     Captain = 2,
-
-    // Manažéri budov (pripravené pre kolegov)
     Receptionist = 10,
     Chef = 11,
     Bartender = 12,
     Lifeguard = 13,
     Bellhop = 14,
-
-    // VIP budova
     Spa = 20
 }
 
@@ -37,19 +31,13 @@ public sealed class VipRequirement
     [Min(0)] public int materials = 10;
 
     [Header("Požadovaná rola (VIP pripravenosť)")]
-    [Tooltip("Rola potrebná pre plnú kvalitu (špecialista, manažér alebo Spa). Ak chýba, požiadavka sa dá splniť, ale s nižším stropom hviezd.")]
     public VipRequiredRole requiredRole = VipRequiredRole.None;
-
-    [Tooltip("Strop hviezd pri chýbajúcej role (0 = použije sa hlavné číslo z VipGuestController, napr. 3★).")]
     [Range(0, 5)] public int missingRoleStarCap = 0;
 
     [Header("S7 Vizuál a časovanie")]
     public NeedType needType = NeedType.Drinks;
-    [Tooltip("Ak je prázdne, názov miesta sa doplní automaticky podľa Need Type.")]
     public string locationName;
-    [Tooltip("Voliteľná vlastná ikona. Ak je prázdna, použije sa ikona podľa Need Type.")]
     public Sprite icon;
-    [Tooltip("Zaškrtni, ak požiadavka nevyžaduje Fix a začína rovno ako READY.")]
     public bool startsReady = false;
     [Min(1f)] public float serveDurationSeconds = 12f;
 }
@@ -75,30 +63,74 @@ public sealed class VipGuestDefinition : ScriptableObject
     public List<VipReward> rewards = new();
     public List<VipReward> bonusRewards = new();
 
-    /// <summary>
-    /// Rozsah odmeny pre jeden zdroj (napr. mince) pre kartu S6.
-    /// min = splnené len povinné požiadavky, max = aj bonusová (Perfect Stay).
-    /// Rovnaké čísla ako výsledok na S8 (rewards + bonusRewards).
-    /// </summary>
+    private GameBalanceConfig.VipRequirementConfig FindConfigRequirement(VipRequirement req)
+    {
+        if (req == null) return null;
+        var guestCfg = GameBalanceConfig.Instance?.GetVipGuestConfig(guestId);
+        if (guestCfg == null || guestCfg.requirements == null) return null;
+
+        string target = GameBalanceConfig.NormalizeId(req.id);
+        for (int i = 0; i < guestCfg.requirements.Count; i++)
+        {
+            var r = guestCfg.requirements[i];
+            if (r != null && GameBalanceConfig.NormalizeId(r.requirementId) == target)
+                return r;
+        }
+        return null;
+    }
+
+    public int GetEffectiveRequirementMaterials(VipRequirement req)
+    {
+        var reqCfg = FindConfigRequirement(req);
+        if (reqCfg != null) return Mathf.Max(0, reqCfg.materialsCost);
+        return req != null ? Mathf.Max(0, req.materials) : 0;
+    }
+
+    public float GetEffectiveServeDuration(VipRequirement req)
+    {
+        var reqCfg = FindConfigRequirement(req);
+        if (reqCfg != null) return Mathf.Max(1f, reqCfg.serveDurationSeconds);
+        return req != null ? Mathf.Max(1f, req.serveDurationSeconds) : 12f;
+    }
+
+    public int GetEffectiveMissingRoleStarCap(VipRequirement req)
+    {
+        var reqCfg = FindConfigRequirement(req);
+        if (reqCfg != null) return reqCfg.missingRoleStarCap;
+        return req != null ? req.missingRoleStarCap : 0;
+    }
+
+    public List<VipReward> GetEffectiveRewards()
+    {
+        var cfg = GameBalanceConfig.Instance;
+        var guestCfg = cfg?.GetVipGuestConfig(guestId);
+        if (guestCfg != null)
+            return cfg.ToVipRewards(guestCfg.baseRewards);
+        return rewards != null ? new List<VipReward>(rewards) : new List<VipReward>();
+    }
+
+    public List<VipReward> GetEffectiveBonusRewards()
+    {
+        var cfg = GameBalanceConfig.Instance;
+        var guestCfg = cfg?.GetVipGuestConfig(guestId);
+        if (guestCfg != null)
+            return cfg.ToVipRewards(guestCfg.bonusRewards);
+        return bonusRewards != null ? new List<VipReward>(bonusRewards) : new List<VipReward>();
+    }
+
     public void GetRewardRange(ResourceType resource, out int min, out int max)
     {
-        min = SumRewards(rewards, resource);
-        max = min + SumRewards(bonusRewards, resource);
+        min = SumRewards(GetEffectiveRewards(), resource);
+        max = min + SumRewards(GetEffectiveBonusRewards(), resource);
     }
 
     private static int SumRewards(List<VipReward> list, ResourceType resource)
     {
         int total = 0;
-
-        if (list == null)
-            return total;
-
+        if (list == null) return total;
         foreach (var r in list)
-        {
             if (r != null && r.resource == resource)
                 total += r.amount;
-        }
-
         return total;
     }
 

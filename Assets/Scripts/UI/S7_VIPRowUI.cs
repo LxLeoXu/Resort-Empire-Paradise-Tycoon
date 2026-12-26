@@ -74,7 +74,8 @@ public class S7_VIPRowUI : MonoBehaviour
         float totalDurationSec,
         bool isRoleMissing,
         int starCap,
-        Action<VipRequirement> fixCallback)
+        Action<VipRequirement> fixCallback,
+        int materialCost = -1)
     {
         currentReq = req;
         onFixClicked = fixCallback;
@@ -128,8 +129,9 @@ public class S7_VIPRowUI : MonoBehaviour
 
         if (missing)
         {
-            bool enough = playerMaterials >= req.materials;
-            fixAmountText.text = enough ? $"{req.materials}" : $"{playerMaterials}/{req.materials}";
+            int cost = materialCost >= 0 ? materialCost : req.materials;
+            bool enough = playerMaterials >= cost;
+            fixAmountText.text = enough ? $"{cost}" : $"{playerMaterials}/{cost}";
             fixAmountText.color = enough ? ColorText : ColorMissing;
         }
 

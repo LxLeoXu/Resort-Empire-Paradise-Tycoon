@@ -8,28 +8,45 @@ public sealed partial class WaveSession
     public event Action StateRestored;
     public int GetServedCount(NeedType need) => servedByType.TryGetValue(need, out int count) ? count : 0;
     public bool TryGetNeed(int id, out WaveNeed need) => pending.TryGetValue(id, out need);
+
     public WaveSave CaptureState()
     {
-        var data = new WaveSave { state = State, number = WaveNumber, nextId = nextId, emitted = EmittedCount,
-            served = ServedCount, vipServed = VipServedCount, vipEveryNthGuest = VipEveryNthGuest, hasVipState = true,
-            duration = ArrivalDuration, elapsed = Elapsed, arrivalsEnded = ArrivalsEnded,
-            holdArrivals = HoldArrivalsOpen, guestReturnPending = guestReturnPending, definition = CurrentWave,
-            guestOwners = new List<int>(guestOwners), visitorsWithoutNeeds = visitorsWithoutNeeds,
+        var data = new WaveSave
+        {
+            state = State,
+            number = WaveNumber,
+            nextId = nextId,
+            emitted = EmittedCount,
+            served = ServedCount,
+            vipServed = VipServedCount,
+            vipEveryNthGuest = VipEveryNthGuest,
+            hasVipState = true,
+            duration = ArrivalDuration,
+            elapsed = Elapsed,
+            arrivalsEnded = ArrivalsEnded,
+            holdArrivals = HoldArrivalsOpen,
+            guestReturnPending = guestReturnPending,
+            definition = CurrentWave,
+            guestOwners = new List<int>(guestOwners),
+            visitorsWithoutNeeds = visitorsWithoutNeeds,
             visitorsArrived = visitorsArrived,
-            arrivals = new List<NeedType>(arrivals), inService = new List<int>(inService), inTransit = new List<int>(inTransit) };
+            arrivals = new List<NeedType>(arrivals),
+            inService = new List<int>(inService),
+            inTransit = new List<int>(inTransit)
+        };
         foreach (var need in pending.Values) data.pending.Add(new NeedSave(need));
         foreach (var entry in servedByType) data.servedByType.Add(new CountSave { type = entry.Key, count = entry.Value });
-        // SCRUM-395: Ulozenie statistik cakania
         data.queueWaits = CaptureQueueWaitStatistics();
         data.bottlenecks = CaptureBottlenecks();
         return data;
     }
+
     public void RestoreState(WaveSave data)
     {
         if (data.number > catalog.Count) throw new InvalidOperationException("Saved wave is not in the catalog.");
         State = data.state; WaveNumber = data.number; nextId = data.nextId; EmittedCount = data.emitted;
         VipServedCount = data.vipServed;
-        VipEveryNthGuest = data.hasVipState ? data.vipEveryNthGuest : 5;
+        VipEveryNthGuest = 0;
         ServedCount = data.served; ArrivalDuration = data.duration; Elapsed = data.elapsed; ArrivalsEnded = data.arrivalsEnded;
         HoldArrivalsOpen = data.holdArrivals; guestReturnPending = data.guestReturnPending; CurrentWave = data.definition;
         arrivals.Clear(); arrivals.AddRange(data.arrivals);
@@ -37,8 +54,6 @@ public sealed partial class WaveSession
         guestOwners.Clear();
         if (data.guestOwners == null || data.guestOwners.Count == 0)
         {
-            // Legacy saves already have one physical agent per need (including occupied seats).
-            // Finish that trip unchanged; the next StartWave uses the new itineraries.
             for (int i = 0; i < arrivals.Count; i++) guestOwners.Add(FirstNeedId + i);
         }
         else guestOwners.AddRange(data.guestOwners);
@@ -59,6 +74,7 @@ public sealed partial class WaveSession
         RestoreQueueWaitStatistics(data.queueWaits);
         RestoreBottlenecks(data.bottlenecks);
     }
+
     public void NotifyStateRestored() { StateChanged?.Invoke(); StateRestored?.Invoke(); }
 }
 
@@ -69,17 +85,20 @@ public sealed partial class WaveManager
         data.wave = Session.CaptureState(); data.relaxDebuted = hasRelaxDebuted;
         data.oceanViewDebuted = hasOceanViewDebuted; data.lastExecutedWave = lastExecutedWave;
     }
+
     public void RestoreProgress(GameState data, bool restoreWave = true)
     {
         useTestWave = false; hasRelaxDebuted = data.relaxDebuted; hasOceanViewDebuted = data.oceanViewDebuted;
         lastExecutedWave = data.lastExecutedWave;
         if (restoreWave) Session.RestoreState(data.wave);
     }
+
     public void StartFreshProgress()
     {
         useTestWave = false; hasRelaxDebuted = hasOceanViewDebuted = false; lastExecutedWave = null;
         Session.RestoreState(new WaveSave());
     }
+
     public void RestartSavedWave(WaveSave saved)
     {
         int number = Mathf.Clamp(saved.number, 1, catalog.Count);
@@ -88,15 +107,20 @@ public sealed partial class WaveManager
         if (definition == null || definition.guests < 1 || definition.rooms < 0 || definition.drinks < 0 ||
             definition.food < 0 || definition.relax < 0 || definition.oceanView < 0 || definition.TotalNeeds < 1 || definition.TotalNeeds > 10000)
             definition = catalog.GetWave(number - 1);
+        float cfgDuration = GameBalanceConfig.Instance != null ? GameBalanceConfig.Instance.waveArrivalDurationS : arrivalDuration;
         double duration = saved.duration > 0 && !double.IsNaN(saved.duration) && !double.IsInfinity(saved.duration)
-            ? saved.duration : arrivalDuration;
+            ? saved.duration : cfgDuration;
         lastExecutedWave = definition;
         Session.StartWave(duration, GetBuiltBuildingNeeds(), definition);
     }
+
     public void RestoreIdleProgress(WaveSave saved)
     {
-        Session.RestoreState(new WaveSave { number = Mathf.Clamp(saved.number, 0, catalog.Count),
-            state = saved.state == WaveState.Result ? WaveState.Result : WaveState.Waiting });
+        Session.RestoreState(new WaveSave
+        {
+            number = Mathf.Clamp(saved.number, 0, catalog.Count),
+            state = saved.state == WaveState.Result ? WaveState.Result : WaveState.Waiting
+        });
     }
 }
 
@@ -105,13 +129,19 @@ public partial class ResourceManager
     public List<ResourceSave> CaptureResources()
     {
         var data = new List<ResourceSave>();
-        foreach (ResourceType type in Enum.GetValues(typeof(ResourceType))) data.Add(new ResourceSave { type = type, amount = GetResource(type) });
+        foreach (ResourceType type in Enum.GetValues(typeof(ResourceType)))
+            data.Add(new ResourceSave { type = type, amount = GetResource(type) });
         return data;
     }
+
     public void RestoreResources(List<ResourceSave> data)
     {
         resources.Clear();
-        foreach (var r in data) { resources[r.type] = r.amount; OnResourceChanged?.Invoke(r.type, r.amount); }
+        foreach (var r in data)
+        {
+            resources[r.type] = r.amount;
+            OnResourceChanged?.Invoke(r.type, r.amount);
+        }
     }
 }
 
@@ -129,6 +159,7 @@ public sealed partial class BuildingService
         data.boostUsed = boostUsedThisWave;
         return data;
     }
+
     public void RestoreState(BuildingSave data)
     {
         EnsureSeats(); queue.Clear(); approaching.Clear();
@@ -159,6 +190,7 @@ public partial class BuildingSpot
     private int builtPrefabIndex = -1;
     public GameObject SpawnedBuilding => spawnedBuilding;
     public int BuiltPrefabIndex => builtPrefabIndex;
+
     public GameObject RestoreBuilding(int index)
     {
         if (spawnedBuilding != null) return spawnedBuilding;
@@ -166,8 +198,9 @@ public partial class BuildingSpot
             throw new InvalidOperationException("Saved building prefab is unavailable.");
         spawnedBuilding = Instantiate(buildingPrefabs[index], transform.position, Quaternion.identity);
         builtPrefabIndex = index; isOccupied = true; gameObject.SetActive(false);
-        return spawnedBuilding; // Loading neither charges coins nor grants ResortValue a second time.
+        return spawnedBuilding;
     }
+
     public void ResetRestoredBuilding()
     {
         if (spawnedBuilding != null) { spawnedBuilding.SetActive(false); Destroy(spawnedBuilding); }
@@ -218,7 +251,6 @@ public sealed partial class WorkerRoster
             }
         }
 
-        // Staré savy mohli mať voľných pracovníkov bez budovy -> pridelíme ich do voľných slotov.
         if (unassigned.Count > 0)
         {
             var ordered = GetOrderedBuildings(buildings.Values);
@@ -244,12 +276,23 @@ public sealed partial class GuestAgent
 {
     public GuestSave CaptureState(int id, NeedType need) => new()
     {
-        id = id, need = need, vip = IsVip,
-        position = transform.position, destination = destination, speed = cellsPerSecond,
-        returning = returningToBoat, disembarked = Disembarked, boarded = Boarded, waiting = IsWaitingInQueue,
-        disembarkSteps = disembarkStepsRemaining, hideAtDestination = hideAtDestination, waypoints = new List<Vector3>(waypoints),
-        islandRoute = new List<Vector3>(islandRoute), serviceApproach = new List<Vector3>(serviceApproach)
+        id = id,
+        need = need,
+        vip = IsVip,
+        position = transform.position,
+        destination = destination,
+        speed = cellsPerSecond,
+        returning = returningToBoat,
+        disembarked = Disembarked,
+        boarded = Boarded,
+        waiting = IsWaitingInQueue,
+        disembarkSteps = disembarkStepsRemaining,
+        hideAtDestination = hideAtDestination,
+        waypoints = new List<Vector3>(waypoints),
+        islandRoute = new List<Vector3>(islandRoute),
+        serviceApproach = new List<Vector3>(serviceApproach)
     };
+
     public void RestoreState(GuestSave data)
     {
         transform.position = data.position; destination = data.destination; returningToBoat = data.returning;
@@ -257,7 +300,7 @@ public sealed partial class GuestAgent
         hideAtDestination = data.hideAtDestination;
         waypoints.Clear(); foreach (var p in data.waypoints) waypoints.Enqueue(p);
         islandRoute = data.islandRoute.ToArray(); serviceApproach = data.serviceApproach.ToArray();
-        SetHidden(!Disembarked, true);   // on its way from the boat; the next point of the pier shows it
+        SetHidden(!Disembarked, true);
         gameObject.SetActive(!Boarded);
     }
 }
@@ -265,18 +308,31 @@ public sealed partial class GuestAgent
 public sealed partial class GuestWavePresentation
 {
     private readonly Dictionary<int, NeedType> guestTypes = new();
+
     public GuestPresentationSave CaptureState()
     {
-        var data = new GuestPresentationSave { boatExists = boat != null, boatPosition = boat != null ? boat.transform.position : Vector3.zero,
-            docked = BoatDocked, departing = departing };
-        foreach (var entry in guests) if (entry.Value != null) data.guests.Add(entry.Value.CaptureState(entry.Key, guestTypes[entry.Key]));
+        var data = new GuestPresentationSave
+        {
+            boatExists = boat != null,
+            boatPosition = boat != null ? boat.transform.position : Vector3.zero,
+            docked = BoatDocked,
+            departing = departing
+        };
+        foreach (var entry in guests)
+            if (entry.Value != null)
+                data.guests.Add(entry.Value.CaptureState(entry.Key, guestTypes[entry.Key]));
         return data;
     }
+
     public void RestoreState(GuestPresentationSave data)
     {
         UnsubscribeServices();
         foreach (var service in FindObjectsByType<BuildingService>(FindObjectsSortMode.None))
-        { service.Seated += OnSeated; service.ServiceCompleted += OnServiceCompleted; services.Add(service); }
+        {
+            service.Seated += OnSeated;
+            service.ServiceCompleted += OnServiceCompleted;
+            services.Add(service);
+        }
         if (visualRoot == null) visualRoot = new GameObject("WaveGuests").transform;
         foreach (Transform child in visualRoot) { child.gameObject.SetActive(false); Destroy(child.gameObject); }
         guests.Clear(); guestTypes.Clear(); boat = null;
@@ -292,7 +348,6 @@ public sealed partial class GuestWavePresentation
             instance.name = isVip ? $"VIP_Guest_{saved.id}_{saved.need}" : $"Guest_{saved.id}_{saved.need}";
             var guest = instance.GetComponent<GuestAgent>(); guest.RestoreState(saved); guest.IsVip = isVip;
             guests.Add(saved.id, guest); guestTypes.Add(saved.id, saved.need);
-            // Waiting agents are already saved at the dock in spawn order.
             if (!saved.disembarked && !saved.boarded && !saved.returning && saved.position == boatDock.position)
                 ScheduleExit(guest);
         }
@@ -301,11 +356,20 @@ public sealed partial class GuestWavePresentation
 
 public sealed partial class SatisfactionTracker
 {
-    public void CaptureState(GameState data) { data.satisfactionTotal = total; data.satisfactionCount = count; }
-    public int CurrentPercent => count > 0 ? Mathf.RoundToInt(total / count * 100f) : 100;
+    public void CaptureState(GameState data)
+    {
+        data.satisfactionTotal = total;
+        data.satisfactionCount = count;
+        data.satisfactionWeightTotal = weightedCount;
+    }
+
+    public int CurrentPercent => weightedCount > 0f ? Mathf.RoundToInt(total / weightedCount * 100f) : 100;
+
     public void RestoreState(GameState data)
     {
-        total = data.satisfactionTotal; count = data.satisfactionCount;
+        total = data.satisfactionTotal;
+        count = data.satisfactionCount;
+        weightedCount = data.satisfactionWeightTotal > 0f ? data.satisfactionWeightTotal : data.satisfactionCount;
         SubscribeToServices();
     }
 }
@@ -314,6 +378,7 @@ public partial class ClaimRewards
 {
     public bool HasPendingReward => rewardPrepared && !claimed && pendingRewards != null;
     public RewardSave CaptureState() => new() { prepared = rewardPrepared, claimed = claimed, waveId = lastWaveId, rewards = pendingRewards };
+
     public void RestoreState(RewardSave data)
     {
         if (data == null || !data.IsValid())
@@ -324,8 +389,17 @@ public partial class ClaimRewards
 
 public sealed partial class SpeedBoostEffect
 {
-    public BoostSave CaptureState() => new() { duration = duration, remaining = remaining, time = time,
-        ending = ending, clock = clock, shift = shift, active = effect != null && effect.gameObject.activeSelf };
+    public BoostSave CaptureState() => new()
+    {
+        duration = duration,
+        remaining = remaining,
+        time = time,
+        ending = ending,
+        clock = clock,
+        shift = shift,
+        active = effect != null && effect.gameObject.activeSelf
+    };
+
     public void RestoreState(BoostSave data)
     {
         duration = data.duration; remaining = data.remaining; time = data.time; ending = data.ending; clock = data.clock; shift = data.shift;

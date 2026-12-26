@@ -25,13 +25,8 @@ public class WaveNeedsPanel : MonoBehaviour
     private List<NeedCardUI> needCards = new List<NeedCardUI>();
 
     [Header("Zasúvanie a Animácia")]
-    [Tooltip("Priehľadný overlay za panelom na kliknutie mimo")]
     [SerializeField] private Button overlayButton;
-
-    [Tooltip("Modrý pásik na pravej hrane obrazovky na opätovné otvorenie")]
     [SerializeField] private Button toggleTabButton;
-
-    [Tooltip("Rýchlosť zasunutia v sekundách")]
     [SerializeField] private float slideDuration = 0.25f;
 
     private class NeedState
@@ -50,18 +45,19 @@ public class WaveNeedsPanel : MonoBehaviour
     private Coroutine slideCoroutine;
 
     private Vector2 openedPosition;
-    private const float HiddenMargin = 200f;   // panel stojí pri bezpečnej zóne; s rezervou zmizne celý aj vedľa výrezu kamery
+    private const float HiddenMargin = 200f;
     private Vector2 ClosedPosition => new Vector2(openedPosition.x + panelRect.rect.width + HiddenMargin, openedPosition.y);
     private bool isCollapsed = false;
 
-
-    // SCRUM-92: Stav prechodu S2 -> S4.
     private bool waitingForClaim;
     private bool? buildingSpotsVisible;
 
-    [Header("Tuning Bottlenecku (Čas čakania)")]
+    [Header("Tuning Bottlenecku (fallback ak chýba GameBalanceConfig)")]
     public float warningWaitTimeThreshold = 3.0f;
     public float warningDelay = 1.5f;
+
+    private float EffectiveWarningWaitThreshold =>
+        GameBalanceConfig.Instance != null ? GameBalanceConfig.Instance.warningWaitTimeThresholdS : warningWaitTimeThreshold;
 
     private void Awake()
     {
@@ -71,7 +67,6 @@ public class WaveNeedsPanel : MonoBehaviour
         if (waveManager == null)
             waveManager = FindFirstObjectByType<WaveManager>();
 
-        // Volitelne automaticke doplnenie referencii.
         if (resultsUI == null && claimRewards != null)
             resultsUI = claimRewards.GetComponent<S4FigmaResultsUI>();
 
@@ -101,7 +96,6 @@ public class WaveNeedsPanel : MonoBehaviour
 
     private void Start()
     {
-        // Povodne udalosti S2.
         if (waveManager != null && waveManager.Session != null)
         {
             waveManager.Session.WaveStarted -= OnWaveStarted;
@@ -124,12 +118,9 @@ public class WaveNeedsPanel : MonoBehaviour
         }
         else
         {
-            Debug.LogError(
-                "WaveNeedsPanel: WaveManager alebo Session chyba!",
-                this);
+            Debug.LogError("WaveNeedsPanel: WaveManager alebo Session chyba!", this);
         }
 
-        // Kolegov WorkerRoster zachovame.
         roster = WorkerRoster.Instance;
 
         if (roster != null)
@@ -139,24 +130,17 @@ public class WaveNeedsPanel : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning(
-                "WaveNeedsPanel: WorkerRoster nie je dostupny.",
-                this);
+            Debug.LogWarning("WaveNeedsPanel: WorkerRoster nie je dostupny.", this);
         }
 
-        // SCRUM-303: Reakcia na Claim Rewards.
         if (claimRewards != null)
         {
             claimRewards.OnClaimed -= OnRewardsClaimed;
             claimRewards.OnClaimed += OnRewardsClaimed;
-
-            Debug.Log("S2: ClaimRewards pripojeny.");
         }
         else
         {
-            Debug.LogWarning(
-                "S2: ClaimRewards nie je priradeny!",
-                this);
+            Debug.LogWarning("S2: ClaimRewards nie je priradeny!", this);
         }
     }
 
@@ -182,9 +166,7 @@ public class WaveNeedsPanel : MonoBehaviour
 
     private void Update()
     {
-        if (waveManager == null ||
-            waveManager.Session == null ||
-            waveManager.Session.State != WaveState.Running)
+        if (waveManager == null || waveManager.Session == null || waveManager.Session.State != WaveState.Running)
             return;
 
         foreach (var kvp in states)
@@ -208,7 +190,7 @@ public class WaveNeedsPanel : MonoBehaviour
             card.ShowStatus(status, buildingName);
         }
 
-        SetComplaint(waveManager.Session.GetMostDelayedNeed(warningWaitTimeThreshold, currentQueueOnly: true));
+        SetComplaint(waveManager.Session.GetMostDelayedNeed(EffectiveWarningWaitThreshold, currentQueueOnly: true));
     }
 
     private void SetComplaint(NeedType need)
@@ -228,31 +210,21 @@ public class WaveNeedsPanel : MonoBehaviour
         complaintRow.SetActive(need != NeedType.None);
     }
 
-    // SCRUM-92:
-    // Ak S4 nie je dostupna, vratime stavebne miesta.
-    // Ak sa S4 zobrazi neskor, pluska znova skryjeme.
     private void LateUpdate()
     {
         if (!waitingForClaim || resultsUI == null)
             return;
 
         bool s4Visible = resultsUI.gameObject.activeInHierarchy;
-
         SetBuildingSpotsVisible(!s4Visible);
     }
-
-    // =====================================
-    // ZACIATOK VLNY
-    // =====================================
 
     private void OnStateRestored()
     {
         var session = waveManager.Session;
         if (session.State != WaveState.Running)
         {
-            if (session.State == WaveState.Result &&
-                claimRewards != null &&
-                claimRewards.HasPendingReward)
+            if (session.State == WaveState.Result && claimRewards != null && claimRewards.HasPendingReward)
             {
                 OnWaveEnded(session.WaveNumber);
             }
@@ -266,7 +238,7 @@ public class WaveNeedsPanel : MonoBehaviour
         }
 
         ShowWave(session.WaveNumber);
-        PlaceOpened();   // po načítaní hry vlna už beží, panel nepríde znova
+        PlaceOpened();
         foreach (var entry in states)
         {
             entry.Value.servedCount = session.GetServedCount(entry.Key);
@@ -278,8 +250,6 @@ public class WaveNeedsPanel : MonoBehaviour
     private void OnWaveStarted(int waveNumber)
     {
         ShowWave(waveNumber);
-
-        // Panel príde sprava rovnako, ako keď ho hráč rozbalí.
         panelRect.anchoredPosition = ClosedPosition;
         if (overlayButton != null) overlayButton.gameObject.SetActive(false);
         slideCoroutine = StartCoroutine(AnimateSlide(openedPosition, false));
@@ -302,7 +272,6 @@ public class WaveNeedsPanel : MonoBehaviour
         Debug.Log($"S2: Wave {waveNumber} started.");
 
         waitingForClaim = false;
-
         SetPanelVisible(true);
         SetBuildingSpotsVisible(false);
 
@@ -319,9 +288,7 @@ public class WaveNeedsPanel : MonoBehaviour
         foreach (var s in services)
         {
             if (s.Need != NeedType.None)
-            {
                 builtNeeds[s.Need] = s;
-            }
         }
 
         foreach (var card in needCards)
@@ -330,7 +297,6 @@ public class WaveNeedsPanel : MonoBehaviour
                 continue;
 
             bool isBuilt = builtNeeds.ContainsKey(card.needType);
-
             card.gameObject.SetActive(isBuilt);
 
             if (isBuilt)
@@ -347,10 +313,7 @@ public class WaveNeedsPanel : MonoBehaviour
                 card.SetBuilding(builtNeeds[card.needType]);
                 card.UpdateProgress(0, countForThisWave);
                 card.ShowStatus(NeedCardStatus.Ok, string.Empty);
-
-                bool hasWorker = builtNeeds[card.needType].HasWorker;
-
-                card.SetWorkerPresent(hasWorker);
+                card.SetWorkerPresent(builtNeeds[card.needType].HasWorker);
             }
         }
 
@@ -414,9 +377,7 @@ public class WaveNeedsPanel : MonoBehaviour
 
     public void RefreshWorkers()
     {
-        BuildingService[] services =
-            FindObjectsByType<BuildingService>(
-                FindObjectsSortMode.None);
+        BuildingService[] services = FindObjectsByType<BuildingService>(FindObjectsSortMode.None);
 
         foreach (var s in services)
         {
@@ -424,21 +385,15 @@ public class WaveNeedsPanel : MonoBehaviour
                 continue;
 
             NeedCardUI card = GetCard(s.Need);
-
             if (card != null)
                 card.SetWorkerPresent(s.HasWorker);
         }
     }
 
-    // =====================================
-    // PRICHOD HOSTA / POTREBY
-    // =====================================
-
     private void OnNeedArrived(WaveNeed need)
     {
         if (states.TryGetValue(need.Type, out var state))
         {
-            // The whole rush is scheduled before its first arrival notification.
             int scheduled = waveManager.Session.ScheduledFor(need.Type);
             if (state.totalNeeded != scheduled)
             {
@@ -447,19 +402,10 @@ public class WaveNeedsPanel : MonoBehaviour
             }
 
             NeedCardUI card = GetCard(need.Type);
-
             if (card != null)
-            {
-                card.UpdateProgress(
-                    state.servedCount,
-                    state.totalNeeded);
-            }
+                card.UpdateProgress(state.servedCount, state.totalNeeded);
         }
     }
-
-    // =====================================
-    // OBSLUZENIE POTREBY
-    // =====================================
 
     private void OnNeedServed(WaveNeed need)
     {
@@ -468,27 +414,17 @@ public class WaveNeedsPanel : MonoBehaviour
             state.servedCount++;
 
             NeedCardUI card = GetCard(need.Type);
-
             if (card != null)
-            {
-                card.UpdateProgress(
-                    state.servedCount,
-                    state.totalNeeded);
-            }
+                card.UpdateProgress(state.servedCount, state.totalNeeded);
 
             UpdateGuestsBadge();
         }
     }
 
-    // =====================================
-    // KONIEC VLNY - S2 -> S4
-    // =====================================
-
     private void OnWaveEnded(int waveNumber)
     {
         Debug.Log($"S2: Wave {waveNumber} ended.");
 
-        // S2 sa skryje a jej ovladanie sa vypne.
         StopSlide();
         SetPanelVisible(false);
         if (overlayButton != null)
@@ -497,60 +433,31 @@ public class WaveNeedsPanel : MonoBehaviour
             toggleTabButton.gameObject.SetActive(false);
         isCollapsed = false;
 
-        // S4 otvara existujuci WaveS4Connector.
         if (claimRewards != null && resultsUI != null)
         {
             waitingForClaim = true;
-
-            // Pluska zostanu skryte pocas S4.
             SetBuildingSpotsVisible(false);
-
-            Debug.Log(
-                "S2 skryta. Cakame na otvorenie S4 a Claim Rewards.");
         }
         else
         {
             waitingForClaim = false;
-
-            // Bez S4 referencii nezablokujeme ostrov.
             SetBuildingSpotsVisible(true);
-
-            Debug.LogWarning(
-                "S2: S4 referencie chybaju. " +
-                "Stavebne miesta obnovene.",
-                this);
+            Debug.LogWarning("S2: S4 referencie chybaju. Stavebne miesta obnovene.", this);
         }
     }
 
-    // =====================================
-    // CLAIM REWARDS -> HLAVNY OSTROV
-    // =====================================
-
     private void OnRewardsClaimed()
     {
-        Debug.Log(
-            "S4: Claim Rewards uspesny. Navrat na ostrov.");
-
         waitingForClaim = false;
-
-        // S2 zostane skryta.
         SetPanelVisible(false);
-
-        // Znovu zobrazime pluska.
         SetBuildingSpotsVisible(true);
     }
-
-    // =====================================
-    // UI - POCET HOSTI / POTRIEB
-    // =====================================
 
     private void OnVisitorArrived(int id) => UpdateGuestsBadge();
 
     private void UpdateGuestsBadge()
     {
-        if (guestsBadgeText == null ||
-            waveManager == null ||
-            waveManager.Session == null)
+        if (guestsBadgeText == null || waveManager == null || waveManager.Session == null)
             return;
 
         guestsBadgeText.text = $"{waveManager.Session.GuestsServed}/{waveManager.Session.GuestTotal}";
@@ -567,17 +474,13 @@ public class WaveNeedsPanel : MonoBehaviour
 
     private NeedCardUI GetCard(NeedType type)
     {
-        for (int i = 0; i < needCards.Count; i++)   // volá sa každý snímok pre každú potrebu: bez lambdy a jej alokácie
+        for (int i = 0; i < needCards.Count; i++)
         {
             NeedCardUI c = needCards[i];
             if (c != null && c.needType == type) return c;
         }
         return null;
     }
-
-    // =====================================
-    // ZOBRAZENIE S2
-    // =====================================
 
     private void SetPanelVisible(bool visible)
     {
@@ -589,46 +492,28 @@ public class WaveNeedsPanel : MonoBehaviour
         canvasGroup.interactable = visible;
     }
 
-    // =====================================
-    // STAVEBNE MIESTA
-    // =====================================
-
     private void SetBuildingSpotsVisible(bool visible)
     {
-        // Nevykonavame hladanie kazdy frame,
-        // iba pri zmene pozadovaneho stavu.
-        if (buildingSpotsVisible.HasValue &&
-            buildingSpotsVisible.Value == visible)
+        if (buildingSpotsVisible.HasValue && buildingSpotsVisible.Value == visible)
             return;
 
         buildingSpotsVisible = visible;
 
-        BuildingSpot[] spots =
-            FindObjectsByType<BuildingSpot>(
-                FindObjectsInactive.Include,
-                FindObjectsSortMode.None);
+        BuildingSpot[] spots = FindObjectsByType<BuildingSpot>(FindObjectsInactive.Include, FindObjectsSortMode.None);
 
         foreach (var spot in spots)
         {
             if (spot != null && !spot.isOccupied)
-            {
                 spot.gameObject.SetActive(visible);
-            }
         }
     }
 
     [ContextMenu("Test Simulate Serving 1 Food")]
     public void TestServeFood()
     {
-        if (states.TryGetValue(NeedType.Food, out var state) &&
-            state.totalNeeded > 0)
+        if (states.TryGetValue(NeedType.Food, out var state) && state.totalNeeded > 0)
         {
-            OnNeedServed(
-                new WaveNeed(
-                    999,
-                    1,
-                    NeedType.Food,
-                    0));
+            OnNeedServed(new WaveNeed(999, 1, NeedType.Food, 0));
         }
     }
 }

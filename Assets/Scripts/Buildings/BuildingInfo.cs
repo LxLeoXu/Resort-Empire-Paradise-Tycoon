@@ -9,36 +9,24 @@ public class BuildingInfo : MonoBehaviour
 
     [Header("Building Information")]
     public string buildingName;
-    public Sprite buildingIcon; // Ikona pre UI okno
+    public Sprite buildingIcon;
 
     [Header("Building Status")]
     public bool isBuilt = true;
 
-    [Header("Spa (bez vylepšení na Lv 2–5)")]
-    [Tooltip("Zaškrtni pre Spa — nedá sa vylepšiť na úrovne 2–5 a nemá sloty pre pracovníkov.")]
+    [Header("Spa (bez vylepšení na Lv 2–5, pokiaľ allowSpaUpgrades = false)")]
     [SerializeField] private bool isSpa;
 
     [Header("Level & Capacity (Lv 1–5)")]
     [Range(1, MaxLevel)] public int currentLevel = 1;
     public const int MaxLevel = 5;
 
-    [Header("Parametre úrovní 1–5 (Inspector)")]
-    [Tooltip("Počet miest pre hostí na úrovniach 1 až 5 (3, 5, 7, 7, 10).")]
+    [Header("Fallback parametre úrovní 1–5 (použijú sa len ak chýba GameBalanceConfig)")]
     [SerializeField] private int[] capacitiesByLevel = { 3, 5, 7, 7, 10 };
-
-    [Tooltip("Počet slotov pre pracovníkov na úrovniach 1 až 5 (1, 1, 1, 2, 3).")]
     [SerializeField] private int[] workerSlotsByLevel = { 1, 1, 1, 2, 3 };
-
-    [Tooltip("Cena vylepšenia v minciach: [0]=Lv1->2 (500), [1]=Lv2->3 (1200), [2]=Lv3->4 (2500), [3]=Lv4->5 (5000).")]
     [SerializeField] private int[] upgradeCosts = { 500, 1200, 2500, 5000 };
-
-    [Tooltip("Cena vylepšenia v materiáloch: [0]=Lv1->2 (0), [1]=Lv2->3 (0), [2]=Lv3->4 (napr. 3), [3]=Lv4->5 (napr. 5).")]
     [SerializeField] private int[] upgradeMaterialCosts = { 0, 0, 3, 5 };
-
-    [Tooltip("Zisk hodnoty rezortu pri vylepšení: [0]=Lv1->2, [1]=Lv2->3, [2]=Lv3->4, [3]=Lv4->5.")]
     [SerializeField] private int[] resortValueGains = { 100, 100, 200, 300 };
-
-    [Tooltip("Bonus kvality k spokojnosti hostí na úrovniach 1 až 5 (0, 0, 0, 0.10, 0.20).")]
     [SerializeField] private float[] qualityBonusByLevel = { 0f, 0f, 0f, 0.10f, 0.20f };
 
     [Header("Need")]
@@ -46,43 +34,67 @@ public class BuildingInfo : MonoBehaviour
 
     public bool IsSpa => isSpa || SpaWord(buildingName, ref spaNameChecked, ref spaNameHit)
                               || SpaWord(saveKey, ref spaKeyChecked, ref spaKeyHit);
-    public int EffectiveMaxLevel => IsSpa ? 1 : MaxLevel;
 
-    // Kapacita miest podľa Build dokumentu (3 -> 5 -> 7 -> 7 -> 10)
+    public int EffectiveMaxLevel
+    {
+        get
+        {
+            if (!IsSpa) return MaxLevel;
+            var cfg = GameBalanceConfig.Instance;
+            if (cfg != null && cfg.allowSpaUpgrades && cfg.spaLevels != null && cfg.spaLevels.Count > 0)
+                return Mathf.Clamp(cfg.spaLevels.Count, 1, MaxLevel);
+            return 1;
+        }
+    }
+
     public int CurrentCapacity => GetCapacity(currentLevel);
 
     public int NextCapacity => currentLevel < EffectiveMaxLevel
         ? GetCapacity(currentLevel + 1)
         : CurrentCapacity;
 
-    // Sloty pre pracovníkov (1 -> 1 -> 1 -> 2 -> 3; Spa = 0)
     public int CurrentWorkerSlots => IsSpa ? 0 : GetWorkerSlots(currentLevel);
 
     public int NextWorkerSlots => IsSpa
         ? 0
         : (currentLevel < EffectiveMaxLevel ? GetWorkerSlots(currentLevel + 1) : CurrentWorkerSlots);
 
-    // Cena upgradu v minciach (Lv1->2: 500, Lv2->3: 1200, Lv3->4: 2500, Lv4->5: 5000)
     public int UpgradeCost => CanUpgrade ? GetUpgradeCost(currentLevel) : 0;
-
-    // Cena upgradu v materiáloch (Lv1->2: 0, Lv2->3: 0, Lv3->4: 3, Lv4->5: 5)
     public int UpgradeMaterialCost => CanUpgrade ? GetUpgradeMaterialCost(currentLevel) : 0;
-
-    // Zisk hodnoty rezortu
     public int ResortValueGain => CanUpgrade ? GetResortValueGain(currentLevel) : 0;
-
-    // Bonus kvality k spokojnosti (od Lv4)
     public float CurrentQualityBonus => IsSpa ? 0f : GetQualityBonus(currentLevel);
 
     public float NextQualityBonus => IsSpa
         ? 0f
         : (currentLevel < EffectiveMaxLevel ? GetQualityBonus(currentLevel + 1) : CurrentQualityBonus);
 
-    public bool CanUpgrade => isBuilt && !IsSpa && currentLevel < EffectiveMaxLevel;
+    public bool CanUpgrade => isBuilt && currentLevel < EffectiveMaxLevel;
+
+    private GameBalanceConfig.BuildingLevelConfig GetConfigLevel(int level)
+    {
+        var cfg = GameBalanceConfig.Instance;
+        if (cfg == null || level < 1) return null;
+
+        if (IsSpa)
+        {
+            if (cfg.spaLevels != null && level <= cfg.spaLevels.Count)
+                return cfg.spaLevels[level - 1];
+            return null;
+        }
+
+        var building = cfg.GetBuildingConfig(offeredNeed);
+        if (building != null && building.levels != null && level <= building.levels.Count)
+            return building.levels[level - 1];
+        return null;
+    }
 
     public int GetCapacity(int level)
     {
         int clamped = Mathf.Clamp(level, 1, MaxLevel);
+        var cfgLevel = GetConfigLevel(clamped);
+        if (cfgLevel != null && cfgLevel.capacity > 0)
+            return cfgLevel.capacity;
+
         int idx = clamped - 1;
         if (capacitiesByLevel != null && idx < capacitiesByLevel.Length && capacitiesByLevel[idx] > 0)
             return capacitiesByLevel[idx];
@@ -93,6 +105,10 @@ public class BuildingInfo : MonoBehaviour
     {
         if (IsSpa) return 0;
         int clamped = Mathf.Clamp(level, 1, MaxLevel);
+        var cfgLevel = GetConfigLevel(clamped);
+        if (cfgLevel != null && cfgLevel.workerSlots > 0)
+            return cfgLevel.workerSlots;
+
         int idx = clamped - 1;
         if (workerSlotsByLevel != null && idx < workerSlotsByLevel.Length && workerSlotsByLevel[idx] > 0)
             return workerSlotsByLevel[idx];
@@ -102,6 +118,10 @@ public class BuildingInfo : MonoBehaviour
     public int GetUpgradeCost(int fromLevel)
     {
         int clamped = Mathf.Clamp(fromLevel, 1, MaxLevel);
+        var nextCfg = GetConfigLevel(clamped + 1);
+        if (nextCfg != null)
+            return Mathf.Max(0, nextCfg.coinCost);
+
         int idx = clamped - 1;
         if (idx >= 0 && upgradeCosts != null && idx < upgradeCosts.Length && upgradeCosts[idx] >= 0)
             return upgradeCosts[idx];
@@ -111,6 +131,10 @@ public class BuildingInfo : MonoBehaviour
     public int GetUpgradeMaterialCost(int fromLevel)
     {
         int clamped = Mathf.Clamp(fromLevel, 1, MaxLevel);
+        var nextCfg = GetConfigLevel(clamped + 1);
+        if (nextCfg != null)
+            return Mathf.Max(0, nextCfg.materialCost);
+
         int idx = clamped - 1;
         if (idx >= 0 && upgradeMaterialCosts != null && idx < upgradeMaterialCosts.Length && upgradeMaterialCosts[idx] >= 0)
             return upgradeMaterialCosts[idx];
@@ -120,6 +144,10 @@ public class BuildingInfo : MonoBehaviour
     public int GetResortValueGain(int fromLevel)
     {
         int clamped = Mathf.Clamp(fromLevel, 1, MaxLevel);
+        var nextCfg = GetConfigLevel(clamped + 1);
+        if (nextCfg != null)
+            return Mathf.Max(0, nextCfg.resortValueGain);
+
         int idx = clamped - 1;
         if (idx >= 0 && resortValueGains != null && idx < resortValueGains.Length && resortValueGains[idx] >= 0)
             return resortValueGains[idx];
@@ -130,6 +158,10 @@ public class BuildingInfo : MonoBehaviour
     {
         if (IsSpa) return 0f;
         int clamped = Mathf.Clamp(level, 1, MaxLevel);
+        var cfgLevel = GetConfigLevel(clamped);
+        if (cfgLevel != null)
+            return Mathf.Max(0f, cfgLevel.qualityBonus);
+
         int idx = clamped - 1;
         if (qualityBonusByLevel != null && idx < qualityBonusByLevel.Length && qualityBonusByLevel[idx] >= 0f)
             return qualityBonusByLevel[idx];
@@ -146,15 +178,32 @@ public class BuildingInfo : MonoBehaviour
         _ => 3
     };
 
-    public static int DefaultWorkerSlotsForLevel(int level) => level switch
+    public static int DefaultWorkerSlotsForLevel(int level)
     {
-        1 => 1,
-        2 => 1,
-        3 => 1,
-        4 => 2,
-        5 => 3,
-        _ => 1
-    };
+        var cfg = GameBalanceConfig.Instance;
+        if (cfg != null && cfg.buildings != null && level >= 1)
+        {
+            int maxSlots = 0;
+            for (int i = 0; i < cfg.buildings.Count; i++)
+            {
+                var b = cfg.buildings[i];
+                if (b == null || b.levels == null || level > b.levels.Count) continue;
+                var l = b.levels[level - 1];
+                if (l != null && l.workerSlots > maxSlots) maxSlots = l.workerSlots;
+            }
+            if (maxSlots > 0) return maxSlots;
+        }
+
+        return level switch
+        {
+            1 => 1,
+            2 => 1,
+            3 => 1,
+            4 => 2,
+            5 => 3,
+            _ => 1
+        };
+    }
 
     public static int DefaultUpgradeCostFromLevel(int fromLevel) => fromLevel switch
     {
@@ -227,7 +276,6 @@ public class BuildingInfo : MonoBehaviour
             arr[i] = defaultFor1BasedLevel(i + 1);
     }
 
-    // IsSpa sa číta každý snímok (BuildingLevels.Update): slovo "spa" sa hľadá znova, len keď sa reťazec zmení.
     private string spaNameChecked, spaKeyChecked;
     private bool spaNameHit, spaKeyHit;
 
@@ -253,17 +301,11 @@ public class BuildingInfo : MonoBehaviour
 
     private void OnMouseDown()
     {
-        // Ignorujeme kliknutie, ak hráč práve klikol na nejaké UI tlačidlo
         if (UnityEngine.EventSystems.EventSystem.current != null &&
             UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())
-        {
             return;
-        }
 
-        // Ak budova stojí, otvoríme menu akcií
         if (isBuilt && BuildingActionMenuUI.Instance != null)
-        {
             BuildingActionMenuUI.Instance.Open(this);
-        }
     }
 }

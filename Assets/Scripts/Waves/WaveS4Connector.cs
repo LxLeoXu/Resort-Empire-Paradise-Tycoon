@@ -6,9 +6,9 @@ public class WaveS4Connector : MonoBehaviour
     [SerializeField] private WaveManager waveManager;
     [SerializeField] private S4FigmaResultsUI resultsUI;
 
-    [Header("Wave Feedback")]
-[SerializeField, Min(0f)]
-private float queueDelayThresholdSeconds = 8f;
+    [Header("Wave Feedback (fallback ak chýba GameBalanceConfig)")]
+    [SerializeField, Min(0f)]
+    private float queueDelayThresholdSeconds = 8f;
 
     [Header("Temporary Testing Only")]
     [SerializeField] private bool useTestSatisfaction = false;
@@ -20,16 +20,18 @@ private float queueDelayThresholdSeconds = 8f;
     private SatisfactionTracker satisfactionTracker;
     private int? completedWaveId;
     private int? actualSatisfaction;
-
     private bool resultsDisplayed;
-    public float QueueDelayThresholdSeconds => queueDelayThresholdSeconds;
+
+    public float QueueDelayThresholdSeconds =>
+        GameBalanceConfig.Instance != null
+            ? Mathf.Max(0f, GameBalanceConfig.Instance.queueDelayThresholdSeconds)
+            : queueDelayThresholdSeconds;
 
     private void Start()
     {
         if (waveManager == null || resultsUI == null)
         {
-            Debug.LogError(
-                "WaveS4Connector: Missing references!", this);
+            Debug.LogError("WaveS4Connector: Missing references!", this);
             enabled = false;
             return;
         }
@@ -38,8 +40,7 @@ private float queueDelayThresholdSeconds = 8f;
 
         if (session == null)
         {
-            Debug.LogError(
-                "WaveS4Connector: WaveSession is missing!", this);
+            Debug.LogError("WaveS4Connector: WaveSession is missing!", this);
             enabled = false;
             return;
         }
@@ -58,11 +59,9 @@ private float queueDelayThresholdSeconds = 8f;
         if (waveManager.UseTestWave) resultsUI.BeginTestWave(waveId);
     }
 
-    // Zavola buduci system spokojnosti.
     public void SetSatisfactionPercent(int percent)
     {
         actualSatisfaction = Mathf.Clamp(percent, 0, 100);
-
         TryShowResults();
     }
 
@@ -73,7 +72,6 @@ private float queueDelayThresholdSeconds = 8f;
             actualSatisfaction = Mathf.RoundToInt(satisfactionTracker.LiveSatisfactionPercent);
 
         Debug.Log("Wave ended: " + waveId);
-
         TryShowResults();
     }
 
@@ -85,7 +83,6 @@ private float queueDelayThresholdSeconds = 8f;
             ShowUnclaimedResult();
     }
 
-    // Also handles saves made after the boat left but before S4 prepared the reward.
     public bool ShowUnclaimedResult()
     {
         if (session == null || session.State != WaveState.Result || resultsUI == null ||
@@ -100,70 +97,45 @@ private float queueDelayThresholdSeconds = 8f;
 
     private void TryShowResults()
     {
-        if (resultsDisplayed ||
-            session == null ||
-            !completedWaveId.HasValue)
+        if (resultsDisplayed || session == null || !completedWaveId.HasValue)
             return;
 
         int waveId = completedWaveId.Value;
 
-        if (session.State != WaveState.Result ||
-            session.WaveNumber != waveId)
+        if (session.State != WaveState.Result || session.WaveNumber != waveId)
             return;
 
-        if (!actualSatisfaction.HasValue &&
-            !useTestSatisfaction)
+        if (!actualSatisfaction.HasValue && !useTestSatisfaction)
         {
-            Debug.LogWarning(
-                "S4: Wave ended, but satisfaction " +
-                "data is not available yet.");
+            Debug.LogWarning("S4: Wave ended, but satisfaction data is not available yet.");
             return;
         }
 
-        int satisfaction = actualSatisfaction
-            ?? testSatisfaction;
-
+        int satisfaction = actualSatisfaction ?? testSatisfaction;
         int completedNeeds = session.ServedCount;
         int totalNeeds = session.EmittedCount;
-
-        // SCRUM-474: Pocet obsluzenych VIP hosti
         int vipServed = session.VipServedCount;
 
-        Debug.Log(
-            $"[VIP REWARDS] Wave {waveId}: " +
-            $"{vipServed} VIP hostia = +{vipServed} Materials"
-);
+        BuildFeedback(session, QueueDelayThresholdSeconds, out string positiveFeedback, out string negativeFeedback);
 
-// SCRUM-474: Pocet uspesne obsluzenych VIP hosti
-
-
-BuildFeedback(session, queueDelayThresholdSeconds, out string positiveFeedback, out string negativeFeedback);
-
-resultsDisplayed = resultsUI.ShowWaveResults(
-    waveId,
-    session.GuestsServed,
-    session.GuestTotal,
-    satisfaction,
-    positiveFeedback: positiveFeedback,
-    negativeFeedback: negativeFeedback,
-    restoreExistingReward: true,
-    vipServed: vipServed,
-    servedNeeds: completedNeeds
-);
+        resultsDisplayed = resultsUI.ShowWaveResults(
+            waveId,
+            session.GuestsServed,
+            session.GuestTotal,
+            satisfaction,
+            positiveFeedback: positiveFeedback,
+            negativeFeedback: negativeFeedback,
+            restoreExistingReward: true,
+            vipServed: vipServed,
+            servedNeeds: completedNeeds
+        );
 
         if (resultsDisplayed)
-{
-    Debug.Log(
-        $"S4 opened: Wave {waveId}, " +
-        $"Needs {completedNeeds}/{totalNeeds}, " +
-        $"Satisfaction {satisfaction}%");
-
-    Debug.Log(
-        $"[WAVE FEEDBACK] Positive: {positiveFeedback}");
-
-    Debug.Log(
-        $"[WAVE FEEDBACK] Improvement: {negativeFeedback}");
-}
+        {
+            Debug.Log($"S4 opened: Wave {waveId}, Needs {completedNeeds}/{totalNeeds}, Satisfaction {satisfaction}%");
+            Debug.Log($"[WAVE FEEDBACK] Positive: {positiveFeedback}");
+            Debug.Log($"[WAVE FEEDBACK] Improvement: {negativeFeedback}");
+        }
     }
 
     private void OnDestroy()
@@ -177,6 +149,7 @@ resultsDisplayed = resultsUI.ShowWaveResults(
         if (waveManager != null)
             waveManager.OnWaveEnded.RemoveListener(OnWaveEnded);
     }
+
     public static void BuildFeedback(WaveSession source, float threshold, out string positive, out string negative)
     {
         NeedType best = source.GetBestServedNeedType();
@@ -188,5 +161,4 @@ resultsDisplayed = resultsUI.ShowWaveResults(
             ? GameText.Get("WaveFeedback_Smooth", "Everything ran smoothly")
             : GameText.Get("WaveFeedback_Improvement", "{0} needs more capacity", GameText.Building(delayed));
     }
-
 }

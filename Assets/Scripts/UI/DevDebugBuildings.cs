@@ -4,9 +4,6 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Ladiace menu (TUNING): základ na playtest, teda nová hra, suroviny, vlna a budovy. Na rozdiel od čísel sa toto ukladá s hrou.
-/// </summary>
 public partial class DevDebugManager
 {
     private const float FastForwardScale = 8f;
@@ -18,7 +15,7 @@ public partial class DevDebugManager
     private float newGameConfirmUntil;
     private string waveSummary = "";
     private BuildingSpot[] spots = Array.Empty<BuildingSpot>();
-    private Action queuedAction;   // stavanie mení počet riadkov okna, preto beží až v Update, nie uprostred OnGUI
+    private Action queuedAction;
 
     private bool WaveRunning => manager != null && manager.Session != null && manager.Session.State == WaveState.Running;
 
@@ -56,8 +53,10 @@ public partial class DevDebugManager
         var wave = manager.GetUpcomingWave(built);
         if (wave == null) return "All waves are done.";
         int number = manager.UseTestWave ? manager.TestWaveNumber : session.WaveNumber + 1;
+        var cfg = GameBalanceConfig.Instance;
+        float mult = manager.GetWaveMultiplier(number) * (cfg != null ? cfg.waveScaleMultiplier : waveScaleMultiplier);
         var needs = WaveNeedTypes.Where(built.Contains).Select(n => $"{n} {wave.GetCount(n)}");
-        return $"Next: wave {number}, size {manager.GetWaveMultiplier(number) * waveScaleMultiplier:0.00}×, {wave.guests} guests | {string.Join(", ", needs)}";
+        return $"Next: wave {number}, size {mult:0.00}×, {wave.guests} guests | {string.Join(", ", needs)}";
     }
 
     private void DrawQuickStart()
@@ -102,11 +101,13 @@ public partial class DevDebugManager
     private void DrawResourcesSection()
     {
         if (ResourceManager.Instance == null) return;
+        var cfg = GameBalanceConfig.Instance;
+        int bigEnergy = cfg != null ? Mathf.Min(ResourceManager.MaxEnergy, Mathf.Max(1, cfg.energyCap)) : ResourceManager.MaxEnergy;
         GUILayout.Label("<b>Resources:</b>");
         DrawResourceRow(ResourceType.Coins, 500, 5000);
         DrawResourceRow(ResourceType.Gems, 5, 50);
         DrawResourceRow(ResourceType.Materials, 5, 50);
-        DrawResourceRow(ResourceType.Energy, BuildingService.BoostEnergyCost, ResourceManager.MaxEnergy);
+        DrawResourceRow(ResourceType.Energy, BuildingService.BoostEnergyCost, bigEnergy);
         DrawResourceRow(ResourceType.Reputation, 10, 100);
         GUILayout.Space(15);
     }
@@ -118,7 +119,7 @@ public partial class DevDebugManager
         GUILayout.Label($"{type}: <b>{resources.GetResource(type):N0}</b>", GUILayout.Width(300));
         if (GUILayout.Button("0", GUILayout.Width(75), GUILayout.Height(42)))
         {
-            var all = resources.CaptureResources();   // reputácia sa minúť nedá, preto cez obnovenie
+            var all = resources.CaptureResources();
             all.Find(r => r.type == type).amount = 0;
             resources.RestoreResources(all);
         }
@@ -152,7 +153,6 @@ public partial class DevDebugManager
         GUILayout.Space(15);
     }
 
-    // Tlačidlá budovy v riadku pracovníkov
     private static void DrawBuildingButtons(BuildingService service, BuildingInfo info)
     {
         GUI.enabled = info != null && info.currentLevel > 1 && !service.IsWaveRunning;
@@ -173,7 +173,6 @@ public partial class DevDebugManager
     private static void NewGame()
     {
         GamePersistence.DeleteSaveFiles();
-        // ResourceManager prežije načítanie scény aj s odmenou za prvých 5 hviezd
         if (ResourceManager.Instance != null) ResourceManager.Instance.RestoreFirstFiveStarReward(new FirstFiveStarRewardSave());
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
@@ -191,7 +190,7 @@ public partial class DevDebugManager
             var target = buildings.Where(b => roster.CountIn(b) < b.MaxWorkers).OrderBy(roster.CountIn).FirstOrDefault();
             if (target == null || !(roster.AssignFreeWorker(target) || roster.RecruitAndAssign(target))) break;
         }
-        foreach (var building in buildings) building.SetWorkers(roster.CountIn(building));   // zruší testovacích z Worker - / +
+        foreach (var building in buildings) building.SetWorkers(roster.CountIn(building));
     }
 
     private static void BuildFree(BuildingSpot spot)
@@ -215,7 +214,7 @@ public partial class DevDebugManager
         var roster = WorkerRoster.Instance;
 
         while (info.currentLevel < level && info.CanUpgrade) info.ApplyUpgrade();
-        if (info.currentLevel > level && !service.IsWaveRunning)   // hosť na zrušenom mieste by sa už neobslúžil
+        if (info.currentLevel > level && !service.IsWaveRunning)
         {
             info.currentLevel = level;
             info.GetComponentInChildren<BuildingLevels>(true)?.RefreshAfterLoad();
@@ -224,6 +223,6 @@ public partial class DevDebugManager
             service.SetWorkers(Mathf.Min(service.Workers, service.MaxWorkers));
             service.NotifyBuildingUpgraded();
         }
-        while (roster.FreeCount > 0 && roster.AssignFreeWorker(service)) { }   // pracovníci uvoľnení znížením úrovne sa vrátia
+        while (roster.FreeCount > 0 && roster.AssignFreeWorker(service)) { }
     }
 }

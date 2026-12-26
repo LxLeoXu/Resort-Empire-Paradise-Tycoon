@@ -4,49 +4,76 @@ using UnityEngine;
 
 public sealed partial class SatisfactionTracker : MonoBehaviour
 {
-    [Header("Tuning Trpezlivosti")]
+    [Header("Fallback Tuning Trpezlivosti (použije sa len ak chýba GameBalanceConfig)")]
     public float patienceGrace = 10f;
     public float patienceFloorAfter = 10f;
     public float unitFloor = 0.0f;
     public float waveFloor = 0.40f;
 
-    [Header("Tuning Kvality Budov (Lv 4–5)")]
-    [Tooltip("Násobič bonusu kvality z budovy (BuildingInfo -> Quality Bonus By Level). 1.0 = použije hodnoty z budovy.")]
+    [Header("Fallback Tuning Kvality Budov (Lv 4–5)")]
     [Range(0f, 3f)] public float qualityBonusScale = 1f;
 
-    [Header("Váhy potrieb v spokojnosti vlny (SCRUM-549)")]
-    [Tooltip("Váha Ocean View (prémiová potreba) v spokojnosti vlny. Ostatné potreby majú váhu 1.")]
+    [Header("Fallback Váha Ocean View")]
     [Min(1)] public int oceanViewWeight = 2;
 
     private WaveSession session;
     private WaveS4Connector connector;
     private readonly List<(BuildingService service, Action<WaveNeed, int, float> handler)> serviceSubscriptions = new();
 
-    // total = súčet (spokojnosť hosťa × váha jeho potreby)
-    // count = súčet váh obslúžených hostí (pri váhe 1 je to obyčajný počet hostí)
-    // Obe hodnoty ukladá GameStateAdapters.cs, formát saveu sa preto nemení.
     private float total;
+    private float weightedCount;
     private int count;
 
-    public float LiveSatisfactionPercent
+    public float EffectivePatienceGrace =>
+        GameBalanceConfig.Instance != null ? GameBalanceConfig.Instance.patienceGraceS : patienceGrace;
+
+    public float EffectivePatienceFloorAfter =>
+        GameBalanceConfig.Instance != null ? GameBalanceConfig.Instance.patienceFloorAfterS : patienceFloorAfter;
+
+    public float EffectiveUnitFloor =>
+        GameBalanceConfig.Instance != null ? GameBalanceConfig.Instance.unitFloor : unitFloor;
+
+    public float EffectiveWaveFloor =>
+        GameBalanceConfig.Instance != null ? GameBalanceConfig.Instance.waveFloor : waveFloor;
+
+    public float EffectiveQualityBonusScale =>
+        GameBalanceConfig.Instance != null ? GameBalanceConfig.Instance.qualityBonusScale : qualityBonusScale;
+
+    public float EffectiveOceanViewWeight =>
+        GameBalanceConfig.Instance != null ? Mathf.Max(1f, GameBalanceConfig.Instance.oceanViewWeight) : Mathf.Max(1, oceanViewWeight);
+
+    public float LiveSatisfactionPercent => ComputeWaveSatisfactionRatio(out _, out _) * 100f;
+
+    public int LiveServedCount => Mathf.RoundToInt(weightedCount);
+
+    public int GetNeedWeight(NeedType type) => Mathf.RoundToInt(GetNeedWeightFloat(type));
+
+    public float GetNeedWeightFloat(NeedType type)
     {
-        get
-        {
-            if (count == 0) return 100f;
-            float raw = total / count;
-            return Mathf.Max(waveFloor, raw) * 100f;
-        }
+        return type == NeedType.OceanView ? EffectiveOceanViewWeight : 1f;
     }
 
-    // Vážený počet (Ocean View hosť = oceanViewWeight).
-    public int LiveServedCount => count;
-
-    // Jediné miesto, kde sa určuje váha potreby. Ocean View vyššia, ostatné 1.
-    public int GetNeedWeight(NeedType type)
+    private float ComputeWaveSatisfactionRatio(out float baseAvg, out float extraPenalty)
     {
-        return type == NeedType.OceanView
-            ? Mathf.Max(1, oceanViewWeight)
-            : 1;
+        if (weightedCount <= 0f)
+        {
+            baseAvg = 1f;
+            extraPenalty = 0f;
+            return 1f;
+        }
+
+        baseAvg = Mathf.Clamp01(total / weightedCount);
+        float missedFraction = 1f - baseAvg;
+
+        var cfg = GameBalanceConfig.Instance;
+        float strength = cfg != null ? Mathf.Max(0f, cfg.unhappyEscalationStrength) : 0f;
+        float exponent = cfg != null ? Mathf.Max(1f, cfg.unhappyEscalationExponent) : 3f;
+
+        extraPenalty = strength > 0f && missedFraction > 0f
+            ? strength * Mathf.Pow(missedFraction, exponent)
+            : 0f;
+
+        return Mathf.Max(EffectiveWaveFloor, baseAvg - extraPenalty);
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -58,15 +85,15 @@ public sealed partial class SatisfactionTracker : MonoBehaviour
 
     public float GuestSatisfaction(float waitedSeconds)
     {
-        // 1. Do patienceGrace (10s) je spokojnosť plných 100 %
-        if (waitedSeconds <= patienceGrace) return 1f;
+        float grace = EffectivePatienceGrace;
+        float floorAfter = EffectivePatienceFloorAfter;
+        float floor = EffectiveUnitFloor;
 
-        // 2. Nad patienceFloorAfter (30s) narazí na dno (unitFloor)
-        if (waitedSeconds >= patienceFloorAfter) return unitFloor;
+        if (waitedSeconds <= grace) return 1f;
+        if (waitedSeconds >= floorAfter) return floor;
 
-        // 3. Medzi patienceGrace a patienceFloorAfter klesá lineárne
-        float t = (waitedSeconds - patienceGrace) / Mathf.Max(0.01f, patienceFloorAfter - patienceGrace);
-        return Mathf.Lerp(1f, unitFloor, t);
+        float t = (waitedSeconds - grace) / Mathf.Max(0.01f, floorAfter - grace);
+        return Mathf.Lerp(1f, floor, t);
     }
 
     public float GuestSatisfaction(float waitedSeconds, BuildingInfo info)
@@ -74,8 +101,8 @@ public sealed partial class SatisfactionTracker : MonoBehaviour
         float baseSatisfaction = GuestSatisfaction(waitedSeconds);
         if (info == null || info.IsSpa) return baseSatisfaction;
 
-        float qualityBonus = Mathf.Max(0f, info.CurrentQualityBonus * qualityBonusScale);
-        return Mathf.Clamp01(baseSatisfaction + qualityBonus);
+        float qualityBonus = Mathf.Max(0f, info.CurrentQualityBonus * EffectiveQualityBonusScale);
+        return Mathf.Min(1f, baseSatisfaction + qualityBonus);
     }
 
     private void Start()
@@ -108,6 +135,7 @@ public sealed partial class SatisfactionTracker : MonoBehaviour
     private void OnWaveStarted(int wave)
     {
         total = 0f;
+        weightedCount = 0f;
         count = 0;
         SubscribeToServices();
     }
@@ -132,19 +160,19 @@ public sealed partial class SatisfactionTracker : MonoBehaviour
         BuildingInfo info = service != null ? service.GetComponentInChildren<BuildingInfo>(true) : null;
         if (info == null && service != null) info = service.GetComponentInParent<BuildingInfo>();
 
-        int weight = GetNeedWeight(need.Type);
+        float weight = GetNeedWeightFloat(need.Type);
 
         total += GuestSatisfaction(waitedSeconds, info) * weight;
-        count += weight;
+        weightedCount += weight;
+        count = Mathf.RoundToInt(weightedCount);
     }
 
     private void OnWaveEnded(int wave)
     {
         Unsubscribe();
 
-        float rawPercent = count > 0 ? (total / count * 100f) : 100f;
-        int percent = Mathf.RoundToInt(Mathf.Max(waveFloor * 100f, rawPercent));
-        Debug.Log($"[SPOKOJNOST] Vlna {wave}: {percent}% (súčet váh hostí: {count})");
+        int percent = Mathf.RoundToInt(ComputeWaveSatisfactionRatio(out float baseAvg, out float extraPenalty) * 100f);
+        Debug.Log($"[SPOKOJNOST] Vlna {wave}: {percent}% (základ: {baseAvg * 100f:0.0}%, eskalácia: -{extraPenalty * 100f:0.0}%, váhy: {weightedCount:0.##})");
 
         if (connector != null)
             connector.SetSatisfactionPercent(percent);

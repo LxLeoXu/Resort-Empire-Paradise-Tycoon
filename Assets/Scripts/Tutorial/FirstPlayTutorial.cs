@@ -115,9 +115,9 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
     public static FirstPlayTutorial Instance { get; private set; }
     public Progress State => progress;
     public Step CurrentStep => step;
-    public bool IsActive => began && progress == Progress.Running;
-    public bool IsBlocking => spotlight != null && spotlight.raycastTarget;
-    public bool IsSkipConfirmOpen => skipConfirm != null && skipConfirm.activeSelf;
+    public bool IsActive => !DevDebugManager.DisableTutorial && began && progress == Progress.Running;
+    public bool IsBlocking => !DevDebugManager.DisableTutorial && spotlight != null && spotlight.raycastTarget;
+    public bool IsSkipConfirmOpen => !DevDebugManager.DisableTutorial && skipConfirm != null && skipConfirm.activeSelf;
     public string SaveKey => "tutorial.v1";
 
     private Progress progress;
@@ -198,6 +198,7 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
         currencyCard.gameObject.SetActive(false);
         skipConfirm.SetActive(false);
         ApplyVisuals();
+        if (DevDebugManager.DisableTutorial) ForceDisableForDebug();
     }
 
     private void OnDestroy()
@@ -247,6 +248,14 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
 
     private void Update()
     {
+        if (DevDebugManager.DisableTutorial)
+        {
+            ForceDisableForDebug();
+            return;
+        }
+        if (canvas != null && !canvas.enabled && !(progress == Progress.Completed || progress == Progress.Skipped))
+            canvas.enabled = true;
+
         float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
         if (saveFailed && Time.unscaledTime >= nextSaveTry) Save();
         if (!began && (progress == Progress.NotStarted || progress == Progress.Running)) TryBegin(dt);
@@ -258,6 +267,20 @@ public sealed class FirstPlayTutorial : MonoBehaviour, IGameSaveParticipant
             canvas.enabled = false;
             enabled = false;
         }
+    }
+
+    private void ForceDisableForDebug()
+    {
+        spotVisibility = 0f;
+        handAlpha = 0f;
+        bubbleAlpha = 0f;
+        skipAlpha = 0f;
+        toastUntil = 0f;
+        if (skipConfirm != null) skipConfirm.SetActive(false);
+        if (currencyCard != null) currencyCard.gameObject.SetActive(false);
+        if (spotlight != null) spotlight.SetBlocking(false);
+        ApplyVisuals();
+        if (canvas != null) canvas.enabled = false;
     }
 
     private void TryBegin(float dt)

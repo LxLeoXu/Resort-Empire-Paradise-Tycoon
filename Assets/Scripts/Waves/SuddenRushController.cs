@@ -1,10 +1,6 @@
 using System;
 using UnityEngine;
 
-/// <summary>
-/// SCRUM-22: in wave 2, around second 45, a sudden rush hits a building with no worker. Shows the "Sudden rush at ...!"
-/// popup (Move Worker here / Speed Up / Ignore). The wave keeps running. Move Worker here costs no energy (SCRUM-88).
-/// </summary>
 [DisallowMultipleComponent]
 public sealed class SuddenRushController : MonoBehaviour, IGameSaveParticipant
 {
@@ -15,12 +11,10 @@ public sealed class SuddenRushController : MonoBehaviour, IGameSaveParticipant
     [SerializeField] private SuddenRushPanel panel;
     [SerializeField] private WorkerAssignUI workerAssign;
 
-    [Header("Nával")]
-    [Min(1)] [SerializeField] private int rushWave = 2;
-    [Tooltip("Sekunda vlny, v ktorej nával príde.")]
-    [Min(1f)] [SerializeField] private float rushAtSeconds = 45f;
-    [Tooltip("Koľko hostí navyše príde.")]
-    [Min(1)] [SerializeField] private int rushGuests = 4;
+    [Header("Nával (fallback ak chýba GameBalanceConfig)")]
+    [Min(1)][SerializeField] private int rushWave = 2;
+    [Min(1f)][SerializeField] private float rushAtSeconds = 45f;
+    [Min(1)][SerializeField] private int rushGuests = 4;
 
     [Header("Texty (Use Energy nešlo)")]
     [SerializeField] private string notEnoughEnergyText = "Not enough energy.";
@@ -30,14 +24,26 @@ public sealed class SuddenRushController : MonoBehaviour, IGameSaveParticipant
     private BuildingService target;
     private bool rushDone;
 
+    private bool IsRushEnabled =>
+        GameBalanceConfig.Instance == null || GameBalanceConfig.Instance.enableSuddenRush;
+
+    private int EffectiveRushWave =>
+        GameBalanceConfig.Instance != null ? Mathf.Max(1, GameBalanceConfig.Instance.rushWave) : rushWave;
+
+    private float EffectiveRushAtSeconds =>
+        GameBalanceConfig.Instance != null ? Mathf.Max(1f, GameBalanceConfig.Instance.rushStartTimeS) : rushAtSeconds;
+
+    private int EffectiveRushGuests =>
+        GameBalanceConfig.Instance != null ? Mathf.Max(1, GameBalanceConfig.Instance.rushExtraUnits) : rushGuests;
+
     public string SaveKey => "sudden-rush";
 
-    public string CaptureSaveJson() => JsonUtility.ToJson(new SaveData { wave = rushWave, done = rushDone });
+    public string CaptureSaveJson() => JsonUtility.ToJson(new SaveData { wave = EffectiveRushWave, done = rushDone });
 
     public void RestoreSaveJson(string json)
     {
         var data = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<SaveData>(json);
-        rushDone = data != null && data.done && data.wave == rushWave;
+        rushDone = data != null && data.done && data.wave == EffectiveRushWave;
     }
 
     private void Start()
@@ -63,7 +69,6 @@ public sealed class SuddenRushController : MonoBehaviour, IGameSaveParticipant
         if (waveManager == null) waveManager = FindFirstObjectByType<WaveManager>();
         if (panel == null) panel = FindFirstObjectByType<SuddenRushPanel>(FindObjectsInactive.Include);
 
-        // Nájde nové okno S32 (aj keď je vypnuté)
         if (workerAssign == null)
         {
             var all = FindObjectsByType<WorkerAssignUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -96,8 +101,8 @@ public sealed class SuddenRushController : MonoBehaviour, IGameSaveParticipant
 
     private void Update()
     {
-        if (rushDone || Time.deltaTime <= 0 || GamePersistence.IsRestoring) return;
-        if (session == null || session.State != WaveState.Running || session.WaveNumber != rushWave || session.Elapsed < rushAtSeconds) return;
+        if (!IsRushEnabled || rushDone || Time.deltaTime <= 0 || GamePersistence.IsRestoring) return;
+        if (session == null || session.State != WaveState.Running || session.WaveNumber != EffectiveRushWave || session.Elapsed < EffectiveRushAtSeconds) return;
         TriggerRush();
     }
 
@@ -119,12 +124,11 @@ public sealed class SuddenRushController : MonoBehaviour, IGameSaveParticipant
         rushDone = true;
         target = PickBuilding();
         if (target == null) return;
-        if (session.EmitRush(target.Need, rushGuests) == 0) return;
+        if (session.EmitRush(target.Need, EffectiveRushGuests) == 0) return;
         panel.Show(GameText.Building(target.Need, DisplayName(target)), BuildingService.BoostEnergyCost, target.transform);
         GameAudio.Play(GameSound.SuddenRush);
     }
 
-    // Nájde postavenú budovu bez pracovníka (alebo s najmenej pracovníkmi)
     private static BuildingService PickBuilding()
     {
         BuildingService best = null;
@@ -150,12 +154,7 @@ public sealed class SuddenRushController : MonoBehaviour, IGameSaveParticipant
     private void OnMoveWorker()
     {
         if (panel != null) panel.Close();
-
-        // 1. Poistka pre cieľovú budovu (aj pri teste cez ContextMenu)
-        if (target == null)
-            target = PickBuilding();
-
-        // 2. Poistka pre nájdenie S32
+        if (target == null) target = PickBuilding();
         FindReferencesIfMissing();
 
         if (workerAssign != null)
@@ -163,7 +162,6 @@ public sealed class SuddenRushController : MonoBehaviour, IGameSaveParticipant
             BuildingInfo info = target != null ? target.GetComponentInChildren<BuildingInfo>(true) : null;
             if (info == null && target != null) info = target.GetComponentInParent<BuildingInfo>();
 
-            // Otvorí S32
             if (info != null)
                 workerAssign.Open(info);
             else if (target != null)
@@ -189,7 +187,6 @@ public sealed class SuddenRushController : MonoBehaviour, IGameSaveParticipant
             return;
         }
 
-        // Zrýchlenie nešlo: panel ostane otvorený a povie prečo (ako karta potreby v S2)
         panel.Refuse(target.BoostUsedThisWave
             ? GameText.Get("rush_already_sped_up", alreadyBoostedText)
             : GameText.Get("common_not_enough_energy", notEnoughEnergyText));

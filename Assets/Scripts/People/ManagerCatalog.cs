@@ -14,6 +14,7 @@ public sealed class ManagerCatalog : ScriptableObject
         [Min(1)] public int gemPrice = 5;
         public Sprite portrait;
         [Min(1f)] public float speedMultiplier = 1.2f;
+        [NonSerialized] public int resortValueGain = -1;
 
         public string GetHireLabel(bool hired)
         {
@@ -28,8 +29,29 @@ public sealed class ManagerCatalog : ScriptableObject
 
     public Entry ForBuilding(NeedType need)
     {
+        Entry baseEntry = null;
         foreach (var entry in managers)
-            if (entry != null && entry.buildingNeed == need) return entry;
-        return null;
+        {
+            if (entry != null && entry.buildingNeed == need)
+            {
+                baseEntry = entry;
+                break;
+            }
+        }
+        if (baseEntry == null) return null;
+
+        var cfg = GameBalanceConfig.Instance?.GetManagerConfig(need);
+        if (cfg == null) return baseEntry;
+
+        return new Entry
+        {
+            displayName = baseEntry.displayName,
+            buildingNeed = baseEntry.buildingNeed,
+            coinPrice = Mathf.Max(0, cfg.coinPrice),
+            gemPrice = Mathf.Max(0, cfg.gemPrice),
+            portrait = baseEntry.portrait,
+            speedMultiplier = Mathf.Max(1f, cfg.speedMultiplier),
+            resortValueGain = Mathf.Max(0, cfg.resortValueGain)
+        };
     }
 }

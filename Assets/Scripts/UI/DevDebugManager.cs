@@ -9,41 +9,40 @@ public partial class DevDebugManager : MonoBehaviour
     [SerializeField] private bool enableDevelopmentUI = false;
     public static bool DebugUIEnabled { get; private set; }
     public static bool SkipGameIntro { get; private set; }
+    public static bool DisableTutorial { get; private set; }
+    public static bool DisableDailyReward { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetDebugUI() { DebugUIEnabled = false; SkipGameIntro = false; }
-
-    private void OnDisable()
+    private static void ResetDebugUI()
     {
-        SyncExternalOverlays();
+        DebugUIEnabled = false;
+        SkipGameIntro = false;
+        DisableTutorial = false;
+        DisableDailyReward = false; 
     }
 
+    private void OnDisable() => SyncExternalOverlays();
+
     [Header("Testovacie panely a overlaye (Inspector)")]
-    [Tooltip("Zobrazí presúvateľné okno na ovládanie ukladania (Save ZAP/VYP a Zmazať Save) vpravo dole.")]
     [SerializeField] private bool showPersistenceDebug = true;
-
-    [Tooltip("Zobrazí presúvateľný ladiaci panel pre vlny, TimeScale a živú spokojnosť.")]
     [SerializeField] private bool showWaveTuningDebug = true;
-
-    [Tooltip("Zobrazí tlačidlo „Test uloženia“ (SaveRecoveryTestPanel).")]
     [SerializeField] private bool showSaveRecoveryTest = true;
-
-    [Tooltip("Zobrazí horný overlay „UI RESPONSE TEST (ENGINE)“ (UITouchResponseMeter).")]
     [SerializeField] private bool showUiResponseTest = true;
-
-    [Tooltip("Dočasne vypne úvodnú animáciu loga (GameIntro) pri spustení hry. Platí v Editore a vo vývojovom builde aj bez Development UI, v release builde intro hrá vždy.")]
     [SerializeField] private bool skipGameIntro = false;
+    [Tooltip("Úplne vypne tutorial (vyžaduje kontrolu DevDebugManager.DisableTutorial v tutorial skripte).")]
+    [SerializeField] private bool disableTutorial = false;
+    [Tooltip("Dočasne vypne okno a vyplácanie dennej odmeny (len v Editore / Development builde).")]
+    [SerializeField] private bool disableDailyReward = false;
 
-    // Presúvateľné okná
-    private Rect persistenceRect = new Rect(Screen.width - 290, Screen.height - 150, 270, 130);
+    private Rect persistenceRect = new Rect(Screen.width - 290, Screen.height - 350, 270, 130);
     private Rect tuningButtonRect = new Rect(25, Screen.height - 85, 180, 65);
     private Rect tuningWindowRect = new Rect(25, 30, 850, 720);
     private Rect liveSatisfactionRect = new Rect(Screen.width / 2f - 160, 20, 320, 95);
 
     private bool isTuningOpen = false;
+    private bool syncTuningToConfig = false;
     private Vector2 scrollPos;
 
-    // Herné ladiace premenné
     private float serviceDuration = 4f;
     private float noWorkerSpeed = 0.33f;
     private float warningWaitTimeThreshold = 3.0f;
@@ -55,12 +54,10 @@ public partial class DevDebugManager : MonoBehaviour
     private float qualityBonusScale = 1.0f;
     private float arrivalDuration = 90f;
 
-    // Rýchlosť, Vlna a Škálovanie
     private float timeScale = 1f;
     private int selectedWaveNumber = 1;
     private float waveScaleMultiplier = 1.0f;
 
-    // Držanie tlačidiel (Hold & Accelerate)
     private string activeHoldKey = null;
     private float holdStartTime = 0f;
     private float nextRepeatTime = 0f;
@@ -76,19 +73,18 @@ public partial class DevDebugManager : MonoBehaviour
     private void Awake()
     {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        SkipGameIntro = skipGameIntro && enabled;   // read by GameIntro on sceneLoaded (after Awake, before Start)
+        SkipGameIntro = skipGameIntro && enabled;
+        DisableTutorial = disableTutorial && enabled;
+        DisableDailyReward = disableDailyReward && enabled;
 #endif
         SyncExternalOverlays();
     }
 
-    private void OnValidate()
-    {
-        SyncExternalOverlays();
-    }
+    private void OnValidate() => SyncExternalOverlays();
 
     private void Start()
     {
-        persistenceRect = new Rect(Mathf.Max(15, Screen.width - 290), Mathf.Max(15, Screen.height - 150), 270, 130);
+        persistenceRect = new Rect(Mathf.Max(15, Screen.width - 290), Mathf.Max(15, Screen.height - 350), 270, 130);
         tuningButtonRect = new Rect(25, Screen.height - 85, 180, 65);
         tuningWindowRect = new Rect(30, 30, Mathf.Min(850, Screen.width * 0.8f), Screen.height * 0.90f);
         liveSatisfactionRect = new Rect((Screen.width - 320) / 2f, 15, 320, 95);
@@ -102,8 +98,12 @@ public partial class DevDebugManager : MonoBehaviour
     {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         DebugUIEnabled = isActiveAndEnabled && enableDevelopmentUI;
+        DisableTutorial = isActiveAndEnabled && disableTutorial;
+        DisableDailyReward = isActiveAndEnabled && disableDailyReward;
 #else
         DebugUIEnabled = false;
+        DisableTutorial = false;
+        DisableDailyReward = false;
 #endif
 #if UNITY_EDITOR || (DEVELOPMENT_BUILD && SAVE_RECOVERY_TEST)
         SaveRecoveryTestPanel.SetLauncherVisible(DebugUIEnabled && showSaveRecoveryTest);
@@ -122,7 +122,6 @@ public partial class DevDebugManager : MonoBehaviour
         RefreshPeople();
     }
 
-    // Hra o týchto oknách nevie: bez neviditeľnej plochy pod nimi by ťuknutie stlačilo aj tlačidlo alebo budovu za oknom.
     private void UpdateTouchBlocker()
     {
         if (touchBlocker == null)
@@ -168,7 +167,6 @@ public partial class DevDebugManager : MonoBehaviour
         }
 
         float heldDuration = Time.unscaledTime - holdStartTime;
-
         if (heldDuration > 0.35f && Time.unscaledTime >= nextRepeatTime)
         {
             float interval = heldDuration > 2.5f ? 0.03f : (heldDuration > 1.2f ? 0.06f : 0.12f);
@@ -191,44 +189,60 @@ public partial class DevDebugManager : MonoBehaviour
 
     private void ReadInitialValues()
     {
-        var service = FindFirstObjectByType<BuildingService>();
-        if (service != null)
-        {
-            serviceDuration = GetPrivateField<float>(service, "serviceDuration", 12f);
-            noWorkerSpeed = GetPrivateField<float>(service, "noWorkerSpeed", 0.33f);
-        }
-
-        tracker = FindFirstObjectByType<SatisfactionTracker>();
-        if (tracker != null)
-        {
-            patienceGrace = tracker.patienceGrace;
-            patienceFloorAfter = tracker.patienceFloorAfter;
-            unitFloor = tracker.unitFloor;
-            waveFloor = tracker.waveFloor;
-            qualityBonusScale = tracker.qualityBonusScale;
-        }
-
+        var cfg = GameBalanceConfig.Instance;
         manager = FindFirstObjectByType<WaveManager>();
-        if (manager != null)
-        {
-            arrivalDuration = GetPrivateField<float>(manager, "arrivalDuration", 90f);
-            waveScaleMultiplier = manager.waveScaleMultiplier;
+        tracker = FindFirstObjectByType<SatisfactionTracker>();
+        needsPanel = FindFirstObjectByType<WaveNeedsPanel>();
 
-            if (manager.Session != null)
+        if (cfg != null)
+        {
+            serviceDuration = cfg.defaultServiceDurationS;
+            noWorkerSpeed = cfg.noWorkerSpeed;
+            patienceGrace = cfg.patienceGraceS;
+            patienceFloorAfter = cfg.patienceFloorAfterS;
+            unitFloor = cfg.unitFloor;
+            waveFloor = cfg.waveFloor;
+            qualityBonusScale = cfg.qualityBonusScale;
+            arrivalDuration = cfg.waveArrivalDurationS;
+            waveScaleMultiplier = cfg.waveScaleMultiplier;
+            warningWaitTimeThreshold = cfg.warningWaitTimeThresholdS;
+            warningDelay = cfg.warningDelayS;
+        }
+        else
+        {
+            var service = FindFirstObjectByType<BuildingService>();
+            if (service != null)
             {
-                selectedWaveNumber = Mathf.Clamp(manager.Session.WaveNumber + 1, 1, 8);
+                serviceDuration = GetPrivateField<float>(service, "serviceDuration", 12f);
+                noWorkerSpeed = GetPrivateField<float>(service, "noWorkerSpeed", 0.33f);
+            }
+
+            if (tracker != null)
+            {
+                patienceGrace = tracker.patienceGrace;
+                patienceFloorAfter = tracker.patienceFloorAfter;
+                unitFloor = tracker.unitFloor;
+                waveFloor = tracker.waveFloor;
+                qualityBonusScale = tracker.qualityBonusScale;
+            }
+
+            if (manager != null)
+            {
+                arrivalDuration = GetPrivateField<float>(manager, "arrivalDuration", 90f);
+                waveScaleMultiplier = manager.waveScaleMultiplier;
+            }
+
+            if (needsPanel != null)
+            {
+                warningWaitTimeThreshold = needsPanel.warningWaitTimeThreshold;
+                warningDelay = needsPanel.warningDelay;
             }
         }
 
-        // Rýchlosť sa ukladá s hrou: po načítaní môže hra bežať inak ako 1×
-        if (!fastForward && Time.timeScale > 0f) timeScale = Time.timeScale;
+        if (manager != null && manager.Session != null)
+            selectedWaveNumber = Mathf.Clamp(manager.Session.WaveNumber + 1, 1, 8);
 
-        needsPanel = FindFirstObjectByType<WaveNeedsPanel>();
-        if (needsPanel != null)
-        {
-            warningWaitTimeThreshold = needsPanel.warningWaitTimeThreshold;
-            warningDelay = needsPanel.warningDelay;
-        }
+        if (!fastForward && Time.timeScale > 0f) timeScale = Time.timeScale;
     }
 
     private void ApplyValues()
@@ -264,6 +278,22 @@ public partial class DevDebugManager : MonoBehaviour
             needsPanel.warningDelay = warningDelay;
         }
 
+        var cfg = GameBalanceConfig.Instance;
+        if (syncTuningToConfig && cfg != null)
+        {
+            cfg.defaultServiceDurationS = serviceDuration;
+            cfg.noWorkerSpeed = noWorkerSpeed;
+            cfg.warningWaitTimeThresholdS = warningWaitTimeThreshold;
+            cfg.warningDelayS = warningDelay;
+            cfg.patienceGraceS = patienceGrace;
+            cfg.patienceFloorAfterS = patienceFloorAfter;
+            cfg.unitFloor = unitFloor;
+            cfg.waveFloor = waveFloor;
+            cfg.qualityBonusScale = qualityBonusScale;
+            cfg.waveArrivalDurationS = arrivalDuration;
+            cfg.waveScaleMultiplier = waveScaleMultiplier;
+        }
+
         ApplyPeopleValues();
         Time.timeScale = timeScale;
     }
@@ -276,6 +306,8 @@ public partial class DevDebugManager : MonoBehaviour
         SetPrivateField(manager, "useTestWave", true);
         SetPrivateField(manager, "testWaveNumber", selectedWaveNumber);
         manager.waveScaleMultiplier = waveScaleMultiplier;
+        if (syncTuningToConfig && GameBalanceConfig.Instance != null)
+            GameBalanceConfig.Instance.waveScaleMultiplier = waveScaleMultiplier;
 
         if (manager.Session.State != WaveState.Running)
         {
@@ -285,7 +317,6 @@ public partial class DevDebugManager : MonoBehaviour
     }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-    // V release builde je DebugUIEnabled vždy false; bez OnGUI tam Unity nerobí IMGUI prechod v každom snímku.
     private void OnGUI()
     {
         if (!DebugUIEnabled) return;
@@ -294,30 +325,24 @@ public partial class DevDebugManager : MonoBehaviour
         GUI.skin.window.fontSize = 22;
 
         if (showPersistenceDebug)
-        {
             persistenceRect = GUI.Window(901, persistenceRect, DrawPersistenceWindow, "Save System (Drag)");
-        }
 
         if (showWaveTuningDebug)
         {
             if (manager == null) manager = FindFirstObjectByType<WaveManager>();
             if (manager != null && manager.Session != null && manager.Session.State == WaveState.Running)
-            {
                 liveSatisfactionRect = GUI.Window(902, liveSatisfactionRect, DrawLiveSatisfactionWindow, "Live Satisfaction");
-            }
 
             GUI.color = isTuningOpen ? Color.yellow : new Color(0.2f, 0.8f, 1f, 0.9f);
             if (GUI.Button(tuningButtonRect, isTuningOpen ? "CLOSE" : "TUNING"))
             {
                 isTuningOpen = !isTuningOpen;
-                // Už sa neresetuje, číta aktuálne uložené hodnoty
                 if (isTuningOpen) ReadInitialValues();
             }
             GUI.color = Color.white;
 
             if (isTuningOpen)
             {
-                // Bez tmavého podkladu sa biely text stratí na bielych oknách hry
                 GUI.color = new Color(0.08f, 0.1f, 0.12f, 0.93f);
                 GUI.DrawTexture(tuningWindowRect, Texture2D.whiteTexture);
                 GUI.color = Color.white;
@@ -330,21 +355,15 @@ public partial class DevDebugManager : MonoBehaviour
     private void DrawPersistenceWindow(int windowID)
     {
         GUI.DragWindow(new Rect(0, 0, 1000, 35));
-
         bool isSavingEnabled = !GamePersistence.DisableSaving;
 
         GUI.color = isSavingEnabled ? Color.green : Color.red;
         if (GUI.Button(new Rect(10, 35, persistenceRect.width - 20, 38), isSavingEnabled ? "Save: ZAPNUTÉ" : "Save: VYPNUTÉ"))
-        {
             GamePersistence.DisableSaving = isSavingEnabled;
-            Debug.Log($"Ukladanie je teraz: {(GamePersistence.DisableSaving ? "VYPNUTÉ" : "ZAPNUTÉ")}");
-        }
 
         GUI.color = Color.yellow;
         if (GUI.Button(new Rect(10, 80, persistenceRect.width - 20, 38), "Zmazať Save"))
-        {
             GamePersistence.DeleteSaveFiles();
-        }
         GUI.color = Color.white;
     }
 
@@ -357,9 +376,9 @@ public partial class DevDebugManager : MonoBehaviour
 
         float liveSat = tracker.LiveSatisfactionPercent;
         int served = tracker.LiveServedCount;
+        int starCount = WaveRewardCalculator.GetStarRating(Mathf.RoundToInt(liveSat));
 
-        string stars = liveSat >= 90f ? "5★" : liveSat >= 80f ? "4★" : liveSat >= 70f ? "3★" : liveSat >= 55f ? "2★" : "1★";
-        GUI.color = liveSat >= 80f ? Color.green : liveSat >= 65f ? Color.yellow : Color.red;
+        GUI.color = starCount >= 4 ? Color.green : starCount == 3 ? Color.yellow : Color.red;
 
         GUIStyle style = new GUIStyle(GUI.skin.label)
         {
@@ -368,8 +387,7 @@ public partial class DevDebugManager : MonoBehaviour
             alignment = TextAnchor.MiddleCenter
         };
 
-        GUI.Label(new Rect(10, 30, liveSatisfactionRect.width - 20, 30), $"{liveSat:0.0}% ({stars})", style);
-
+        GUI.Label(new Rect(10, 30, liveSatisfactionRect.width - 20, 30), $"{liveSat:0.0}% ({starCount}★)", style);
         GUI.color = Color.white;
         style.fontSize = 17;
         GUI.Label(new Rect(10, 62, liveSatisfactionRect.width - 20, 25), $"Served Needs: {served}", style);
@@ -384,7 +402,36 @@ public partial class DevDebugManager : MonoBehaviour
 
         DrawQuickStart();
 
-        // 1. RÝCHLOSŤ HRY
+        GUI.color = disableTutorial ? Color.red : Color.green;
+        if (GUILayout.Button(disableTutorial ? "Tutorial: VYPNUTÝ (DisableTutorial=true)" : "Tutorial: ZAPNUTÝ", GUILayout.Height(42)))
+        {
+            disableTutorial = !disableTutorial;
+            DisableTutorial = disableTutorial;
+        }
+        GUI.color = Color.white;
+        GUILayout.Space(8);
+
+        GUI.color = disableDailyReward ? Color.red : Color.green;
+        if (GUILayout.Button(disableDailyReward ? "Daily Reward: VYPNUTÝ" : "Daily Reward: ZAPNUTÝ", GUILayout.Height(42)))
+        {
+            disableDailyReward = !disableDailyReward;
+            DisableDailyReward = disableDailyReward;
+        }
+        GUI.color = Color.white;
+
+        if (GameBalanceConfig.Instance != null)
+        {
+            GUI.color = syncTuningToConfig ? Color.yellow : Color.white;
+            if (GUILayout.Button(syncTuningToConfig
+                ? "Live write to GameBalanceConfig: ON (in Editor modifies asset!)"
+                : "Live write to GameBalanceConfig: OFF (read-only mirror)", GUILayout.Height(42)))
+            {
+                syncTuningToConfig = !syncTuningToConfig;
+            }
+            GUI.color = Color.white;
+            GUILayout.Space(10);
+        }
+
         GUILayout.Label($"<b>Game Speed (TimeScale): {timeScale:0.0}×</b>");
         GUILayout.BeginHorizontal();
         if (GUILayout.Button("- 0.5×", GUILayout.Height(45))) { timeScale = Mathf.Max(0.1f, timeScale - 0.5f); ApplyValues(); }
@@ -395,7 +442,6 @@ public partial class DevDebugManager : MonoBehaviour
         GUILayout.EndHorizontal();
         GUILayout.Space(15);
 
-        // 2. VÝBER VLNY
         GUILayout.Label($"<b>Target Wave: Wave {selectedWaveNumber} / 8</b>");
         GUILayout.BeginHorizontal();
         if (GUILayout.Button("- Wave", GUILayout.Height(45)))
@@ -411,32 +457,26 @@ public partial class DevDebugManager : MonoBehaviour
         GUILayout.EndHorizontal();
         DrawWaveTools();
 
-        // 3. ŠKÁLOVANIE VLNY
         DrawHoldRow("Wave Scale", "scaleMult", () => waveScaleMultiplier, v => waveScaleMultiplier = v, 0.05f, 0.10f);
         GUILayout.Space(15);
 
         DrawResourcesSection();
         DrawBuildingsSection();
-
-        // 4. WORKER MANAGEMENT
         DrawWorkersSection();
         DrawPeopleSection();
         GUILayout.Space(15);
 
-        // 5. PARAMETRE BUDOV A BOTTLENECKU
         DrawHoldRow("Service Time with Worker (s)", "servTime", () => serviceDuration, v => serviceDuration = v, 0.1f, 0.1f);
         DrawHoldRow("Empty Building Speed", "noWorker", () => noWorkerSpeed, v => noWorkerSpeed = v, 0.01f, 0.01f);
         GUILayout.Space(12);
 
-        // BOTTLENECK: Čas spustenia (5s) a Delay (2s)
-        DrawHoldRow("Warning Trigger Wait Time (s)", "warnWait", () => warningWaitTimeThreshold, v => warningWaitTimeThreshold = v, 0.5f, 1.0f);
+        DrawHoldRow("Warning Trigger Wait Time (s)", "warnWait", () => warningWaitTimeThreshold, v => warningWaitTimeThreshold = v, 0.5f, 0.5f);
         DrawHoldRow("Warning Delay Filter (s)", "warnDelay", () => warningDelay, v => warningDelay = v, 0.5f, 0.0f);
         GUILayout.Space(12);
 
-        // TRPEZLIVOSŤ A SPOKOJNOSŤ
-        DrawHoldRow("Full Patience Grace Period (s)", "patGrace", () => patienceGrace, v => patienceGrace = v, 0.5f, 1.0f);
-        DrawHoldRow("Drop to Min Patience After (s)", "patFloor", () => patienceFloorAfter, v => patienceFloorAfter = v, 0.5f, 1f);
-        DrawHoldRow("Min Guest Floor", "unitFloor", () => unitFloor, v => unitFloor = v, 0.01f, 0f);
+        DrawHoldRow("Full Patience Grace Period (s)", "patGrace", () => patienceGrace, v => patienceGrace = v, 0.5f, 0.0f);
+        DrawHoldRow("Drop to Min Patience After (s)", "patFloor", () => patienceFloorAfter, v => patienceFloorAfter = v, 0.5f, 0.0f);
+        DrawHoldRow("Min Guest Floor", "unitFloor", () => unitFloor, v => unitFloor = v, 0.01f, -2f);
         DrawHoldRow("Min Wave Floor", "waveFloor", () => waveFloor, v => waveFloor = v, 0.01f, 0f);
         DrawHoldRow("Quality Bonus Scale (Lv4+)", "qualScale", () => qualityBonusScale, v => qualityBonusScale = v, 0.10f, 0f);
         GUILayout.Space(12);
@@ -448,18 +488,36 @@ public partial class DevDebugManager : MonoBehaviour
         GUI.color = Color.cyan;
         if (GUILayout.Button("RESET ALL TO BALANCED DEFAULTS", GUILayout.Height(50)))
         {
-            serviceDuration = 4f;
-            noWorkerSpeed = 0.33f;
-            warningWaitTimeThreshold = 3.0f;
-            warningDelay = 1.5f;
-            patienceGrace = 10f;
-            patienceFloorAfter = 10f;
-            unitFloor = 0.0f;
-            waveFloor = 0.40f;
-            qualityBonusScale = 1.0f;
-            arrivalDuration = 90f;
+            var cfg = GameBalanceConfig.Instance;
+            if (cfg != null)
+            {
+                serviceDuration = cfg.defaultServiceDurationS;
+                noWorkerSpeed = cfg.noWorkerSpeed;
+                warningWaitTimeThreshold = cfg.warningWaitTimeThresholdS;
+                warningDelay = cfg.warningDelayS;
+                patienceGrace = cfg.patienceGraceS;
+                patienceFloorAfter = cfg.patienceFloorAfterS;
+                unitFloor = cfg.unitFloor;
+                waveFloor = cfg.waveFloor;
+                qualityBonusScale = cfg.qualityBonusScale;
+                arrivalDuration = cfg.waveArrivalDurationS;
+                waveScaleMultiplier = cfg.waveScaleMultiplier;
+            }
+            else
+            {
+                serviceDuration = 12f;
+                noWorkerSpeed = 0.33f;
+                warningWaitTimeThreshold = 3.0f;
+                warningDelay = 1.5f;
+                patienceGrace = 10f;
+                patienceFloorAfter = 10f;
+                unitFloor = 0.0f;
+                waveFloor = 0.40f;
+                qualityBonusScale = 1.0f;
+                arrivalDuration = 90f;
+                waveScaleMultiplier = 1.0f;
+            }
             timeScale = 1f;
-            waveScaleMultiplier = 1.0f;
             ResetPeopleValues();
             ApplyValues();
         }
@@ -496,16 +554,12 @@ public partial class DevDebugManager : MonoBehaviour
             GUI.enabled = s.Workers > 0;
             GUI.color = new Color(1f, 0.6f, 0.6f);
             if (GUILayout.Button("-", GUILayout.Width(62), GUILayout.Height(42)))
-            {
                 s.SetWorkers(s.Workers - 1);
-            }
 
             GUI.enabled = s.Workers < s.MaxWorkers;
             GUI.color = new Color(0.6f, 1f, 0.6f);
             if (GUILayout.Button("+", GUILayout.Width(62), GUILayout.Height(42)))
-            {
                 s.SetWorkers(s.Workers + 1);
-            }
 
             GUI.enabled = true;
             GUI.color = Color.white;
@@ -531,7 +585,6 @@ public partial class DevDebugManager : MonoBehaviour
 
                 setVal(Mathf.Max(min, val - step));
                 ApplyValues();
-
                 currentHoldAction = () => setVal(Mathf.Max(min, getVal() - step));
             }
         }
@@ -546,7 +599,6 @@ public partial class DevDebugManager : MonoBehaviour
 
                 setVal(val + step);
                 ApplyValues();
-
                 currentHoldAction = () => setVal(getVal() + step);
             }
         }
