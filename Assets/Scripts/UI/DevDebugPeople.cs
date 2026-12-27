@@ -1,15 +1,12 @@
 using System.Text;
 using UnityEngine;
 
-/// <summary>
-/// Ladiace menu (TUNING): pracovníci a chôdza hostí. Hodnoty platia len do vypnutia hry, do prefabov sa zapisujú ručne.
-/// </summary>
 public partial class DevDebugManager
 {
     private float walkSpeed, boatSpeed, queueSpacing;
     private float[] workerSpeeds;
-    private (float walk, float boat, float spacing, float[] speeds) peopleDefaults;   // čísla z prefabov a zo scény
-    private bool peopleTuned;                                                          // kým sa nič nezmení, hra ide podľa prefabov
+    private (float walk, float boat, float spacing, float[] speeds) peopleDefaults;
+    private bool peopleTuned;
 
     private const float PeopleRefresh = 0.25f;
     private float nextPeopleRefresh;
@@ -18,6 +15,17 @@ public partial class DevDebugManager
 
     private void ReadPeopleDefaults()
     {
+        var cfg = GameBalanceConfig.Instance;
+        if (cfg != null)
+        {
+            float[] speeds = cfg.speedByWorkerCount != null && cfg.speedByWorkerCount.Length > 0
+                ? (float[])cfg.speedByWorkerCount.Clone()
+                : new[] { 1f, 1.5f, 1.8f };
+            peopleDefaults = (cfg.guestWalkingSpeed, cfg.boatSpeed, cfg.queueSpacing, speeds);
+            ResetPeopleValues();
+            return;
+        }
+
         var presentation = manager != null ? manager.Guests : null;
         var guestPrefab = GetPrivateField<GameObject>(presentation, "guestPrefab", null);
         var guest = guestPrefab != null ? guestPrefab.GetComponent<GuestAgent>() : null;
@@ -40,6 +48,15 @@ public partial class DevDebugManager
 
     private void ApplyPeopleValues()
     {
+        var cfg = GameBalanceConfig.Instance;
+        if (syncTuningToConfig && cfg != null && peopleTuned)
+        {
+            cfg.guestWalkingSpeed = walkSpeed;
+            cfg.boatSpeed = boatSpeed;
+            cfg.queueSpacing = queueSpacing;
+            cfg.speedByWorkerCount = (float[])workerSpeeds.Clone();
+        }
+
         if (!peopleTuned) return;
         foreach (var guest in FindObjectsByType<GuestAgent>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             SetPrivateField(guest, "cellsPerSecond", walkSpeed);
@@ -51,7 +68,6 @@ public partial class DevDebugManager
         if (manager != null) SetPrivateField(manager.Guests, "boatSpeed", boatSpeed);
     }
 
-    // Hostia prichádzajú a budovy pribúdajú počas hry, preto sa hodnoty dopĺňajú priebežne.
     private void RefreshPeople()
     {
         if ((!isTuningOpen && !peopleTuned) || Time.unscaledTime < nextPeopleRefresh) return;

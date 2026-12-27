@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Boat arrival and guest visuals driven by the authoritative building queues.</summary>
 [RequireComponent(typeof(WaveManager))]
 public sealed partial class GuestWavePresentation : MonoBehaviour
 {
@@ -13,7 +12,13 @@ public sealed partial class GuestWavePresentation : MonoBehaviour
     [SerializeField] private Transform pierEntrance;
     [SerializeField] private Transform guestExit;
     [SerializeField] private IslandGuestPaths islandPaths;
-    [Min(0.1f)] [SerializeField] private float boatSpeed = 2f;
+    [Tooltip("Fallback rýchlosť lode, ak chýba GameBalanceConfig.")]
+    [Min(0.1f)][SerializeField] private float boatSpeed = 2f;
+
+    private float EffectiveBoatSpeed =>
+        GameBalanceConfig.Instance != null
+            ? Mathf.Max(0.1f, GameBalanceConfig.Instance.boatSpeed)
+            : boatSpeed;
 
     private WaveSession session;
     private GameObject boat;
@@ -31,6 +36,7 @@ public sealed partial class GuestWavePresentation : MonoBehaviour
     public int GuestCount => guests.Count;
     public bool TripInProgress => boat != null;
     public event System.Action TripFinished;
+
     public bool AllGuestsBoarded
     {
         get
@@ -40,6 +46,7 @@ public sealed partial class GuestWavePresentation : MonoBehaviour
             return true;
         }
     }
+
     public bool AllGuestsDisembarked
     {
         get
@@ -74,7 +81,6 @@ public sealed partial class GuestWavePresentation : MonoBehaviour
             ? islandPaths.GetPierWalk(guestExit.position, pierEntrance.position)
             : new[] { guestExit.position, pierEntrance.position };
         visualRoot = new GameObject("WaveGuests").transform;
-        // The manager lives on a UI Canvas. Guests must stay in world coordinates.
         visualRoot.SetParent(null);
         session.WaveStarted += OnWaveStarted;
         session.NeedArrived += OnNeedArrived;
@@ -117,7 +123,6 @@ public sealed partial class GuestWavePresentation : MonoBehaviour
                 visitor.ReturnToBoat(pierWalk, boatDock.position);
         if (!departing && BoatDocked && session.ArrivalsEnded && session.PendingCount == 0)
         {
-            // Release S4 independently of the visual return, including restored trips.
             if (session.State == WaveState.Running)
                 session.SetGuestReturnPending(false);
 
@@ -126,7 +131,7 @@ public sealed partial class GuestWavePresentation : MonoBehaviour
             BoatDocked = false;
         }
         Vector3 target = departing ? boatDepart.position : boatDock.position;
-        boat.transform.position = Vector3.MoveTowards(boat.transform.position, target, boatSpeed * Time.deltaTime);
+        boat.transform.position = Vector3.MoveTowards(boat.transform.position, target, EffectiveBoatSpeed * Time.deltaTime);
         if (boat.transform.position != target) return;
         if (departing)
         {
@@ -167,12 +172,9 @@ public sealed partial class GuestWavePresentation : MonoBehaviour
         SpaceGuests();
     }
 
-    // The queue stands along the walking route, so the guest stops at its place on the path.
     private static void MoveToQueue(GuestAgent guest, BuildingService service, int index) =>
         guest.MoveToQueue(service.QueuePosition(index), service.QueueFacing(index));
 
-    // Only the sprites yield, measured on the island's ground (cells) so nobody is pushed off a path
-    // that runs across the screen. Queue admission, service and boarding always use the route.
     private void SpaceGuests()
     {
         const float gap = 0.32f;
@@ -200,14 +202,12 @@ public sealed partial class GuestWavePresentation : MonoBehaviour
         }
     }
 
-    // Who stands stays put; the one passing by steps aside in time, to the left unless the other stands there.
     private static void WalkAround(GuestAgent walker, GuestAgent standing, float gap)
     {
         const float notice = 0.9f, passed = -0.3f;
         Vector2 delta = GuestAgent.ToGround(standing.DisplayPosition - walker.DisplayPosition);
         float ahead = Vector2.Dot(delta, walker.Forward);
         float right = Vector2.Dot(delta, walker.Right);
-        // Whoever stands past the walker's own stop (the queue it joins) isn't in the way.
         if (ahead > notice || ahead < passed || Mathf.Abs(right) >= gap || ahead > walker.DistanceLeft(notice)) return;
         float shift = right > -0.06f ? right - gap : right + gap;
         float weight = Mathf.Clamp01((notice - ahead) / 0.5f);
@@ -252,7 +252,6 @@ public sealed partial class GuestWavePresentation : MonoBehaviour
         foreach (var service in services)
             if (service.Need == need.Type && guests.TryGetValue(session.GuestForNeed(need.Id), out var guest))
             {
-                // The front of the queue is the end of the route, just before the entrance: the guest disappears there.
                 if (service.GuestsVanishAtEntrance)
                     guest.BeginService(service.QueuePosition(0), null, true);
                 else

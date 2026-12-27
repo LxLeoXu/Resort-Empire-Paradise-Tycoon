@@ -37,7 +37,9 @@ public sealed class WaveDefinition
 [CreateAssetMenu(menuName = "Paradise Tycoon/Wave Catalog")]
 public sealed class WaveCatalog : ScriptableObject
 {
-    [SerializeField] private WaveDefinition[] waves =
+    [Header("Fallback tabuľka (použije sa len ak chýba GameBalanceConfig)")]
+    [SerializeField]
+    private WaveDefinition[] waves =
     {
         new(12, 8, 8, 6, 0, 0),
         new(18, 12, 16, 10, 0, 0),
@@ -49,6 +51,31 @@ public sealed class WaveCatalog : ScriptableObject
         new(52, 31, 35, 28, 25, 16)
     };
 
-    public int Count => waves.Length;
-    public WaveDefinition GetWave(int index) => waves[index];
+    public int Count
+    {
+        get
+        {
+            var cfg = GameBalanceConfig.Instance;
+            if (cfg != null && cfg.waves != null && cfg.waves.Count > 0)
+                return cfg.waves.Count;
+            return waves.Length;
+        }
+    }
+
+    public WaveDefinition GetWave(int index)
+    {
+        var cfg = GameBalanceConfig.Instance;
+        if (cfg != null && cfg.waves != null && cfg.waves.Count > 0)
+        {
+            var row = cfg.waves[index];
+            return new WaveDefinition(
+                Mathf.Max(1, row.visualGuests),
+                Mathf.Max(0, row.rooms),
+                Mathf.Max(0, row.drinks),
+                Mathf.Max(0, row.food),
+                Mathf.Max(0, row.relax),
+                Mathf.Max(0, row.oceanView));
+        }
+        return waves[index];
+    }
 }

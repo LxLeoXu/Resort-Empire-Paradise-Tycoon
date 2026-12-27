@@ -28,20 +28,21 @@ public sealed partial class WorkerRoster : MonoBehaviour, IGameSaveParticipant
         public List<int> hiredRoles = new();
     }
 
-    [SerializeField] private List<Worker> workers = new()
+    [SerializeField]
+    private List<Worker> workers = new()
     {
         new Worker(),
         new Worker()
     };
 
-    [Header("VIP Špecialisti (bez budovy, vo vlnách nerobia nič)")]
-    [SerializeField] private List<SpecialistData> specialists = new()
+    [Header("VIP Špecialisti (bez budovy, fallback ak chýba GameBalanceConfig)")]
+    [SerializeField]
+    private List<SpecialistData> specialists = new()
     {
         new SpecialistData { role = VipRequiredRole.Butler, displayName = "Butler", hireCost = 1000 },
         new SpecialistData { role = VipRequiredRole.Captain, displayName = "Captain", hireCost = 1000 }
     };
 
-    // Pripravené pre kolegov, keď neskôr pridajú najímanie manažérov.
     private readonly HashSet<VipRequiredRole> unlockedRoles = new();
 
     private static WorkerRoster instance;
@@ -88,24 +89,27 @@ public sealed partial class WorkerRoster : MonoBehaviour, IGameSaveParticipant
             return;
         }
         instance = this;
+
+        var cfg = GameBalanceConfig.Instance;
+        if (cfg != null)
+        {
+            int targetCount = Mathf.Max(0, cfg.startingWorkers);
+            workers ??= new List<Worker>();
+            while (workers.Count < targetCount) workers.Add(new Worker());
+            while (workers.Count > targetCount) workers.RemoveAt(workers.Count - 1);
+        }
+
         EnsureDefaultSpecialists();
     }
 
-    private void Start()
-    {
-        AssignFreeWorkersToBuiltBuildings();
-    }
+    private void Start() => AssignFreeWorkersToBuiltBuildings();
 
     private void OnDestroy()
     {
-        if (instance == this)
-            instance = null;
+        if (instance == this) instance = null;
     }
 
-    private void OnValidate()
-    {
-        EnsureDefaultSpecialists();
-    }
+    private void OnValidate() => EnsureDefaultSpecialists();
 
     private void EnsureDefaultSpecialists()
     {
@@ -171,14 +175,12 @@ public sealed partial class WorkerRoster : MonoBehaviour, IGameSaveParticipant
         if (!CanAssign(worker, building)) return false;
 
         BuildingService previousBuilding = worker.building;
-
         worker.building = building;
 
         if (previousBuilding != null)
             previousBuilding.SetWorkers(CountIn(previousBuilding));
 
         building.SetWorkers(CountIn(building));
-
         Changed?.Invoke();
 
         if (previousBuilding != null)
@@ -207,25 +209,25 @@ public sealed partial class WorkerRoster : MonoBehaviour, IGameSaveParticipant
     public bool Toggle(Worker worker, BuildingService building)
     {
         if (worker == null) return false;
-
-        return worker.building == building
-            ? Release(worker)
-            : Assign(worker, building);
+        return worker.building == building ? Release(worker) : Assign(worker, building);
     }
 
-    [Header("Hiring")]
-    [Min(1)] [SerializeField] private int firstWorkerPrice = 400;
-    [Min(0)] [SerializeField] private int workerPriceStep = 200;
-    [Min(1)] [SerializeField] private int hireResortValue = 50;
+    [Header("Hiring (fallback ak chýba GameBalanceConfig)")]
+    [Min(1)][SerializeField] private int firstWorkerPrice = 400;
+    [Min(0)][SerializeField] private int workerPriceStep = 200;
+    [Min(1)][SerializeField] private int hireResortValue = 50;
 
     public int WorkerPrice
     {
         get
         {
+            var cfg = GameBalanceConfig.Instance;
+            int basePrice = cfg != null ? Mathf.Max(0, cfg.workerHireBaseCoinCost) : firstWorkerPrice;
+            int step = cfg != null ? Mathf.Max(0, cfg.workerHireCoinCostStep) : workerPriceStep;
             int purchased = 0;
             foreach (var worker in workers)
                 if (worker != null && worker.purchased) purchased++;
-            return firstWorkerPrice + purchased * workerPriceStep;
+            return basePrice + purchased * step;
         }
     }
 
@@ -236,7 +238,9 @@ public sealed partial class WorkerRoster : MonoBehaviour, IGameSaveParticipant
             int slots = 0;
             foreach (var service in GetOrderedBuildings(BuildingService.All))
                 if (service.gameObject.activeInHierarchy) slots += service.MaxWorkers;
-            return slots * 4 / 5;
+            var cfg = GameBalanceConfig.Instance;
+            float ratio = cfg != null ? Mathf.Clamp(cfg.workerCapRatio, 0.1f, 0.99f) : 0.8f;
+            return Mathf.FloorToInt(slots * ratio);
         }
     }
 
@@ -272,10 +276,17 @@ public sealed partial class WorkerRoster : MonoBehaviour, IGameSaveParticipant
         return true;
     }
 
-    internal void CompleteHire()
+    internal void CompleteHire() => CompleteHire(-1);
+
+    internal void CompleteHire(int resortValueOverride)
     {
         GameAudio.Play(GameSound.Hire);
-        ResourceManager.Instance.AddResource(ResourceType.ResortValue, hireResortValue);
+        var cfg = GameBalanceConfig.Instance;
+        int rv = resortValueOverride >= 0
+            ? resortValueOverride
+            : (cfg != null ? Mathf.Max(0, cfg.workerHireResortValue) : hireResortValue);
+        if (rv > 0)
+            ResourceManager.Instance.AddResource(ResourceType.ResortValue, rv);
         GamePersistence.Instance?.SaveNow();
     }
 
@@ -286,10 +297,8 @@ public sealed partial class WorkerRoster : MonoBehaviour, IGameSaveParticipant
 
         Worker worker = new Worker { building = building };
         workers.Add(worker);
-
         building.SetWorkers(CountIn(building));
         Changed?.Invoke();
-
         return true;
     }
 
@@ -315,8 +324,7 @@ public sealed partial class WorkerRoster : MonoBehaviour, IGameSaveParticipant
             }
         }
 
-        if (anyAssigned)
-            Changed?.Invoke();
+        if (anyAssigned) Changed?.Invoke();
     }
 
     public static List<BuildingService> GetOrderedBuildings(IEnumerable<BuildingService> source)
@@ -356,9 +364,23 @@ public sealed partial class WorkerRoster : MonoBehaviour, IGameSaveParticipant
         _ => VipRequiredRole.None
     };
 
-    // =====================================================
-    // VIP ŠPECIALISTI (BUTLER / CAPTAIN) & JEDNOTNÉ ROLE
-    // =====================================================
+    private static int EffectiveSpecialistCoinCost(SpecialistData s)
+    {
+        var cfg = GameBalanceConfig.Instance?.GetSpecialistConfig(s.role.ToString());
+        return cfg != null ? Mathf.Max(0, cfg.coinPrice) : Mathf.Max(0, s.hireCost);
+    }
+
+    private static int EffectiveSpecialistGemPrice(SpecialistData s)
+    {
+        var cfg = GameBalanceConfig.Instance?.GetSpecialistConfig(s.role.ToString());
+        return cfg != null ? Mathf.Max(0, cfg.gemPrice) : Mathf.Max(0, s.gemPrice);
+    }
+
+    private static int EffectiveSpecialistResortValue(SpecialistData s)
+    {
+        var cfg = GameBalanceConfig.Instance?.GetSpecialistConfig(s.role.ToString());
+        return cfg != null ? Mathf.Max(0, cfg.resortValueGain) : -1;
+    }
 
     public SpecialistData GetSpecialist(VipRequiredRole role)
     {
@@ -381,7 +403,7 @@ public sealed partial class WorkerRoster : MonoBehaviour, IGameSaveParticipant
     public int GetSpecialistHireCost(VipRequiredRole role)
     {
         var s = GetSpecialist(role);
-        return s != null ? Mathf.Max(0, s.hireCost) : 0;
+        return s != null ? EffectiveSpecialistCoinCost(s) : 0;
     }
 
     public string GetSpecialistName(VipRequiredRole role)
@@ -397,7 +419,9 @@ public sealed partial class WorkerRoster : MonoBehaviour, IGameSaveParticipant
         if (currency != ResourceType.Coins && currency != ResourceType.Gems) return false;
         var specialist = GetSpecialist(role);
         if (specialist == null || specialist.hired || !HiringOpen()) return false;
-        int cost = currency == ResourceType.Gems ? specialist.gemPrice : specialist.hireCost;
+        int cost = currency == ResourceType.Gems
+            ? EffectiveSpecialistGemPrice(specialist)
+            : EffectiveSpecialistCoinCost(specialist);
         return ResourceManager.Instance != null && ResourceManager.Instance.HasEnough(currency, cost);
     }
 
@@ -405,20 +429,21 @@ public sealed partial class WorkerRoster : MonoBehaviour, IGameSaveParticipant
     {
         if (!CanHireSpecialist(role, currency)) return false;
         var specialist = GetSpecialist(role);
-        int cost = currency == ResourceType.Gems ? specialist.gemPrice : specialist.hireCost;
+        int cost = currency == ResourceType.Gems
+            ? EffectiveSpecialistGemPrice(specialist)
+            : EffectiveSpecialistCoinCost(specialist);
         specialist.hired = true;
         if (cost > 0 && !ResourceManager.Instance.SpendResource(currency, cost))
         {
             specialist.hired = false;
             return false;
         }
-        CompleteHire();
+        CompleteHire(EffectiveSpecialistResortValue(specialist));
         SpecialistsChanged?.Invoke();
         Changed?.Invoke();
         return true;
     }
 
-    /// <summary>Najatie špecialistu podľa ID/mena (napr. "Butler" alebo "Captain").</summary>
     public bool TryHireSpecialist(string roleName)
     {
         if (string.IsNullOrWhiteSpace(roleName)) return false;
@@ -434,11 +459,9 @@ public sealed partial class WorkerRoster : MonoBehaviour, IGameSaveParticipant
 
     public bool TryHireButler() => TryHireSpecialist(VipRequiredRole.Butler);
     public bool TryHireCaptain() => TryHireSpecialist(VipRequiredRole.Captain);
-
     public void HireButler() => TryHireButler();
     public void HireCaptain() => TryHireCaptain();
 
-    /// <summary>Pre kolegov: odomkne/označí najatého manažéra alebo rolu.</summary>
     public void SetRoleUnlocked(VipRequiredRole role, bool unlocked)
     {
         if (role == VipRequiredRole.None) return;
@@ -459,7 +482,6 @@ public sealed partial class WorkerRoster : MonoBehaviour, IGameSaveParticipant
         Changed?.Invoke();
     }
 
-    /// <summary>Jeden jednotný spôsob kontroly pre špecialistu, manažéra aj Spa.</summary>
     public bool IsRoleAvailable(VipRequiredRole role)
     {
         switch (role)

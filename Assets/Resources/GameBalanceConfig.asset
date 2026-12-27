@@ -1,0 +1,669 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a93874f67bd57ef42a1a73a8e282ac91, type: 3}
+  m_Name: GameBalanceConfig
+  m_EditorClassIdentifier: Assembly-CSharp::GameBalanceConfig
+  startingCoins: 0
+  startingEnergy: 0
+  energyCap: 10
+  startingReputation: 0
+  startingMaterials: 0
+  startingGems: 0
+  startingResortValue: 700
+  dailyReward:
+    coins: 0
+    energy: 3
+    materials: 0
+    gems: 0
+    reputation: 0
+    resortValue: 0
+  waveArrivalDurationS: 90
+  waveScaleMultiplier: 1
+  newNeedDebutRatio: 0.5
+  waves:
+  - waveNumber: 1
+    waveScale: 1
+    reputationReward: 15
+    visualGuests: 12
+    rooms: 8
+    drinks: 8
+    food: 6
+    relax: 0
+    oceanView: 0
+  - waveNumber: 2
+    waveScale: 1
+    reputationReward: 20
+    visualGuests: 18
+    rooms: 12
+    drinks: 16
+    food: 10
+    relax: 0
+    oceanView: 0
+  - waveNumber: 3
+    waveScale: 2.35
+    reputationReward: 25
+    visualGuests: 24
+    rooms: 16
+    drinks: 18
+    food: 14
+    relax: 0
+    oceanView: 0
+  - waveNumber: 4
+    waveScale: 3
+    reputationReward: 30
+    visualGuests: 26
+    rooms: 16
+    drinks: 18
+    food: 14
+    relax: 8
+    oceanView: 0
+  - waveNumber: 5
+    waveScale: 3
+    reputationReward: 35
+    visualGuests: 34
+    rooms: 20
+    drinks: 22
+    food: 18
+    relax: 16
+    oceanView: 0
+  - waveNumber: 6
+    waveScale: 3
+    reputationReward: 40
+    visualGuests: 40
+    rooms: 25
+    drinks: 28
+    food: 22
+    relax: 20
+    oceanView: 0
+  - waveNumber: 7
+    waveScale: 3
+    reputationReward: 45
+    visualGuests: 42
+    rooms: 25
+    drinks: 28
+    food: 22
+    relax: 20
+    oceanView: 10
+  - waveNumber: 8
+    waveScale: 3
+    reputationReward: 50
+    visualGuests: 52
+    rooms: 31
+    drinks: 35
+    food: 28
+    relax: 25
+    oceanView: 16
+  enableSuddenRush: 1
+  rushStartTimeS: 45
+  rushExtraUnits: 4
+  rushDurationS: 4
+  guestWalkingSpeed: 1.8
+  workerWalkingSpeed: 1.8
+  boatSpeed: 2
+  queueSpacing: 0.45
+  guestsVanishAtEntrance: 1
+  patienceGraceS: 9
+  patienceFloorAfterS: 9
+  unitFloor: -1.45
+  unhappyEscalationStrength: 3.25
+  unhappyEscalationExponent: 10
+  waveFloor: 0.4
+  qualityBonusScale: 1
+  oceanViewWeight: 1.5
+  oceanViewGuestShare: 0.3
+  leavingGuestsByTier: 060000000400000002000000010000000000000000000000
+  bottleneckQueueThreshold: 4
+  bottleneckHysteresisS: 3
+  warningWaitTimeThresholdS: 3
+  warningDelayS: 1.5
+  queueDelayThresholdSeconds: 8
+  wave1StarThreshold: 40
+  wave2StarThreshold: 55
+  wave3StarThreshold: 70
+  wave4StarThreshold: 80
+  wave5StarThreshold: 90
+  wavePerfectThreshold: 100
+  coinsPerNeed: 8
+  useStarTableForCoinMultiplier: 1
+  coinMultiplierByTier:
+  - 0.4
+  - 0.6
+  - 0.8
+  - 1
+  - 1.2
+  - 1.3
+  energyByWaveTier: 010000000200000003000000040000000500000006000000
+  materialsFor4StarLow: 11
+  materials4StarHighMinPercent: 85
+  materialsFor4StarHigh: 11
+  materialsFor5Star: 16
+  materialsForPerfect: 21
+  reputationByWaveTier: 000000000000000000000000000000000000000000000000
+  resortValuePerNeed: 1.25
+  resortValueBonusByWaveTier: 000000000000000000000000000000000000000000000000
+  first5StarWaveGems: 10
+  firstPerfectWaveGems: 0
+  defaultServiceDurationS: 4
+  allowPerBuildingServiceDuration: 0
+  buildings:
+  - buildingId: reception
+    displayName: Reception
+    offeredNeedName: Rooms
+    serviceDurationOverride: 0
+    levels:
+    - level: 1
+      capacity: 3
+      workerSlots: 1
+      coinCost: 0
+      materialCost: 0
+      resortValueGain: 0
+      qualityBonus: 0
+    - level: 2
+      capacity: 5
+      workerSlots: 1
+      coinCost: 500
+      materialCost: 0
+      resortValueGain: 100
+      qualityBonus: 0
+    - level: 3
+      capacity: 7
+      workerSlots: 1
+      coinCost: 1200
+      materialCost: 0
+      resortValueGain: 100
+      qualityBonus: 0
+    - level: 4
+      capacity: 7
+      workerSlots: 2
+      coinCost: 2500
+      materialCost: 3
+      resortValueGain: 200
+      qualityBonus: 0.1
+    - level: 5
+      capacity: 10
+      workerSlots: 3
+      coinCost: 5000
+      materialCost: 5
+      resortValueGain: 300
+      qualityBonus: 0.2
+  - buildingId: restaurant
+    displayName: Restaurant
+    offeredNeedName: Food
+    serviceDurationOverride: 0
+    levels:
+    - level: 1
+      capacity: 3
+      workerSlots: 1
+      coinCost: 0
+      materialCost: 0
+      resortValueGain: 0
+      qualityBonus: 0
+    - level: 2
+      capacity: 5
+      workerSlots: 1
+      coinCost: 500
+      materialCost: 0
+      resortValueGain: 100
+      qualityBonus: 0
+    - level: 3
+      capacity: 7
+      workerSlots: 1
+      coinCost: 1200
+      materialCost: 0
+      resortValueGain: 100
+      qualityBonus: 0
+    - level: 4
+      capacity: 7
+      workerSlots: 2
+      coinCost: 2500
+      materialCost: 3
+      resortValueGain: 200
+      qualityBonus: 0.1
+    - level: 5
+      capacity: 10
+      workerSlots: 3
+      coinCost: 5000
+      materialCost: 5
+      resortValueGain: 300
+      qualityBonus: 0.2
+  - buildingId: beach_bar
+    displayName: Beach Bar
+    offeredNeedName: Drinks
+    serviceDurationOverride: 0
+    levels:
+    - level: 1
+      capacity: 3
+      workerSlots: 1
+      coinCost: 0
+      materialCost: 0
+      resortValueGain: 0
+      qualityBonus: 0
+    - level: 2
+      capacity: 5
+      workerSlots: 1
+      coinCost: 500
+      materialCost: 0
+      resortValueGain: 100
+      qualityBonus: 0
+    - level: 3
+      capacity: 7
+      workerSlots: 1
+      coinCost: 1200
+      materialCost: 0
+      resortValueGain: 100
+      qualityBonus: 0
+    - level: 4
+      capacity: 7
+      workerSlots: 2
+      coinCost: 2500
+      materialCost: 3
+      resortValueGain: 200
+      qualityBonus: 0.1
+    - level: 5
+      capacity: 10
+      workerSlots: 3
+      coinCost: 5000
+      materialCost: 5
+      resortValueGain: 300
+      qualityBonus: 0.2
+  - buildingId: pool
+    displayName: Pool
+    offeredNeedName: Relax
+    serviceDurationOverride: 0
+    levels:
+    - level: 1
+      capacity: 3
+      workerSlots: 1
+      coinCost: 0
+      materialCost: 0
+      resortValueGain: 0
+      qualityBonus: 0
+    - level: 2
+      capacity: 5
+      workerSlots: 1
+      coinCost: 500
+      materialCost: 0
+      resortValueGain: 100
+      qualityBonus: 0
+    - level: 3
+      capacity: 7
+      workerSlots: 1
+      coinCost: 1200
+      materialCost: 0
+      resortValueGain: 100
+      qualityBonus: 0
+    - level: 4
+      capacity: 7
+      workerSlots: 2
+      coinCost: 2500
+      materialCost: 3
+      resortValueGain: 200
+      qualityBonus: 0.1
+    - level: 5
+      capacity: 10
+      workerSlots: 3
+      coinCost: 5000
+      materialCost: 5
+      resortValueGain: 300
+      qualityBonus: 0.2
+  - buildingId: bungalows
+    displayName: Bungalows
+    offeredNeedName: Ocean View
+    serviceDurationOverride: 0
+    levels:
+    - level: 1
+      capacity: 3
+      workerSlots: 1
+      coinCost: 0
+      materialCost: 0
+      resortValueGain: 0
+      qualityBonus: 0
+    - level: 2
+      capacity: 5
+      workerSlots: 1
+      coinCost: 500
+      materialCost: 0
+      resortValueGain: 100
+      qualityBonus: 0
+    - level: 3
+      capacity: 7
+      workerSlots: 1
+      coinCost: 1200
+      materialCost: 0
+      resortValueGain: 100
+      qualityBonus: 0
+    - level: 4
+      capacity: 7
+      workerSlots: 2
+      coinCost: 2500
+      materialCost: 3
+      resortValueGain: 200
+      qualityBonus: 0.1
+    - level: 5
+      capacity: 10
+      workerSlots: 3
+      coinCost: 5000
+      materialCost: 5
+      resortValueGain: 300
+      qualityBonus: 0.2
+  allowSpaUpgrades: 0
+  spaLevels:
+  - level: 1
+    capacity: 0
+    workerSlots: 0
+    coinCost: 0
+    materialCost: 0
+    resortValueGain: 200
+    qualityBonus: 0
+  - level: 2
+    capacity: 0
+    workerSlots: 0
+    coinCost: 1500
+    materialCost: 10
+    resortValueGain: 250
+    qualityBonus: 0
+  - level: 3
+    capacity: 0
+    workerSlots: 0
+    coinCost: 3000
+    materialCost: 20
+    resortValueGain: 350
+    qualityBonus: 0
+  noWorkerSpeed: 0.3
+  speedByWorkerCount:
+  - 1
+  - 1.5
+  - 1.8
+  startingWorkers: 2
+  workersIncludedPerNewBuilding: 1
+  workerHireBaseCoinCost: 400
+  workerHireCoinCostStep: 200
+  workerHireResortValue: 50
+  workerCapRatio: 0.8
+  managers:
+  - managerId: receptionist
+    displayName: Receptionist
+    buildingId: reception
+    coinPrice: 1500
+    gemPrice: 5
+    speedMultiplier: 1.2
+    resortValueGain: 50
+  - managerId: chef
+    displayName: Chef
+    buildingId: restaurant
+    coinPrice: 1500
+    gemPrice: 5
+    speedMultiplier: 1.2
+    resortValueGain: 50
+  - managerId: bartender
+    displayName: Bartender
+    buildingId: beach_bar
+    coinPrice: 1500
+    gemPrice: 5
+    speedMultiplier: 1.2
+    resortValueGain: 50
+  - managerId: lifeguard
+    displayName: Lifeguard
+    buildingId: pool
+    coinPrice: 1500
+    gemPrice: 5
+    speedMultiplier: 1.2
+    resortValueGain: 50
+  - managerId: bellhop
+    displayName: Bellhop
+    buildingId: bungalows
+    coinPrice: 1500
+    gemPrice: 5
+    speedMultiplier: 1.2
+    resortValueGain: 50
+  specialists:
+  - specialistId: butler
+    displayName: Butler
+    coinPrice: 2000
+    gemPrice: 5
+    resortValueGain: 50
+  - specialistId: captain
+    displayName: Captain
+    coinPrice: 2000
+    gemPrice: 5
+    resortValueGain: 50
+  useReputationGatesForUnlocks: 1
+  areaUnlocks:
+  - areaId: pool
+    displayName: Pool
+    isVipOnly: 0
+    unlockAfterWave: 1
+    unlockReputationThreshold: 50
+    coinCost: 1200
+    workersIncluded: 1
+    resortValueOnUnlock: 150
+  - areaId: bungalows
+    displayName: Bungalows
+    isVipOnly: 0
+    unlockAfterWave: 1
+    unlockReputationThreshold: 250
+    coinCost: 2500
+    workersIncluded: 1
+    resortValueOnUnlock: 250
+  - areaId: spa
+    displayName: Spa
+    isVipOnly: 1
+    unlockAfterWave: 1
+    unlockReputationThreshold: 100
+    coinCost: 3000
+    workersIncluded: 0
+    resortValueOnUnlock: 400
+  waveBoostEnergyCost: 3
+  waveBoostMultiplier: 2
+  waveBoostDurationS: 15
+  maxBoostsPerBuildingPerWave: 1
+  vipSpeedUpEnergyCost: 3
+  vipSpeedUpRemainingFraction: 0.5
+  vipMinSpeedUpRemainingS: 0.5
+  vipModeBQualityCapBonus: 0
+  rewardedVideoEnergyReward: 5
+  rewardedVideoTipsMultiplier: 2
+  vipBonusWeightPercent: 25
+  vipStar1Threshold: 0
+  vipStar2Threshold: 30
+  vipStar3Threshold: 50
+  vipStar4Threshold: 70
+  vipStar5Threshold: 90
+  vipPerfectThreshold: 100
+  vipMissingRoleStarCap: 3
+  payVipBonusRewardsBelow5Stars: 1
+  defaultVipReputationReward: 100
+  firstPerfectVipGems: 10
+  vipTimerCheckpointIntervalS: 10
+  vipOfferDurationS: 0
+  overrideVipGuestAssets: 1
+  vipGuests:
+  - guestId: travel-blogger
+    displayName: Travel Blogger
+    arrivalAfterWave: 5
+    reputationReward: 100
+    previewCoinsMin: 1000
+    previewCoinsMax: 1500
+    baseRewards:
+      coins: 1000
+      energy: 4
+      materials: 0
+      gems: 0
+      reputation: 0
+      resortValue: 150
+    bonusRewards:
+      coins: 500
+      energy: 2
+      materials: 0
+      gems: 0
+      reputation: 0
+      resortValue: 100
+    requirements:
+    - requirementId: welcome-basket
+      isBonus: 0
+      startsReady: 0
+      materialsCost: 5
+      serveDurationSeconds: 12
+      missingRoleStarCap: 0
+    - requirementId: room-preparation
+      isBonus: 0
+      startsReady: 0
+      materialsCost: 7
+      serveDurationSeconds: 12
+      missingRoleStarCap: 0
+    - requirementId: photo-spot
+      isBonus: 0
+      startsReady: 0
+      materialsCost: 5
+      serveDurationSeconds: 12
+      missingRoleStarCap: 0
+    - requirementId: local-souvenirs
+      isBonus: 1
+      startsReady: 0
+      materialsCost: 9
+      serveDurationSeconds: 12
+      missingRoleStarCap: 0
+  - guestId: wedding-couple
+    displayName: Wedding Couple
+    arrivalAfterWave: 6
+    reputationReward: 120
+    previewCoinsMin: 1250
+    previewCoinsMax: 1750
+    baseRewards:
+      coins: 1250
+      energy: 4
+      materials: 0
+      gems: 0
+      reputation: 0
+      resortValue: 200
+    bonusRewards:
+      coins: 1750
+      energy: 2
+      materials: 0
+      gems: 0
+      reputation: 0
+      resortValue: 150
+    requirements:
+    - requirementId: honeymoon-suite
+      isBonus: 0
+      startsReady: 0
+      materialsCost: 6
+      serveDurationSeconds: 12
+      missingRoleStarCap: 0
+    - requirementId: candlelight-dinner
+      isBonus: 0
+      startsReady: 0
+      materialsCost: 7
+      serveDurationSeconds: 12
+      missingRoleStarCap: 0
+    - requirementId: couples-spa
+      isBonus: 0
+      startsReady: 0
+      materialsCost: 10
+      serveDurationSeconds: 12
+      missingRoleStarCap: 0
+    - requirementId: sunset-champagne-toast
+      isBonus: 1
+      startsReady: 0
+      materialsCost: 9
+      serveDurationSeconds: 12
+      missingRoleStarCap: 0
+  - guestId: investor
+    displayName: Investor
+    arrivalAfterWave: 7
+    reputationReward: 140
+    previewCoinsMin: 1500
+    previewCoinsMax: 2000
+    baseRewards:
+      coins: 1500
+      energy: 4
+      materials: 0
+      gems: 0
+      reputation: 0
+      resortValue: 250
+    bonusRewards:
+      coins: 2000
+      energy: 2
+      materials: 0
+      gems: 0
+      reputation: 0
+      resortValue: 200
+    requirements:
+    - requirementId: private-business-suite
+      isBonus: 0
+      startsReady: 0
+      materialsCost: 10
+      serveDurationSeconds: 12
+      missingRoleStarCap: 0
+    - requirementId: executive-lunch
+      isBonus: 0
+      startsReady: 0
+      materialsCost: 12
+      serveDurationSeconds: 12
+      missingRoleStarCap: 0
+    - requirementId: resort-boat-tour
+      isBonus: 0
+      startsReady: 0
+      materialsCost: 15
+      serveDurationSeconds: 12
+      missingRoleStarCap: 0
+    - requirementId: premium-cocktails
+      isBonus: 1
+      startsReady: 0
+      materialsCost: 13
+      serveDurationSeconds: 12
+      missingRoleStarCap: 0
+  - guestId: influencer
+    displayName: Influencer
+    arrivalAfterWave: 8
+    reputationReward: 160
+    previewCoinsMin: 1750
+    previewCoinsMax: 2250
+    baseRewards:
+      coins: 1750
+      energy: 4
+      materials: 0
+      gems: 0
+      reputation: 0
+      resortValue: 300
+    bonusRewards:
+      coins: 2250
+      energy: 2
+      materials: 0
+      gems: 0
+      reputation: 0
+      resortValue: 250
+    requirements:
+    - requirementId: photo-ready-room
+      isBonus: 0
+      startsReady: 0
+      materialsCost: 12
+      serveDurationSeconds: 12
+      missingRoleStarCap: 0
+    - requirementId: beach-drinks-shoot
+      isBonus: 0
+      startsReady: 0
+      materialsCost: 14
+      serveDurationSeconds: 12
+      missingRoleStarCap: 0
+    - requirementId: pool-reel
+      isBonus: 0
+      startsReady: 0
+      materialsCost: 16
+      serveDurationSeconds: 12
+      missingRoleStarCap: 0
+    - requirementId: wellness-content-shoot
+      isBonus: 1
+      startsReady: 0
+      materialsCost: 18
+      serveDurationSeconds: 12
+      missingRoleStarCap: 0

@@ -43883,6 +43883,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 5802727949972606279}
   - {fileID: 1135165830521380927}
   - {fileID: 5225183780669190659}
   - {fileID: 936377965099359652}
@@ -43916,7 +43917,19 @@ MonoBehaviour:
   buildingName: Restaurant
   buildingIcon: {fileID: 0}
   isBuilt: 1
+  isSpa: 0
   currentLevel: 1
+  capacitiesByLevel: 030000000500000007000000070000000a000000
+  workerSlotsByLevel: 0100000001000000010000000200000003000000
+  upgradeCosts: f4010000b0040000c409000088130000
+  upgradeMaterialCosts: 00000000000000000300000005000000
+  resortValueGains: 6400000064000000c80000002c010000
+  qualityBonusByLevel:
+  - 0
+  - 0
+  - 0
+  - 0.1
+  - 0.2
   offeredNeed: 2
 --- !u!114 &1809972255909580434
 MonoBehaviour:
@@ -43936,7 +43949,7 @@ MonoBehaviour:
   - 1
   - 1.5
   - 1.8
-  workerVisual: {fileID: 0}
+  workerVisual: {fileID: 1826179648840031796}
   boostMultiplier: 2
   boostDuration: 15
   serviceApproach:
@@ -43946,6 +43959,8 @@ MonoBehaviour:
   - {fileID: 716686253953119357}
   queueStep: {x: 0.28, y: -0.01}
   queueRowStep: {x: 0, y: -0.24}
+  queueSpacing: 0.45
+  guestsVanishAtEntrance: 1
   logEvents: 0
 --- !u!114 &4391204562028529547
 MonoBehaviour:
@@ -140764,3 +140779,70 @@ SortingGroup:
   m_SortingOrder: 0
   m_SortAtRoot: 0
   m_Sort3DAs2D: 0
+--- !u!1001 &744630156962195393
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 4963443026294697814}
+    m_Modifications:
+    - target: {fileID: 1369817325874592245, guid: 6903fc4bc397ddb4abe8c1354ca82b30, type: 3}
+      propertyPath: m_Name
+      value: Worker
+      objectReference: {fileID: 0}
+    - target: {fileID: 6544323433023367814, guid: 6903fc4bc397ddb4abe8c1354ca82b30, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6544323433023367814, guid: 6903fc4bc397ddb4abe8c1354ca82b30, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6544323433023367814, guid: 6903fc4bc397ddb4abe8c1354ca82b30, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6544323433023367814, guid: 6903fc4bc397ddb4abe8c1354ca82b30, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6544323433023367814, guid: 6903fc4bc397ddb4abe8c1354ca82b30, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6544323433023367814, guid: 6903fc4bc397ddb4abe8c1354ca82b30, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6544323433023367814, guid: 6903fc4bc397ddb4abe8c1354ca82b30, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6544323433023367814, guid: 6903fc4bc397ddb4abe8c1354ca82b30, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6544323433023367814, guid: 6903fc4bc397ddb4abe8c1354ca82b30, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6544323433023367814, guid: 6903fc4bc397ddb4abe8c1354ca82b30, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 6903fc4bc397ddb4abe8c1354ca82b30, type: 3}
+--- !u!1 &1826179648840031796 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1369817325874592245, guid: 6903fc4bc397ddb4abe8c1354ca82b30, type: 3}
+  m_PrefabInstance: {fileID: 744630156962195393}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5802727949972606279 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6544323433023367814, guid: 6903fc4bc397ddb4abe8c1354ca82b30, type: 3}
+  m_PrefabInstance: {fileID: 744630156962195393}
+  m_PrefabAsset: {fileID: 0}

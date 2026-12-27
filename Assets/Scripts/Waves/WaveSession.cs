@@ -10,8 +10,6 @@ public readonly struct WaveNeed
     public int WaveNumber { get; }
     public NeedType Type { get; }
     public double ArrivalTime { get; }
-
-    // SCRUM-474: VIP host
     public bool IsVip { get; }
 
     public WaveNeed(
@@ -38,7 +36,6 @@ public sealed partial class WaveSession
     private readonly Dictionary<int, WaveNeed> pending = new();
     private readonly HashSet<int> inService = new();
     private readonly HashSet<int> inTransit = new();
-    // A slot is one scheduled need. Guest IDs are stable even if a rush inserts slots.
     private readonly List<int> guestOwners = new();
     private readonly Dictionary<NeedType, int> scheduledByType = new();
     private readonly Dictionary<int, int> previousNeed = new();
@@ -63,11 +60,11 @@ public sealed partial class WaveSession
     public int InTransitCount => inTransit.Count;
     public int InServiceCount => inService.Count;
     public int ServedCount { get; private set; }
-    // SCRUM-474: Pocet uspesne obsluzenych VIP hosti
-public int VipServedCount { get; private set; }
+    public int VipServedCount { get; private set; }
 
-    // Docasne pravidlo pre testovanie: kazdy piaty host je VIP
-    public int VipEveryNthGuest { get; set; } = 5;
+    // 0 = vypnuté (číta sa z GameBalanceConfig.vipEveryNthGuest pri vzniku WaveSession a pri RestoreState)
+    public int VipEveryNthGuest { get; set; } = 0;
+
     public int ScheduledCount => arrivals.Count;
     public int ScheduledFor(NeedType type) => scheduledByType.TryGetValue(type, out int count) ? count : 0;
     public int GuestTotal { get; private set; }
@@ -94,7 +91,6 @@ public int VipServedCount { get; private set; }
         GuestsServed = visitorsArrived = 0;
         visitorsWithoutNeeds = Math.Max(0, GuestTotal - arrivals.Count);
         int assigned = Math.Min(GuestTotal, arrivals.Count);
-        // Consecutive slots form balanced itineraries. First visits span the entire wave.
         for (int i = 0; i < arrivals.Count; i++)
             guestOwners.Add(1 + (int)((long)i * assigned / arrivals.Count));
         LinkVisits();
@@ -126,7 +122,6 @@ public int VipServedCount { get; private set; }
     public WaveDefinition CurrentWave { get; private set; }
 
     public event Action<WaveNeed> NeedServed;
-    // SCRUM-474: Uspesne obsluzenie VIP potreby
     public event Action<WaveNeed> VipNeedServed;
     public event Action StateChanged;
     public event Action<int> WaveStarted;
@@ -137,6 +132,7 @@ public int VipServedCount { get; private set; }
     public WaveSession(WaveCatalog catalog)
     {
         this.catalog = catalog != null ? catalog : throw new ArgumentNullException(nameof(catalog));
+        VipEveryNthGuest = 0;
     }
 
     public void SetWaveIndex(int index)
@@ -149,13 +145,11 @@ public int VipServedCount { get; private set; }
         }
     }
 
-    // 1. Verzia s 2 parametrami pre spätnú kompatibilitu
     public bool StartWave(double duration, ICollection<NeedType> allowedNeeds = null)
     {
         return StartWave(duration, allowedNeeds, null);
     }
 
-    // 2. Verzia s 3 parametrami pre adaptívny mäkký debut
     public bool StartWave(double duration, ICollection<NeedType> allowedNeeds, WaveDefinition waveOverride)
     {
         if (!CanStartWave) return false;
@@ -199,15 +193,7 @@ public int VipServedCount { get; private set; }
             int catalogCount = wave.GetCount(type);
             bool isAllowed = allowedNeeds == null || allowedNeeds.Contains(type);
 
-            if (!isAllowed && catalogCount > 0)
-            {
-                counts[i] = 0;
-            }
-            else
-            {
-                counts[i] = catalogCount;
-            }
-
+            counts[i] = (!isAllowed && catalogCount > 0) ? 0 : catalogCount;
             activeTotalNeeds += counts[i];
         }
 
@@ -240,8 +226,6 @@ public int VipServedCount { get; private set; }
 
         Elapsed = Math.Min(ArrivalDuration, Elapsed + deltaTime);
 
-        // Filtering unavailable buildings may leave some visitors without a service.
-        // They still visit the pier, but never generate synthetic needs or rewards.
         while (visitorsArrived < visitorsWithoutNeeds &&
                (visitorsArrived + 0.5) * ArrivalDuration / visitorsWithoutNeeds <= Elapsed)
         {
@@ -264,22 +248,13 @@ public int VipServedCount { get; private set; }
         {
             double due = (EmittedCount + 0.5) * ArrivalDuration / arrivals.Count;
             if (due > Elapsed) break;
-// SCRUM-474: VIP identifikacia pri prichode hosta
-int arrivalIndex = EmittedCount++;
 
-bool isVip = VipEveryNthGuest > 0 &&
-    (arrivalIndex + 1) % VipEveryNthGuest == 0;
+            int arrivalIndex = EmittedCount++;
+            bool isVip = VipEveryNthGuest > 0 && (arrivalIndex + 1) % VipEveryNthGuest == 0;
 
-var need = new WaveNeed(
-    ++nextId,
-    WaveNumber,
-    arrivals[arrivalIndex],
-    due,
-    isVip
-);
-
-pending.Add(need.Id, need);
-NeedArrived?.Invoke(need);
+            var need = new WaveNeed(++nextId, WaveNumber, arrivals[arrivalIndex], due, isVip);
+            pending.Add(need.Id, need);
+            NeedArrived?.Invoke(need);
         }
 
         if (Elapsed >= ArrivalDuration && !HoldArrivalsOpen)
@@ -302,12 +277,9 @@ NeedArrived?.Invoke(need);
 
     public bool JoinQueue(int id) => State == WaveState.Running && IsCurrentNeed(id) && inTransit.Remove(id);
 
-    /// <summary>SCRUM-22: sudden rush. `count` extra needs of one type arrive right now, on top of the schedule.
-    /// They are inserted into the schedule so saving, S2 totals and the wave end all stay consistent.</summary>
     public int EmitRush(NeedType type, int count)
     {
         if (State != WaveState.Running || ArrivalsEnded || count <= 0 || type == NeedType.None) return 0;
-        // Insert both lists before notifying listeners. A rush can split an itinerary.
         int lastOwner = 0;
         foreach (int owner in guestOwners) lastOwner = Math.Max(lastOwner, owner);
         GuestTotal += count;
@@ -334,48 +306,35 @@ NeedArrived?.Invoke(need);
         return count;
     }
 
-public bool ResolveNeed(int id)
-{
-    if (State == WaveState.Running && inService.Remove(id))
+    public bool ResolveNeed(int id)
     {
-        if (pending.TryGetValue(id, out var need))
+        if (State == WaveState.Running && inService.Remove(id))
         {
-            pending.Remove(id);
-
-            ServedCount++;
-            if (!nextNeed.ContainsKey(id)) GuestsServed++;
-
-            servedByType.TryGetValue(
-                need.Type,
-                out int served
-            );
-
-            servedByType[need.Type] = served + 1;
-
-            // Povodna udalost obsluhy
-            NeedServed?.Invoke(need);
-
-            // SCRUM-474: VIP odmena
-            if (need.IsVip)
+            if (pending.TryGetValue(id, out var need))
             {
-                VipServedCount++;
+                pending.Remove(id);
+                ServedCount++;
+                if (!nextNeed.ContainsKey(id)) GuestsServed++;
 
-                Debug.Log(
-                    $"[VIP] Host {need.Id} obsluzeny. " +
-                    $"VIP odmeny v tejto vlne: {VipServedCount}"
-                );
+                servedByType.TryGetValue(need.Type, out int served);
+                servedByType[need.Type] = served + 1;
 
-                // Ak si uz pridal udalost VipNeedServed,
-                // ponechaj jej vyvolanie tu.
+                NeedServed?.Invoke(need);
+
+                if (need.IsVip)
+                {
+                    VipServedCount++;
+                    VipNeedServed?.Invoke(need);
+                    Debug.Log($"[VIP] Host {need.Id} obsluzeny. VIP odmeny v tejto vlne: {VipServedCount}");
+                }
+
+                TryFinishWave();
+                return true;
             }
-
-            TryFinishWave();
-            return true;
         }
-    }
 
-    return false;
-}
+        return false;
+    }
 
     public void SetGuestReturnPending(bool value)
     {

@@ -5,7 +5,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// S4: výsledok vlny. Odmenu pripraví ClaimRewards, vyplatí ju až tlačidlo Claim rewards.
 public sealed class S4FigmaResultsUI : MonoBehaviour
 {
     [Serializable]
@@ -27,9 +26,7 @@ public sealed class S4FigmaResultsUI : MonoBehaviour
     [SerializeField] private StarRow stars;
 
     [Header("Odmeny")]
-    [Tooltip("SCRUM-531: z čoho sa skladajú mince")]
     [SerializeField] private TMP_Text coinsBreakdownText;
-    [Tooltip("Štítok v riadku mincí: násobič podľa spokojnosti")]
     [SerializeField] private GameObject coinBoostTag;
     [SerializeField] private TMP_Text coinBoostText;
     [SerializeField] private RewardRow[] rewardRows;
@@ -73,8 +70,7 @@ public sealed class S4FigmaResultsUI : MonoBehaviour
         int vipServed = 0,
         int? servedNeeds = null)
     {
-        if (waveId < 0)
-            return false;
+        if (waveId < 0) return false;
 
         if (claimRewards == null)
         {
@@ -90,25 +86,25 @@ public sealed class S4FigmaResultsUI : MonoBehaviour
         }
 
         int guests = Mathf.Max(0, servedGuests);
-        // Odmena aj rozpis mincí sa počítajú z vybavených potrieb, nie z hostí.
         int rewardNeeds = Mathf.Max(0, servedNeeds ?? servedGuests);
         int satisfaction = Mathf.Clamp(satisfactionPercent, 0, 100);
 
-        WaveRewardsData calculated = WaveRewardCalculator.CalculateRewards(rewardNeeds, satisfaction);
+        WaveRewardsData calculated = WaveRewardCalculator.CalculateRewards(rewardNeeds, satisfaction, waveId);
         int energySpace = Mathf.Max(0, ResourceManager.MaxEnergy - manager.GetResource(ResourceType.Energy));
+
+        int totalMaterials = Mathf.Max(0, calculated.materials);
 
         WaveRewardsData rewards = new WaveRewardsData(
             Mathf.Max(0, calculated.coins),
             Mathf.Clamp(calculated.energy, 0, energySpace),
             Mathf.Max(0, calculated.resortValue),
-            Mathf.Max(0, calculated.materials) + Mathf.Max(0, vipServed),
+            totalMaterials,
             Mathf.Max(0, calculated.reputation));
 
         rewards.gems = manager.GetFirstFiveStarGemReward(waveId, WaveRewardCalculator.GetStarRating(satisfaction),
             claimRewards.HasPendingFirstFiveStarBonus);
         rewards.firstFiveStarBonus = rewards.gems > 0;
 
-        // Iba nova vlna moze pripravit novu odmenu.
         bool alreadyPrepared = restoreExistingReward && claimRewards.HasPendingReward && claimRewards.CaptureState().waveId == waveId;
         if (alreadyPrepared) rewards = claimRewards.CaptureState().rewards;
         if (!alreadyPrepared && !(restoreExistingReward
@@ -138,19 +134,12 @@ public sealed class S4FigmaResultsUI : MonoBehaviour
         Open(WaveRewardCalculator.GetStarRating(satisfaction));
 
         Debug.Log(
-            $"[S4 REWARDS] Wave {waveId}: " +
-            $"Guests={guests}, " +
-            $"Satisfaction={satisfaction}%, " +
-            $"Coins={rewards.coins}, " +
-            $"Energy={rewards.energy}, " +
-            $"ResortValue={rewards.resortValue}, " +
-            $"Materials={rewards.materials}, " +
-            $"Reputation={rewards.reputation}, " +
-            $"VIP Served={vipServed}");
+            $"[S4 REWARDS] Wave {waveId}: Guests={guests}, Satisfaction={satisfaction}%, " +
+            $"Coins={rewards.coins}, Energy={rewards.energy}, ResortValue={rewards.resortValue}, " +
+            $"Materials={rewards.materials}, Reputation={rewards.reputation}, VIP Served={vipServed}");
         return true;
     }
 
-    // Záloha, keby chýbal prefab S8: odmeny VIP návštevy sú už vyplatené, okno ich len ukáže.
     public void ShowVipResults(
         int completedRequests,
         int totalRequests,
@@ -216,7 +205,6 @@ public sealed class S4FigmaResultsUI : MonoBehaviour
     {
         if (coinsBreakdownText == null) return;
 
-        // Obnovená alebo sčítaná odmena nesedí s výpočtom tejto vlny, nesprávny rozpis neukážeme.
         bool matches = WaveRewardCalculator.CalculateCoins(servedNeeds, satisfactionPercent) == actualCoins;
         coinsBreakdownText.gameObject.SetActive(true);
         coinsBreakdownText.text = matches

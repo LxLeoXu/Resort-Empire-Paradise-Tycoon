@@ -184,7 +184,8 @@ public class S7_VipRequestBoardUI : MonoBehaviour
                 controller.GetTotalDuration(req.id),
                 isRoleMissing,
                 starCap,
-                HandleFixClicked);
+                HandleFixClicked,
+                def.GetEffectiveRequirementMaterials(req));
         }
 
         UpdateSummaryText(readyCount);
@@ -199,9 +200,13 @@ public class S7_VipRequestBoardUI : MonoBehaviour
             ? ResourceManager.Instance.GetResource(ResourceType.Materials)
             : 0;
 
-        if (have < req.materials)
+        int cost = controller.Definition != null
+            ? controller.Definition.GetEffectiveRequirementMaterials(req)
+            : req.materials;
+
+        if (have < cost)
         {
-            ShowError(GameText.Get("vip_not_enough_materials", "Need {1} materials,\nyou have {0}", have, req.materials));
+            ShowError(GameText.Get("vip_not_enough_materials", "Need {1} materials,\nyou have {0}", have, cost));
             return;
         }
 

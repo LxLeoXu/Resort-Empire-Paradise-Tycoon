@@ -5,31 +5,30 @@ using UnityEngine;
 public partial class BuildingSpot : MonoBehaviour
 {
     [Header("UI Okno S9")]
-    [Tooltip("Sem pretiahni objekt S9_AreaUnlock z Canvasu")]
     [SerializeField] private GameObject s9Window;
 
-    [Header("Nastavenia budovy pre S9")]
+    [Header("Nastavenia budovy pre S9 (fallback ak chýba GameBalanceConfig)")]
     [SerializeField] private string areaTitle = "The Luxury Pool";
     [SerializeField] private Sprite areaPreview;
     [SerializeField] private string demandAdded = "Relax Demand";
     [SerializeField] private int unlockCost = 1200;
 
-    [Header("Odomknutie reputáciou")]
-    [Tooltip("Koľko reputácie treba na odomknutie tohto staveniska.")]
+    [Header("Odomknutie reputáciou (fallback)")]
     [SerializeField, Min(0)] private int requiredReputation = 100;
     [HideInInspector][SerializeField] private int requiredWave = 3;
 
     [Header("Zoznam dostupných budov (Prefaby)")]
     public List<GameObject> buildingPrefabs = new List<GameObject>();
 
-    [Header("Hodnota rezortu")]
+    [Header("Hodnota rezortu (fallback)")]
     [SerializeField] private int resortValueGain = 100;
 
-    [Header("Workers")]
+    [Header("Workers (fallback)")]
     [SerializeField] private bool grantWorkerOnBuild = true;
 
     [Header("Stav miesta")]
     public bool isOccupied = false;
+
     [Header("Vzhľad staveniska")]
     [SerializeField] private SpriteRenderer plusSprite;
     [SerializeField] private UnityEngine.UI.Image plusImage;
@@ -45,6 +44,92 @@ public partial class BuildingSpot : MonoBehaviour
     private Renderer[] allRenderers;
     private Collider2D[] allColliders;
     private AreaUnlockUI areaUnlockUI;
+
+    private GameBalanceConfig.AreaUnlockConfig FindAreaConfig()
+    {
+        var cfg = GameBalanceConfig.Instance;
+        if (cfg == null) return null;
+
+        var direct = cfg.GetAreaUnlockConfig(areaTitle);
+        if (direct != null) return direct;
+
+        var byName = cfg.GetAreaUnlockConfig(gameObject.name);
+        if (byName != null) return byName;
+
+        string titleNorm = GameBalanceConfig.NormalizeId(areaTitle);
+        string nameNorm = GameBalanceConfig.NormalizeId(gameObject.name);
+        if (cfg.areaUnlocks != null)
+        {
+            for (int i = 0; i < cfg.areaUnlocks.Count; i++)
+            {
+                var a = cfg.areaUnlocks[i];
+                if (a == null) continue;
+                string idNorm = GameBalanceConfig.NormalizeId(a.areaId);
+                if (!string.IsNullOrEmpty(idNorm) &&
+                    (titleNorm.Contains(idNorm) || nameNorm.Contains(idNorm)))
+                    return a;
+            }
+        }
+
+        if (buildingPrefabs != null && buildingPrefabs.Count > 0 && buildingPrefabs[0] != null)
+        {
+            var info = buildingPrefabs[0].GetComponentInChildren<BuildingInfo>(true);
+            if (info != null)
+            {
+                if (info.IsSpa) return cfg.GetAreaUnlockConfig("spa");
+                string needId = GameBalanceConfig.BuildingIdForNeed(info.offeredNeed);
+                if (!string.IsNullOrEmpty(needId)) return cfg.GetAreaUnlockConfig(needId);
+            }
+        }
+
+        return null;
+    }
+
+    private int EffectiveUnlockCost
+    {
+        get
+        {
+            var area = FindAreaConfig();
+            return area != null ? Mathf.Max(0, area.coinCost) : unlockCost;
+        }
+    }
+
+    private int EffectiveRequiredReputation
+    {
+        get
+        {
+            var area = FindAreaConfig();
+            return area != null ? Mathf.Max(0, area.unlockReputationThreshold) : requiredReputation;
+        }
+    }
+
+    private int EffectiveRequiredWave
+    {
+        get
+        {
+            var area = FindAreaConfig();
+            return area != null ? Mathf.Max(1, area.unlockAfterWave) : requiredWave;
+        }
+    }
+
+    private int EffectiveResortValueGain
+    {
+        get
+        {
+            var area = FindAreaConfig();
+            return area != null ? Mathf.Max(0, area.resortValueOnUnlock) : resortValueGain;
+        }
+    }
+
+    private int EffectiveWorkersToGrant
+    {
+        get
+        {
+            var area = FindAreaConfig();
+            if (area != null) return Mathf.Max(0, area.workersIncluded);
+            return grantWorkerOnBuild ? 1 : 0;
+        }
+    }
 
     private void Awake()
     {
@@ -68,8 +153,7 @@ public partial class BuildingSpot : MonoBehaviour
     {
         waveManager = FindObjectOfType<WaveManager>();
 
-        if (waveManager != null &&
-            waveManager.Session != null)
+        if (waveManager != null && waveManager.Session != null)
         {
             waveManager.Session.StateChanged += UpdateSpotVisual;
             waveManager.Session.WaveStarted += OnWaveStarted;
@@ -86,8 +170,7 @@ public partial class BuildingSpot : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (waveManager != null &&
-            waveManager.Session != null)
+        if (waveManager != null && waveManager.Session != null)
         {
             waveManager.Session.StateChanged -= UpdateSpotVisual;
             waveManager.Session.WaveStarted -= OnWaveStarted;
@@ -111,63 +194,43 @@ public partial class BuildingSpot : MonoBehaviour
         if (plusImage != null) plusImage.color = unlocked ? originalImageColor : lockedColor;
     }
 
-    private void OnWaveStarted(int waveNumber)
-    {
-        SetSpotActive(false);
-    }
+    private void OnWaveStarted(int waveNumber) => SetSpotActive(false);
 
     private void OnWaveEnded(int waveNumber)
     {
         if (!isOccupied)
+        {
             SetSpotActive(true);
+            UpdateSpotVisual();
+        }
     }
 
     private void SetSpotActive(bool active)
     {
         foreach (var canvas in spotCanvases)
             if (canvas != null) canvas.enabled = active;
-
         foreach (var r in allRenderers)
-        {
-            if (r != null)
-                r.enabled = active;
-        }
-
+            if (r != null) r.enabled = active;
         foreach (var c in allColliders)
-        {
-            if (c != null)
-                c.enabled = active;
-        }
+            if (c != null) c.enabled = active;
     }
 
-    private void OnMouseDown()
-    {
-        OpenS9();
-    }
+    private void OnMouseDown() => OpenS9();
 
     public void OpenS9()
     {
-        if (waveManager != null &&
-            waveManager.Session != null &&
-            waveManager.Session.State == WaveState.Running)
+        if (waveManager != null && waveManager.Session != null && waveManager.Session.State == WaveState.Running)
         {
-            Debug.LogWarning(
-                "Počas bežiacej vlny sa nedá stavať!");
-
+            Debug.LogWarning("Počas bežiacej vlny sa nedá stavať!");
             return;
         }
 
-        if (isOccupied)
-            return;
+        if (isOccupied) return;
 
         if (gameObject.activeInHierarchy)
-        {
             StartCoroutine(OpenS9Routine());
-        }
         else
-        {
             DoOpenS9();
-        }
     }
 
     private IEnumerator OpenS9Routine()
@@ -189,61 +252,59 @@ public partial class BuildingSpot : MonoBehaviour
                     ? ResourceManager.Instance.GetResource(ResourceType.Coins)
                     : 0;
 
-                bool isEligible = CanBuyNow();
-
                 areaUnlockUI.Setup(
                     areaTitle,
                     areaPreview,
                     demandAdded,
-                    unlockCost,
+                    EffectiveUnlockCost,
                     isOccupied,
-                    isEligible,
+                    CanBuyNow(),
                     coins,
                     HandleBuyAndBuild);
             }
 
-            ModalWindow modal =
-                s9Window.GetComponent<ModalWindow>();
+            ModalWindow modal = s9Window.GetComponent<ModalWindow>();
+            if (modal != null) modal.Open();
+            else s9Window.SetActive(true);
 
-            if (modal != null)
-                modal.Open();
-            else
-                s9Window.SetActive(true);
-
-            Debug.Log(
-                $"<color=green>[S9 OTVORENÉ]</color> Otvorené S9 pre {areaTitle}");
+            Debug.Log($"<color=green>[S9 OTVORENÉ]</color> Otvorené S9 pre {areaTitle}");
         }
         else
         {
-            Debug.LogError(
-                "BuildingSpot nemá priradené s9Window!",
-                this);
+            Debug.LogError("BuildingSpot nemá priradené s9Window!", this);
         }
     }
 
     private void HandleBuyAndBuild()
     {
         BuildFirstBuilding();
-
-        if (!isOccupied)
-            return;
+        if (!isOccupied) return;
 
         if (s9Window != null)
         {
-            ModalWindow modal =
-                s9Window.GetComponent<ModalWindow>();
-
-            if (modal != null)
-                modal.Close();
-            else
-                s9Window.SetActive(false);
+            ModalWindow modal = s9Window.GetComponent<ModalWindow>();
+            if (modal != null) modal.Close();
+            else s9Window.SetActive(false);
         }
     }
 
     private bool IsAreaUnlocked()
     {
+        var cfg = GameBalanceConfig.Instance;
+        if (cfg != null && !cfg.useReputationGatesForUnlocks)
+        {
+            int completedWaves = 0;
+            if (waveManager != null && waveManager.Session != null)
+            {
+                completedWaves = waveManager.Session.State == WaveState.Running
+                    ? waveManager.Session.WaveNumber - 1
+                    : waveManager.Session.WaveNumber;
+            }
+            return completedWaves >= EffectiveRequiredWave;
+        }
+
         return ResourceManager.Instance != null &&
-               ResourceManager.Instance.GetResource(ResourceType.Reputation) >= requiredReputation;
+               ResourceManager.Instance.GetResource(ResourceType.Reputation) >= EffectiveRequiredReputation;
     }
 
     private bool CanBuyNow()
@@ -256,14 +317,15 @@ public partial class BuildingSpot : MonoBehaviour
 
     public void BuildBuilding(int buildingIndex)
     {
-        if (purchaseInProgress ||
-            isOccupied ||
-            !CanBuyNow())
+        if (purchaseInProgress || isOccupied || !CanBuyNow())
             return;
 
         var resources = ResourceManager.Instance;
+        int cost = EffectiveUnlockCost;
+        int workersToGrant = EffectiveWorkersToGrant;
+        int rvGain = EffectiveResortValueGain;
 
-        if (resources == null || unlockCost <= 0)
+        if (resources == null || cost < 0)
             return;
 
         if (buildingPrefabs == null ||
@@ -271,28 +333,17 @@ public partial class BuildingSpot : MonoBehaviour
             buildingIndex >= buildingPrefabs.Count ||
             buildingPrefabs[buildingIndex] == null)
         {
-            Debug.LogError(
-                "Chýba platný prefab budovy!",
-                this);
-
+            Debug.LogError("Chýba platný prefab budovy!", this);
             return;
         }
 
         GameObject prefab = buildingPrefabs[buildingIndex];
+        BuildingInfo prefabInfo = prefab.GetComponentInChildren<BuildingInfo>(true);
+        BuildingService prefabService = prefab.GetComponentInChildren<BuildingService>(true);
 
-        BuildingInfo prefabInfo =
-            prefab.GetComponentInChildren<BuildingInfo>(true);
-
-        BuildingService prefabService =
-            prefab.GetComponentInChildren<BuildingService>(true);
-
-        if (prefabInfo == null ||
-            (grantWorkerOnBuild && prefabService == null))
+        if (prefabInfo == null || (workersToGrant > 0 && prefabService == null))
         {
-            Debug.LogError(
-                "Prefab budovy nemá potrebný BuildingInfo alebo BuildingService!",
-                this);
-
+            Debug.LogError("Prefab budovy nemá potrebný BuildingInfo alebo BuildingService!", this);
             return;
         }
 
@@ -300,51 +351,44 @@ public partial class BuildingSpot : MonoBehaviour
 
         try
         {
-            if (!resources.SpendResource(
-                ResourceType.Coins,
-                unlockCost))
+            if (cost > 0 && !resources.SpendResource(ResourceType.Coins, cost))
                 return;
 
             try
             {
-                spawnedBuilding = Instantiate(
-                    prefab,
-                    transform.position,
-                    Quaternion.identity);
+                spawnedBuilding = Instantiate(prefab, transform.position, Quaternion.identity);
             }
             catch
             {
-                resources.AddResource(
-                    ResourceType.Coins,
-                    unlockCost);
-
+                if (cost > 0) resources.AddResource(ResourceType.Coins, cost);
                 throw;
             }
 
-            BuildingInfo info =
-                spawnedBuilding.GetComponentInChildren<BuildingInfo>(true);
-
+            BuildingInfo info = spawnedBuilding.GetComponentInChildren<BuildingInfo>(true);
             info.isBuilt = true;
 
-            if (grantWorkerOnBuild)
+            if (workersToGrant > 0)
             {
-                BuildingService service =
-                    spawnedBuilding.GetComponentInChildren<BuildingService>(true);
+                BuildingService service = spawnedBuilding.GetComponentInChildren<BuildingService>(true);
+                int granted = 0;
 
-                if (service == null || WorkerRoster.Instance == null ||
-                    !WorkerRoster.Instance.RecruitAndAssign(service))
+                if (service != null && WorkerRoster.Instance != null)
                 {
-                    Debug.LogError(
-                        "Nepodarilo sa pridať pracovníka. Nákup bol zrušený.",
-                        this);
+                    for (int i = 0; i < workersToGrant; i++)
+                    {
+                        if (WorkerRoster.Instance.RecruitAndAssign(service))
+                            granted++;
+                        else
+                            break;
+                    }
+                }
 
+                if (granted == 0)
+                {
+                    Debug.LogError("Nepodarilo sa pridať pracovníka. Nákup bol zrušený.", this);
                     Destroy(spawnedBuilding);
                     spawnedBuilding = null;
-
-                    resources.AddResource(
-                        ResourceType.Coins,
-                        unlockCost);
-
+                    if (cost > 0) resources.AddResource(ResourceType.Coins, cost);
                     return;
                 }
             }
@@ -352,17 +396,14 @@ public partial class BuildingSpot : MonoBehaviour
             builtPrefabIndex = buildingIndex;
             isOccupied = true;
 
-            resources.AddResource(
-                ResourceType.ResortValue,
-                resortValueGain);
+            if (rvGain > 0)
+                resources.AddResource(ResourceType.ResortValue, rvGain);
 
             gameObject.SetActive(false);
             GameAudio.Play(GameSound.Build);
-
             GamePersistence.Instance?.SaveNow();
 
-            Debug.Log(
-                $"<color=green>[POSTAVENÉ]</color> {spawnedBuilding.name} bola úspešne postavená!");
+            Debug.Log($"<color=green>[POSTAVENÉ]</color> {spawnedBuilding.name} bola úspešne postavená!");
         }
         finally
         {
@@ -370,18 +411,7 @@ public partial class BuildingSpot : MonoBehaviour
         }
     }
 
-    public void BuildFirstBuilding()
-    {
-        BuildBuilding(0);
-    }
-
-    public void BuildSecondBuilding()
-    {
-        BuildBuilding(1);
-    }
-
-    public void BuildThirdBuilding()
-    {
-        BuildBuilding(2);
-    }
+    public void BuildFirstBuilding() => BuildBuilding(0);
+    public void BuildSecondBuilding() => BuildBuilding(1);
+    public void BuildThirdBuilding() => BuildBuilding(2);
 }

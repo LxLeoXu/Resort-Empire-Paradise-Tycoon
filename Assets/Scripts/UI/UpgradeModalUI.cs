@@ -261,6 +261,7 @@ public class UpgradeModalUI : MonoBehaviour
                 messageLabel.text = atMax ? GameText.Get("s5_max_level_message", "{0} is already at its maximum level.", bName) : GameText.Get("s5_no_upgrade_message", "All buildings kept up with demand this wave.");
             if (missingCoinsText != null) missingCoinsText.gameObject.SetActive(false);
             SetRowVisible(slotsBefore, false);
+            SetRowVisible(qualityBefore, false);
             SetMaterialCostVisible(false);
             if (upgradeButton != null) upgradeButton.interactable = false;
             RebuildRightSideLayouts();
@@ -277,8 +278,10 @@ public class UpgradeModalUI : MonoBehaviour
             : GameText.Get("s5_upgrade_description_slots", "Upgrade to add a worker slot and improve quality.");
 
         bool slotsIncrease = building.NextWorkerSlots > building.CurrentWorkerSlots;
+        bool qualityIncrease = building.NextQualityBonus > building.CurrentQualityBonus;
         SetRowVisible(slotsBefore, slotsIncrease);
         SetRowVisible(capacityBefore, building.NextCapacity > building.CurrentCapacity);
+        SetRowVisible(qualityBefore, qualityIncrease);
 
         if (slotsBefore != null && slotsAfter != null)
         {

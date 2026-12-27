@@ -17,12 +17,11 @@ public sealed class GameState
     public GuestPresentationSave presentation;
     public float satisfactionTotal;
     public int satisfactionCount;
+    public float satisfactionWeightTotal;
     public RewardSave reward;
     public FirstFiveStarRewardSave firstFiveStarReward;
     public List<SaveExtension> extensions = new();
 
-    // Older saves may omit Materials entirely. Do not repair other missing/invalid resources.
-    // Called on a deserialized copy, after verifying the original save checksum.
     public void MigrateLegacyResources()
     {
         if (format != "ParadiseTycoon2D" || (version != 1 && version != 2) || resources == null ||
@@ -35,7 +34,6 @@ public sealed class GameState
             resources.Add(new ResourceSave { type = ResourceType.Materials, amount = 0 });
     }
 
-    // Permanent progress can be recovered even when transient wave data is no longer compatible.
     public bool IsProgressValid()
     {
         if (format != "ParadiseTycoon2D" || (version != 1 && version != 2) || wave == null || wave.number < 0 ||
@@ -76,7 +74,8 @@ public sealed class GameState
             wave.servedByType == null || wave.emitted < 0 || wave.emitted > wave.arrivals.Count || wave.served < 0 ||
             wave.served + wave.pending.Count != wave.emitted || wave.vipServed < 0 || wave.vipServed > wave.served || !Finite(wave.elapsed) || !Finite(wave.duration) ||
             wave.elapsed < 0 || wave.duration < 0 || wave.elapsed > wave.duration ||
-            !Finite(satisfactionTotal) || satisfactionTotal < 0 || satisfactionCount < 0) return false;
+            !Finite(satisfactionTotal) || satisfactionCount < 0 ||
+            !Finite(satisfactionWeightTotal) || satisfactionWeightTotal < 0) return false;
         if (!QueueWaitSave.AreValid(wave.queueWaits)) return false;
         if (!BottleneckSave.AreValid(wave.bottlenecks)) return false;
         var resourceTypes = new HashSet<ResourceType>();
@@ -115,7 +114,6 @@ public sealed class GameState
         foreach (int id in wave.inTransit) if (!ids.Contains(id) || service.Contains(id) || !transit.Add(id)) return false;
         if (hasOwners)
         {
-            // A guest may have several pending stops but only one in a queue or seat.
             var busy = new HashSet<int>();
             for (int i = 0; i < wave.emitted; i++)
             {
@@ -202,7 +200,8 @@ public sealed class CountSave
     public NeedType type;
     public int count;
 }
-[Serializable] public sealed class NeedSave
+[Serializable]
+public sealed class NeedSave
 {
     public int id, wave; public NeedType type; public double arrival; public bool isVip;
     public NeedSave() { }
@@ -221,7 +220,7 @@ public sealed class QueueWaitSave
 
     public static bool AreValid(List<QueueWaitSave> entries)
     {
-        if (entries == null) return true; // Legacy saves have no measured waits.
+        if (entries == null) return true;
         var types = new HashSet<NeedType>();
         foreach (var entry in entries)
             if (entry == null || entry.type == NeedType.None || !Enum.IsDefined(typeof(NeedType), entry.type) ||
@@ -234,7 +233,8 @@ public sealed class QueueWaitSave
         return true;
     }
 }
-[Serializable] public sealed class BuildingSave
+[Serializable]
+public sealed class BuildingSave
 {
     public string id, spotId; public int prefabIndex, level; public NeedType need;
     public List<QueueSave> queue = new(); public List<int> approaching = new(); public List<SeatSave> seats = new();
@@ -243,34 +243,37 @@ public sealed class QueueWaitSave
     public bool hasManager;
 }
 [Serializable] public sealed class WorkerSave { public bool purchased; public string buildingId; }
-[Serializable] public sealed class WaveSave
+[Serializable]
+public sealed class WaveSave
 {
     public WaveState state; public int number, nextId, emitted, served;
     public int vipServed, vipEveryNthGuest;
     public List<int> guestOwners = new();
     public int visitorsWithoutNeeds, visitorsArrived;
-    public bool hasVipState; // Missing in legacy saves; keep the existing default cadence for those.
+    public bool hasVipState;
     public double duration, elapsed; public bool arrivalsEnded, holdArrivals, guestReturnPending;
     public WaveDefinition definition;
     public List<NeedType> arrivals = new(); public List<NeedSave> pending = new();
-    // SCRUM-395: Cakacie casy jednotlivych potrieb
     public List<QueueWaitSave> queueWaits = new();
     public List<BottleneckSave> bottlenecks = new();
     public List<int> inService = new(), inTransit = new(); public List<CountSave> servedByType = new();
 }
-[Serializable] public sealed class GuestSave
+[Serializable]
+public sealed class GuestSave
 {
     public int id; public NeedType need; public Vector3 position, destination; public float speed;
     public bool returning, disembarked, boarded, waiting, vip; public int disembarkSteps;
     public bool hideAtDestination;
     public List<Vector3> waypoints = new(), islandRoute = new(), serviceApproach = new();
 }
-[Serializable] public sealed class GuestPresentationSave
+[Serializable]
+public sealed class GuestPresentationSave
 {
     public bool boatExists, docked, departing; public Vector3 boatPosition; public List<GuestSave> guests = new();
 }
 [Serializable] public sealed class BoostSave { public float duration, remaining, time, ending, clock, shift; public bool active; }
-[Serializable] public sealed class RewardSave
+[Serializable]
+public sealed class RewardSave
 {
     public bool prepared, claimed; public int waveId; public WaveRewardsData rewards;
     public bool IsValid() => waveId >= -1 &&
@@ -279,7 +282,6 @@ public sealed class QueueWaitSave
 }
 [Serializable] public sealed class SaveExtension { public string key, json; }
 
-/// <summary>Optional modules (VIP, daily rewards, etc.) own their JSON under a stable unique key.</summary>
 public interface IGameSaveParticipant
 {
     string SaveKey { get; }
