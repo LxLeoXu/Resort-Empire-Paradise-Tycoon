@@ -49,6 +49,9 @@ MonoBehaviour:
   rewardType: 1
   rewardAmount: 3
   rewardIcon: {fileID: 21300000, guid: acf3f830eb8c45446b42fbc27f6f400a, type: 3}
+  comebackAfterDays: 3
+  comebackCoins: 200
+  comebackIcon: {fileID: 21300000, guid: 992a78ff1cffbb34f8ab3dc906fb4d21, type: 3}
 --- !u!1001 &6194581448295954506
 PrefabInstance:
   m_ObjectHideFlags: 0

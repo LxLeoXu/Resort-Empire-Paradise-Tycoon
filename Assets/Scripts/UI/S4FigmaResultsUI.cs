@@ -118,8 +118,12 @@ public sealed class S4FigmaResultsUI : MonoBehaviour
         Put(waveText, GameText.Get("s4_wave_number", "Wave {0}", waveId));
         Put(guestsText, totalGuests > 0 ? guests + "/" + totalGuests : guests.ToString());
         Put(satisfactionText, satisfaction + "%");
-        ShowFeedback(positiveRow, positiveFeedback, positiveFeedback != GameText.Get("WaveFeedback_NoData", "Not enough data yet"));
-        ShowFeedback(improvementRow, negativeFeedback, negativeFeedback == GameText.Get("WaveFeedback_Smooth", "Everything ran smoothly"));
+        ShowFeedback(positiveRow,
+            WithHeading("s4_what_went_well", "What went well", positiveFeedback),
+            positiveFeedback != GameText.Get("WaveFeedback_NoData", "Not enough data yet"));
+        ShowFeedback(improvementRow,
+            WithHeading("s4_needs_improvement", "Needs improvement", negativeFeedback),
+            negativeFeedback == GameText.Get("WaveFeedback_Smooth", "Everything ran smoothly"));
         ShowCoinsBreakdown(rewardNeeds, satisfaction, rewards.coins);
         ShowRewards(type => type switch
         {
@@ -200,6 +204,11 @@ public sealed class S4FigmaResultsUI : MonoBehaviour
         row.icon.sprite = good ? goodIcon : warningIcon;
         row.text.text = message;
     }
+
+    private static string WithHeading(string key, string fallback, string message) =>
+        string.IsNullOrWhiteSpace(message)
+            ? message
+            : "<size=70%><b>" + GameText.Get(key, fallback) + "</b></size>\n" + message;
 
     private void ShowCoinsBreakdown(int servedNeeds, int satisfactionPercent, int actualCoins)
     {

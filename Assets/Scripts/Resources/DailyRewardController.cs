@@ -10,6 +10,14 @@ public sealed class DailyRewardController : MonoBehaviour, IGameSaveParticipant
     [SerializeField, Min(1)] private int rewardAmount = 3;
     [SerializeField] private Sprite rewardIcon;
 
+    [Header("Odmena po návrate")]
+    [Tooltip("Po koľkých dňoch bez hrania hráč dostane odmenu.")]
+    [SerializeField, Min(1)] private int comebackAfterDays = 3;
+    [Tooltip("Pevná výška odmeny v minciach, nerastie s počtom dní.")]
+    [SerializeField, Min(1)] private int comebackCoins = 200;
+    [Tooltip("Ikona v okne. Ak je prázdna, použije sa ikona dennej odmeny.")]
+    [SerializeField] private Sprite comebackIcon;
+
     private DailyRewardCalendar calendar = new();
     private bool ready, transaction;
 
@@ -17,7 +25,7 @@ public sealed class DailyRewardController : MonoBehaviour, IGameSaveParticipant
     public int LatestSeenDay => calendar.latestSeenDay;
     public int LastClaimDay => calendar.lastClaimDay;
     public bool IsReady => ready;
-    public bool IsAvailable => ready && calendar.CanClaim(Today());
+    public bool IsAvailable => ready && (calendar.comebackPending || calendar.CanClaim(Today()));
     public string LastError { get; private set; }
 
 #if UNITY_EDITOR
@@ -36,13 +44,21 @@ public sealed class DailyRewardController : MonoBehaviour, IGameSaveParticipant
     {
         while (GamePersistence.Instance == null || !GamePersistence.Instance.IsReady) yield return null;
         ready = true;
-        if (rewardWindow != null) rewardWindow.ClaimRequested = TryClaim;
+        if (rewardWindow != null)
+        {
+            rewardWindow.ClaimRequested = TryClaim;
+            rewardWindow.Closed += EvaluateDay;
+        }
         EvaluateDay();
     }
 
     private void OnDestroy()
     {
-        if (rewardWindow != null) rewardWindow.ClaimRequested = null;
+        if (rewardWindow != null)
+        {
+            rewardWindow.ClaimRequested = null;
+            rewardWindow.Closed -= EvaluateDay;
+        }
     }
 
     private void OnApplicationPause(bool paused)
@@ -58,14 +74,25 @@ public sealed class DailyRewardController : MonoBehaviour, IGameSaveParticipant
             return;
         }
         if (!ready || transaction) return;
-        if (calendar.Observe(Today())) GamePersistence.Instance.SaveNow();
+        // Nárok na odmenu po návrate sa uloží hneď spolu s dňom
+        if (calendar.Observe(Today(), comebackAfterDays)) GamePersistence.Instance.SaveNow();
         if (rewardWindow == null) return;
-        if (!calendar.CanClaim(Today()))
+
+        bool comeback = calendar.comebackPending;
+        if (!comeback && !calendar.CanClaim(Today()))
         {
             if (rewardWindow.IsOpen) rewardWindow.Hide();
             return;
         }
-        if (rewardWindow.IsOpen) return;
+        if (rewardWindow.IsOpen && rewardWindow.IsWelcomeBack == comeback) return;
+
+        // Najprv odmena po návrate, denná sa ukáže po zatvorení okna
+        if (comeback)
+        {
+            Sprite icon = comebackIcon != null ? comebackIcon : rewardIcon;
+            rewardWindow.Show(icon, comebackCoins, GameText.Resource(ResourceType.Coins), true);
+            return;
+        }
 
         GetPreview(out ResourceType showType, out int showAmount);
         int displayAmount = showType == ResourceType.Energy
@@ -79,9 +106,17 @@ public sealed class DailyRewardController : MonoBehaviour, IGameSaveParticipant
         if (DevDebugManager.DisableDailyReward) return false;
         if (!ready || transaction || GamePersistence.IsRestoring || GamePersistence.IsPaused) return false;
         DateTime today = Today();
-        calendar.Observe(today);
+        calendar.Observe(today, comebackAfterDays);
+        bool comeback = calendar.comebackPending;
 
-        if (!calendar.CanClaim(today))
+        // Okno ukazuje inú odmenu, než je na rade: najprv ho prekresli
+        if (rewardWindow != null && rewardWindow.IsOpen && rewardWindow.IsWelcomeBack != comeback)
+        {
+            EvaluateDay();
+            return false;
+        }
+
+        if (!comeback && !calendar.CanClaim(today))
         {
             LastError = "Daily reward is not available for this date.";
             EvaluateDay();
@@ -98,18 +133,10 @@ public sealed class DailyRewardController : MonoBehaviour, IGameSaveParticipant
 
         try
         {
-            calendar.lastClaimDay = DailyRewardCalendar.Day(today);
-            var cfg = GameBalanceConfig.Instance;
-
-            if (cfg != null && cfg.dailyReward != null)
+            if (comeback)
             {
-                var r = cfg.dailyReward;
-                if (!TryAdd(resources, ResourceType.Coins, r.coins) ||
-                    !TryAdd(resources, ResourceType.Energy, r.energy) ||
-                    !TryAdd(resources, ResourceType.Materials, r.materials) ||
-                    !TryAdd(resources, ResourceType.Gems, r.gems) ||
-                    !TryAdd(resources, ResourceType.Reputation, r.reputation) ||
-                    !TryAdd(resources, ResourceType.ResortValue, r.resortValue))
+                calendar.comebackPending = false;
+                if (!TryAdd(resources, ResourceType.Coins, comebackCoins))
                 {
                     LastError = "The reward cannot be added (resource limit reached).";
                     return false;
@@ -117,11 +144,31 @@ public sealed class DailyRewardController : MonoBehaviour, IGameSaveParticipant
             }
             else
             {
-                if (rewardAmount <= 0 || !Enum.IsDefined(typeof(ResourceType), rewardType)) return false;
-                if (!TryAdd(resources, rewardType, rewardAmount))
+                calendar.lastClaimDay = DailyRewardCalendar.Day(today);
+                var cfg = GameBalanceConfig.Instance;
+
+                if (cfg != null && cfg.dailyReward != null)
                 {
-                    LastError = "The reward cannot be added (resource limit reached).";
-                    return false;
+                    var r = cfg.dailyReward;
+                    if (!TryAdd(resources, ResourceType.Coins, r.coins) ||
+                        !TryAdd(resources, ResourceType.Energy, r.energy) ||
+                        !TryAdd(resources, ResourceType.Materials, r.materials) ||
+                        !TryAdd(resources, ResourceType.Gems, r.gems) ||
+                        !TryAdd(resources, ResourceType.Reputation, r.reputation) ||
+                        !TryAdd(resources, ResourceType.ResortValue, r.resortValue))
+                    {
+                        LastError = "The reward cannot be added (resource limit reached).";
+                        return false;
+                    }
+                }
+                else
+                {
+                    if (rewardAmount <= 0 || !Enum.IsDefined(typeof(ResourceType), rewardType)) return false;
+                    if (!TryAdd(resources, rewardType, rewardAmount))
+                    {
+                        LastError = "The reward cannot be added (resource limit reached).";
+                        return false;
+                    }
                 }
             }
 
@@ -147,6 +194,7 @@ public sealed class DailyRewardController : MonoBehaviour, IGameSaveParticipant
                 if (!committed)
                 {
                     calendar.lastClaimDay = prevClaim;
+                    calendar.comebackPending = comeback;
                     resources.RestoreResources(before);
                 }
             }

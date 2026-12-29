@@ -1,3 +1,4 @@
+
 using System;
 using UnityEngine;
 
@@ -29,7 +30,6 @@ public sealed class WindowIntro : MonoBehaviour
     [SerializeField] private RectTransform window;
     [SerializeField] private Group[] groups;
 
-    // Keď jedno okno strieda druhé, stmavenie ostáva. Inak by hra medzi nimi na chvíľu presvitla.
     private static int closedFrame = -10;
     private static bool JustClosed => Time.frameCount - closedFrame <= 1;
 
@@ -37,16 +37,18 @@ public sealed class WindowIntro : MonoBehaviour
     private float clock;
     private bool keepDim;
 
-    // Kým sa okno alebo niektorá jeho časť ešte hýbe.
     public bool Playing { get; private set; }
 
-    // Na užšej obrazovke (tablet 4:3) sa široké okno zmenší, aby malo vidno oba okraje.
-    // Meria sa celé plátno, rodič okna môže byť užší než obrazovka (S6).
+    // Veľkosť okna sa počíta podľa celého root Canvasu,
+    // nie podľa vnoreného SafeArea, ktorý môže byť užší než obrazovka.
     private float Fit => Mathf.Min(1f, (screen.rect.width - 2f * ScreenMargin) / window.rect.width);
 
     private void OnEnable()
     {
-        screen = (RectTransform)window.GetComponentInParent<Canvas>().rootCanvas.transform;
+        var canvas = window.GetComponentInParent<Canvas>();
+
+        screen = (RectTransform)canvas.rootCanvas.transform;
+
         clock = 0f;
         Playing = true;
         keepDim = JustClosed;
@@ -56,13 +58,13 @@ public sealed class WindowIntro : MonoBehaviour
 
     private void LateUpdate() => Advance(Mathf.Min(Time.unscaledDeltaTime, 0.05f));
 
-    // Zavreté okno ostane v cieľovom stave.
     private void OnDisable()
     {
         closedFrame = Time.frameCount;
         Playing = false;
         content.alpha = 1f;
         window.localScale = Vector3.one * Fit;
+
         foreach (var group in groups)
             foreach (var part in group.parts)
                 Put(part, 1f, 1f);
@@ -73,33 +75,47 @@ public sealed class WindowIntro : MonoBehaviour
         float before = clock;
         clock += delta;
 
-        // Staré okno sa mohlo zavrieť až po otvorení nového.
-        if (before == 0f) keepDim |= JustClosed;
+        if (before == 0f)
+            keepDim |= JustClosed;
 
         Playing = before < WindowSeconds;
+
         if (Playing)
         {
             content.alpha = keepDim ? 1f : UiEase.Smooth(clock / FadeSeconds);
-            window.localScale = Vector3.one * (Fit * Mathf.LerpUnclamped(WindowFromScale, 1f, UiEase.OutBack(clock / WindowSeconds)));
+
+            window.localScale = Vector3.one *
+                (Fit * Mathf.LerpUnclamped(
+                    WindowFromScale,
+                    1f,
+                    UiEase.OutBack(clock / WindowSeconds)));
         }
 
         foreach (var group in groups)
         {
             float start = group.at;
+
             foreach (var part in group.parts)
             {
-                if (!part.gameObject.activeSelf) continue;
+                if (!part.gameObject.activeSelf)
+                    continue;
 
                 if (before == 0f)
+                {
                     foreach (var number in part.GetComponentsInChildren<RollingNumber>())
                         number.CountFromZero(start + CountAfter);
+                }
 
-                // Po dobehnutí patrí veľkosť tlačidla PressScale.
                 if (before < start + PartSeconds)
                 {
                     Playing = true;
+
                     float t = (clock - start) / PartSeconds;
-                    Put(part, Mathf.LerpUnclamped(group.fromScale, 1f, UiEase.OutBack(t)), UiEase.Smooth(t));
+
+                    Put(
+                        part,
+                        Mathf.LerpUnclamped(group.fromScale, 1f, UiEase.OutBack(t)),
+                        UiEase.Smooth(t));
                 }
 
                 start += group.step;
@@ -110,6 +126,7 @@ public sealed class WindowIntro : MonoBehaviour
     private static void Put(RectTransform part, float scale, float alpha)
     {
         part.localScale = Vector3.one * scale;
+
         if (part.TryGetComponent<CanvasGroup>(out var group))
             group.alpha = alpha;
     }

@@ -11,6 +11,7 @@ public class WorkerCardUI : MonoBehaviour, IPointerDownHandler, IBeginDragHandle
     [SerializeField] private Color normalBorderColor = new Color(0.42f, 0.23f, 0.08f, 1f); // Hnedá
     [SerializeField] private Color selectedBorderColor = new Color(0.06f, 0.65f, 0.91f, 1f); // Modrá (Selected)
     [SerializeField] private Color emptyBorderColor = new Color(0.98f, 0.45f, 0.09f, 1f); // Oranžová (Empty)
+    [SerializeField] private Color focusBorderColor = new Color(0.13f, 0.77f, 0.37f, 1f); // Zelená (z menu budovy)
 
     private Image buildingIcon;
     private TMP_Text buildingName;
@@ -30,6 +31,7 @@ public class WorkerCardUI : MonoBehaviour, IPointerDownHandler, IBeginDragHandle
 
     private BuildingService cardBuilding;
     private WorkerAssignUI parentAssignUI;
+    private WaveManager waveManager;
     private bool isDragging;
     private bool captured;
 
@@ -149,6 +151,12 @@ public class WorkerCardUI : MonoBehaviour, IPointerDownHandler, IBeginDragHandle
         }
     }
 
+    // Zvýrazní budovu, z ktorej menu sa okno otvorilo
+    public void Highlight()
+    {
+        if (borderImage != null) borderImage.color = focusBorderColor;
+    }
+
     // =====================================================
     // EVENTY PRE DOTYK / PREŤAHOVANIE (DRAG & DROP)
     // =====================================================
@@ -164,8 +172,6 @@ public class WorkerCardUI : MonoBehaviour, IPointerDownHandler, IBeginDragHandle
         var offer = cardBuilding.ManagerOffer;
         bool hired = cardBuilding.HasManager;
         if (managerBadge != null) managerBadge.SetActive(hired);
-        if (noManagerBadge != null) noManagerBadge.SetActive(!hired && offer != null);
-        if (gemHireButton != null) gemHireButton.gameObject.SetActive(!hired && offer != null);
         if (offer != null)
         {
             if (hireText != null) hireText.text = offer.coinPrice.ToString();
@@ -185,10 +191,23 @@ public class WorkerCardUI : MonoBehaviour, IPointerDownHandler, IBeginDragHandle
         Update();
     }
 
+    private bool IsWaveRunning()
+    {
+        if (waveManager == null) waveManager = FindFirstObjectByType<WaveManager>();
+        return waveManager != null && waveManager.Session != null && waveManager.Session.State == WaveState.Running;
+    }
+
+    // Vlna sa môže začať alebo skončiť aj pri otvorenom okne
     private void Update()
     {
+        bool showHire = cardBuilding != null && !cardBuilding.HasManager
+            && cardBuilding.ManagerOffer != null && !IsWaveRunning();
+        if (noManagerBadge != null) noManagerBadge.SetActive(showHire);
         if (gemHireButton != null)
+        {
+            gemHireButton.gameObject.SetActive(showHire);
             gemHireButton.interactable = cardBuilding != null && cardBuilding.CanHireManagerWith(ResourceType.Gems);
+        }
         if (hireButton != null)
             hireButton.interactable = cardBuilding != null && cardBuilding.CanHireManager;
     }

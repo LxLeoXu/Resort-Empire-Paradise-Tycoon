@@ -72,8 +72,14 @@ internal static class GameText
         _ => title
     };
 
-    internal static string Guest(string name) =>
-        name == "Travel Blogger" ? Get("vip_guest_travel_blogger", name) : name;
+    internal static string Guest(string name) => name switch
+    {
+        "Wedding Couple" => Get("vip_guest_wedding_couple", name),
+        "Investor" => Get("vip_guest_investor", name),
+        "Influencer" => Get("vip_guest_influencer", name),
+        "Travel Blogger" => Get("vip_guest_travel_blogger", name),
+        _ => name
+    };
 
     internal static string Request(VipRequirement request) =>
         string.IsNullOrEmpty(request.id) ? request.description :
@@ -90,17 +96,27 @@ internal static class GameText
                 continue;
             }
 
-            string name = line.Substring(4);
-            string label = name switch
-            {
-                "Sunset coctail" or "Sunset cocktail" => Get("vip_request_welcome_basket", name),
-                "Pool day" => Get("vip_request_room_preparation", name),
-                "Seafood dinner" => Get("vip_request_photo_spot", name),
-                "Local souvenirs" => Get("vip_request_local_souvenirs", name),
-                _ => name
-            };
-            yield return line.Substring(0, 4) + label;
+            yield return line.Substring(0, 4) + SavedRequest(line.Substring(4));
         }
+    }
+
+    private static string SavedRequest(string description)
+    {
+        // Older saves can contain the "coctail" typo.
+        string wanted = description.Replace("coctail", "cocktail");
+
+        foreach (var guest in UnityEngine.Resources.FindObjectsOfTypeAll<VipGuestDefinition>())
+        {
+            if (guest.requirements == null) continue;
+
+            foreach (var request in guest.requirements)
+            {
+                if (request?.description != null && request.description.Replace("coctail", "cocktail") == wanted)
+                    return Request(request);
+            }
+        }
+
+        return description;
     }
 
     internal static string Role(string name) => name switch

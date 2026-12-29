@@ -55,6 +55,7 @@ public sealed class DailyRewardWindow : MonoBehaviour, IPointerClickHandler
     public Func<bool> ClaimRequested { get; set; }
 
     public bool IsOpen => phase != Phase.Hidden;
+    public bool IsWelcomeBack { get; private set; }
 
     private enum Phase { Hidden, Opening, Idle, Closing }
 
@@ -104,11 +105,14 @@ public sealed class DailyRewardWindow : MonoBehaviour, IPointerClickHandler
     private float burstFrom;
     private float burstTo;
     private float burstSpeed;
+    private TMP_Text[] titleTexts;
+    private string dailyTitle;
 
-    public void Show(Sprite icon, int rewardCount, string currencyName)
+    public void Show(Sprite icon, int rewardCount, string currencyName, bool welcomeBack = false)
     {
         gameObject.SetActive(true);
         Capture();
+        SetTitle(welcomeBack);
         amount = Mathf.Max(0, rewardCount);
         rewardIcon.sprite = icon;
         rewardName.text = currencyName;
@@ -156,10 +160,21 @@ public sealed class DailyRewardWindow : MonoBehaviour, IPointerClickHandler
         Advance(Mathf.Min(Time.unscaledDeltaTime, 0.05f));
     }
 
+    private void SetTitle(bool welcomeBack)
+    {
+        IsWelcomeBack = welcomeBack;
+        if (titleTexts.Length == 0) return;
+        // Pôvodný nadpis si zapamätáme, aby sa po „Welcome back!“ vrátil
+        dailyTitle ??= titleTexts[0].text;
+        string heading = welcomeBack ? GameText.Get("daily_welcome_back", "Welcome back!") : dailyTitle;
+        foreach (var text in titleTexts) text.text = heading;
+    }
+
     private void Capture()
     {
         if (captured) return;
         captured = true;
+        titleTexts = title.GetComponentsInChildren<TMP_Text>(true);
         giftRest = gift.anchoredPosition;
         lidRest = lid.anchoredPosition;
         sparkleRest = new Vector3[sparkles.Length];
