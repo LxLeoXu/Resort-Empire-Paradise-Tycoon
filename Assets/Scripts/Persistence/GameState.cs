@@ -101,6 +101,14 @@ public sealed class GameState
         return true;
     }
 
+    public bool PrepareForResume(bool needsGuests, out bool rebuildGuests)
+    {
+        // Unity may deserialize a missing guest snapshot as an empty inline object.
+        rebuildGuests = needsGuests && (presentation == null || !presentation.boatExists || !IsValid());
+        if (rebuildGuests) presentation = null;
+        return IsValid();
+    }
+
     public bool IsValid()
     {
         if (!IsProgressValid() || wave == null || resources == null ||

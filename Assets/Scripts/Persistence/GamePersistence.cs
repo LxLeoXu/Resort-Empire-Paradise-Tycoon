@@ -303,15 +303,9 @@ public sealed class GamePersistence : MonoBehaviour
             try
             {
                 bool running = data.wave.state == WaveState.Running;
-                bool repaired = false;
                 bool needsGuests = running && manager.Guests != null && manager.Guests.enabled;
-                // Validate the simulation separately from optional visual state.
-                if (needsGuests && (data.presentation == null || !data.presentation.boatExists || !data.IsValid()))
-                {
-                    data.presentation = null;
-                    repaired = true;
-                }
-                if (!data.IsValid()) throw new InvalidOperationException("Incompatible saved wave data.");
+                if (!data.PrepareForResume(needsGuests, out bool repaired))
+                    throw new InvalidOperationException("Incompatible saved wave data.");
                 manager.RestoreProgress(data);
                 foreach (var b in data.buildings)
                 {

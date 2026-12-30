@@ -178,8 +178,10 @@ public static class MaterialsPersistenceTests
         moved.index = 999;
         Check("Save active wave", store.Save(state));
         Check("Read active wave", store.TryLoad(out var restored));
+        Check("Recover wave without guest snapshot", restored.PrepareForResume(true, out bool rebuild) && rebuild);
         var service = restored.buildings.Single(b => b.seats.Any(s => s.id == moved.id));
-        Check("Remap obsolete seat", service.RemapUnavailableSeats(10) && restored.IsValid());
+        Check("Remap obsolete seat", service.RemapUnavailableSeats(10));
+        Check("Valid wave after seat remap", restored.IsValid());
         var seat = service.seats.Single(s => s.id == moved.id);
         Check("Preserve service progress", seat.index < 10 && seat.progress == .4f);
         var resumed = new WaveSession(catalog);
