@@ -35,6 +35,8 @@ public sealed class S4FigmaResultsUI : MonoBehaviour
     [SerializeField] private bool hideOnStart = true;
 
     private bool resultsShown;
+    private static S4FigmaResultsUI visible;
+    public static bool IsShowing => visible != null && visible.isActiveAndEnabled && visible.resultsShown;
 
     public bool HasClaimedWave(int waveId) => claimRewards != null && claimRewards.HasClaimedWave(waveId);
 
@@ -184,6 +186,7 @@ public sealed class S4FigmaResultsUI : MonoBehaviour
 
     private void Open(int rating)
     {
+        visible = this;
         resultsShown = true;
         gameObject.SetActive(true);
         if (stars != null)

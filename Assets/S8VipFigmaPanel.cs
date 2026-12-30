@@ -39,17 +39,15 @@ public sealed class S8VipFigmaPanel : MonoBehaviour
 
     [SerializeField] private Button claimButton;
 
-    // Bežné okno S4 aj s nevyzdvihnutou odmenou počká, kým je S8 otvorené.
-    private readonly List<GameObject> temporarilyHiddenS4 = new();
-    private float nextS4VisibilityCheck;
+    private static S8VipFigmaPanel shown;
+    public static bool IsShowing => shown != null && shown.isActiveAndEnabled;
 
     private void Awake()
     {
+        shown = this;
         if (claimButton != null)
             claimButton.onClick.AddListener(Close);
     }
-
-    private void OnDestroy() => RestoreOrdinaryWaveResults();
 
     public static bool TryShowCompleted(
         VipGuestDefinition guest, VipVisitSave visit, int rating, List<VipReward> grantedRewards)
@@ -66,7 +64,6 @@ public sealed class S8VipFigmaPanel : MonoBehaviour
 
         var panel = Instantiate(prefab);
         panel.Display(guest, visit, rating, grantedRewards);
-        panel.HideOrdinaryWaveResults();
         return true;
     }
 
@@ -106,7 +103,14 @@ public sealed class S8VipFigmaPanel : MonoBehaviour
             row.Show(amount);
         }
 
-        perfectTag.SetActive(served == total && rating == MaxStars);
+        bool perfect = rating == MaxStars;
+        perfectTag.SetActive(perfect);
+        if (perfect)
+        {
+            var burst = new GameObject("Perfect Stay Confetti", typeof(RectTransform), typeof(CanvasRenderer));
+            burst.transform.SetParent(perfectTag.transform, false);
+            burst.AddComponent<PerfectStayConfetti>().raycastTarget = false;
+        }
         stars.Show(rating);
     }
 
@@ -115,39 +119,43 @@ public sealed class S8VipFigmaPanel : MonoBehaviour
         claimButton.interactable = false;
         Destroy(gameObject);
     }
+}
 
-    private void LateUpdate()
+// One short-lived UI mesh, independent of game time and gameplay randomness.
+internal sealed class PerfectStayConfetti : Graphic
+{
+    private float elapsed;
+
+    private void Update()
     {
-        // Výsledok vlny sa môže otvoriť aj potom, čo je S8 na obrazovke.
-        if (Time.unscaledTime < nextS4VisibilityCheck)
-            return;
-
-        nextS4VisibilityCheck = Time.unscaledTime + 0.1f;
-        HideOrdinaryWaveResults();
+        elapsed += Time.unscaledDeltaTime;
+        if (elapsed >= 1.4f) Destroy(gameObject);
+        else SetVerticesDirty();
     }
 
-    private void HideOrdinaryWaveResults()
+    protected override void OnPopulateMesh(VertexHelper mesh)
     {
-        foreach (var result in FindObjectsByType<S4FigmaResultsUI>(
-                     FindObjectsInactive.Include, FindObjectsSortMode.None))
+        mesh.Clear();
+        for (int i = 0; i < 32; i++)
         {
-            if (!result.gameObject.activeInHierarchy)
-                continue;
-
-            if (!temporarilyHiddenS4.Contains(result.gameObject))
-                temporarilyHiddenS4.Add(result.gameObject);
-
-            // HideResults() by zmenilo stav S4, vypnutie okna odmenu nevyplatí ani nezahodí.
-            result.gameObject.SetActive(false);
+            float t = elapsed - (i % 4) * .035f;
+            if (t <= 0f) continue;
+            float side = i % 2 == 0 ? 1f : -1f;
+            var center = new Vector2(side * (90f + (70f + i * 6f) * t),
+                (180f + i * 37f % 190f) * t - 360f * t * t);
+            float angle = i + side * t * 9f;
+            var axis = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            var x = axis * 8f;
+            var y = Vector2.Perpendicular(axis) * (4f * Mathf.Abs(Mathf.Cos(i + t * 7f)));
+            Color tint = Color.HSVToRGB(i * .31f % 1f, .65f, 1f);
+            tint.a = Mathf.Clamp01((1.28f - t) * 3f);
+            int start = mesh.currentVertCount;
+            mesh.AddVert(center - x - y, tint, Vector2.zero);
+            mesh.AddVert(center - x + y, tint, Vector2.zero);
+            mesh.AddVert(center + x + y, tint, Vector2.zero);
+            mesh.AddVert(center + x - y, tint, Vector2.zero);
+            mesh.AddTriangle(start, start + 1, start + 2);
+            mesh.AddTriangle(start, start + 2, start + 3);
         }
-    }
-
-    private void RestoreOrdinaryWaveResults()
-    {
-        foreach (var window in temporarilyHiddenS4)
-            if (window != null)
-                window.SetActive(true);
-
-        temporarilyHiddenS4.Clear();
     }
 }

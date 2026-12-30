@@ -66,11 +66,48 @@ public sealed class GamePersistence : MonoBehaviour
     }
     private void Awake() { Instance = this; IsRestoring = true; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void SetTargetFrameRate() => Application.targetFrameRate = 60;
+
     private IEnumerator Start()
+    {
+        try
+        {
+            var startup = LoadProgress();
+            while (true)
+            {
+                bool more;
+                try { more = startup.MoveNext(); }
+                catch (Exception error)
+                {
+                    LastError = error.Message;
+                    Debug.LogException(error, this);
+                    SetRecoveryMessage(GameText.Get("save_load_failed", "Could not load your progress. You can keep playing."));
+                    if (manager != null && manager.Session != null)
+                    {
+                        manager.StartFreshProgress();
+                        manager.Session.NotifyStateRestored();
+                    }
+                    break;
+                }
+                if (!more) break;
+                yield return startup.Current;
+            }
+        }
+        finally
+        {
+            IsRestoring = false;
+            IsReady = true;
+            if (manager != null && manager.Session != null) manager.Session.WaveEnded += OnWaveEnded;
+            if (!string.IsNullOrEmpty(RecoveryMessage)) SaveRecoveryNotice.Show(RecoveryMessage);
+        }
+    }
+
+    private IEnumerator LoadProgress()
     {
         // Let all scene Start handlers subscribe before restoring; spawned buildings also get a Start below.
         yield return null;
-        if (manager == null || manager.Session == null) { IsRestoring = false; yield break; }
+        if (manager == null || manager.Session == null) yield break;
         string directory = Application.persistentDataPath;
 #if UNITY_EDITOR
         if (!string.IsNullOrEmpty(SaveDirectoryOverride)) directory = SaveDirectoryOverride;
@@ -105,10 +142,6 @@ public sealed class GamePersistence : MonoBehaviour
             ResourceManager.Instance.RestoreResources(initial.resources);
             manager.Session.NotifyStateRestored();
         }
-        IsRestoring = false;
-        IsReady = true;
-        manager.Session.WaveEnded += OnWaveEnded;
-        if (!string.IsNullOrEmpty(RecoveryMessage)) SaveRecoveryNotice.Show(RecoveryMessage);
     }
 
     private IEnumerator TryRestore(GameState data)
@@ -169,6 +202,19 @@ public sealed class GamePersistence : MonoBehaviour
         return data;
     }
 
+    private bool saveFailureShown;
+
+    private bool ReportSaveFailure()
+    {
+        if (!saveFailureShown)
+        {
+            saveFailureShown = true;
+            Debug.LogWarning("Game save failed: " + LastError, this);
+            SaveRecoveryNotice.Show(GameText.Get("save_write_failed", "Could not save. Keep playing and try again later."));
+        }
+        return false;
+    }
+
     public bool SaveNow()
     {
         if (DisableSaving) return false;
@@ -181,10 +227,11 @@ public sealed class GamePersistence : MonoBehaviour
         {
             bool saved = store.Save(CaptureState());
             LastError = store.LastError;
-            if (!saved) Debug.LogWarning("Game save failed; the previous save was kept. " + LastError, this);
-            return saved;
+            if (!saved) return ReportSaveFailure();
+            saveFailureShown = false;
+            return true;
         }
-        catch (Exception error) { LastError = error.Message; Debug.LogWarning("Game save failed: " + LastError, this); return false; }
+        catch (Exception error) { LastError = error.Message; return ReportSaveFailure(); }
         finally { saving = false; }
     }
 

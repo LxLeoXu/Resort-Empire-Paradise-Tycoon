@@ -168,17 +168,18 @@ public partial class ClaimRewards : MonoBehaviour
         RefreshButton();
         bool granted = TryGrantResources(manager, credit);
         if (granted && pendingRewards.firstFiveStarBonus && credit.gems > 0) manager.MarkFirstFiveStarRewardClaimed();
-        bool saved = granted && (GamePersistence.Instance == null || GamePersistence.Instance.SaveNow());
-        if (!saved)
+        if (!granted)
         {
             manager.RestoreResources(before);
             manager.RestoreFirstFiveStarReward(milestone);
             claimed = false; rewardPrepared = true; RefreshButton();
-            Debug.LogWarning("Claim could not be granted/saved; reward remains pending.", this);
+            Debug.LogWarning("Claim could not be granted; reward remains pending.", this);
             return;
         }
         Debug.Log($"[CLAIM] +{credit.coins} Coins, +{credit.energy} Energy, +{credit.resortValue} Resort Value, " +
             $"+{credit.materials} Materials, +{credit.gems} Gems. Materials: {manager.GetResource(ResourceType.Materials)}");
+        // The next successful snapshot includes both the credit and the claimed flag.
+        GamePersistence.Instance?.SaveNow();
         GameAudio.Play(GameSound.Claim);
         OnClaimed?.Invoke();
 

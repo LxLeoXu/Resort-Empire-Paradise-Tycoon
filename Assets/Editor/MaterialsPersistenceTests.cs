@@ -95,9 +95,20 @@ public static class MaterialsPersistenceTests
                 Check("Migration idempotent v" + version, loaded.resources.Count == 7);
                 state.resources.Add(materials);
             }
-            state.resources.RemoveAll(r => r.type == ResourceType.Coins);
+            state.resources.Single(r => r.type == ResourceType.Energy).amount = 50;
+            state.extensions = null;
+            state.wave.bottlenecks = null;
+            state.resources.RemoveAll(r => r.type == ResourceType.Coins || r.type == ResourceType.Gems);
             state.MigrateLegacyResources();
-            Check("Missing other currency not silently repaired", !state.IsProgressValid());
+            Check("Legacy energy cap and missing fields migrated", state.extensions != null &&
+                state.wave.bottlenecks != null && state.resources.Single(r => r.type == ResourceType.Energy).amount == Math.Min(50, ResourceManager.MaxEnergy));
+            Check("Missing currencies default to zero", state.IsProgressValid() &&
+                state.resources.Single(r => r.type == ResourceType.Gems).amount == 0 &&
+                state.resources.Single(r => r.type == ResourceType.Coins).amount == 0);
+            state.resources.Add(new ResourceSave { type = ResourceType.Coins });
+            state.MigrateLegacyResources();
+            Check("Duplicate currency still rejected", !state.IsProgressValid());
+            state.resources.RemoveAt(state.resources.Count - 1);
             var oldReward = JsonUtility.FromJson<WaveRewardsData>("{\"coins\":10,\"energy\":0,\"resortValue\":1}");
             Check("Legacy reward without Materials defaults to zero", oldReward.materials == 0);
 
@@ -115,7 +126,7 @@ public static class MaterialsPersistenceTests
             foreach (var need in restoredWave.PendingNeeds.ToArray()) { restoredWave.BeginService(need.Id); restoredWave.ResolveNeed(need.Id); }
             Check("Resumed wave counts VIP once", restoredWave.VipServedCount == 3 && restoredWave.State == WaveState.Result);
             restoredWave.RestoreState(new WaveSave());
-            Check("Fresh state clears VIP count and restores legacy cadence", restoredWave.VipServedCount == 0 && restoredWave.VipEveryNthGuest == 5);
+            Check("Fresh state keeps periodic VIP arrivals disabled", restoredWave.VipServedCount == 0 && restoredWave.VipEveryNthGuest == 0);
             var invalid = new GameState { resources = manager.CaptureResources(), wave = new WaveSave { vipServed = -1 } };
             Check("Negative VIP count rejected", !invalid.IsValid());
             invalid.wave.vipServed = 1;

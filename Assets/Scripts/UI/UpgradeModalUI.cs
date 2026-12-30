@@ -5,7 +5,7 @@ using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 
 [RequireComponent(typeof(ModalWindow))]
-public class UpgradeModalUI : MonoBehaviour
+public class UpgradeModalUI : MonoBehaviour, IGameSaveParticipant
 {
     [Header("BuildingCard")]
     [SerializeField] private Image buildingIcon;
@@ -72,7 +72,13 @@ public class UpgradeModalUI : MonoBehaviour
     private ModalWindow modalWindow;
     private BuildingInfo targetBuilding;
     public BuildingInfo TargetBuilding => targetBuilding;
-    private BuildingSpot spotToOpenAfterClose = null;
+    private BuildingSpot spotToOpenAfterClose;
+    [System.Serializable]
+    private sealed class Offers { public bool pool, bungalows; }
+    private Offers offered = new();
+    public string SaveKey => "area-offers.v1";
+    public string CaptureSaveJson() => JsonUtility.ToJson(offered);
+    public void RestoreSaveJson(string json) => offered = JsonUtility.FromJson<Offers>(json) ?? new Offers();
 
     private void Awake()
     {
@@ -133,9 +139,9 @@ public class UpgradeModalUI : MonoBehaviour
             BuildingSpot[] spots = FindObjectsOfType<BuildingSpot>(true);
             foreach (var s in spots)
             {
-                string sName = s.gameObject.name.ToLower();
-                if (sName.Contains("pool")) poolSpot = s;
-                else if (sName.Contains("bungalow")) bungalowsSpot = s;
+                string area = s.UnlockAreaId ?? s.gameObject.name.ToLowerInvariant();
+                if (area.Contains("pool")) poolSpot = s;
+                else if (area.Contains("bungal")) bungalowsSpot = s;
             }
         }
     }
@@ -179,7 +185,13 @@ public class UpgradeModalUI : MonoBehaviour
             spotToOpenAfterClose = null;
 
             Debug.Log($"<color=yellow>[S5 ZATVORENÉ]</color> Otváram S9 pre: {target.gameObject.name}");
-            target.OpenS9();
+            if (!target.CanOfferUnlock || GamePersistence.IsRestoring || !gameObject.scene.isLoaded) return;
+            target.OpenS9(() =>
+            {
+                if (target == poolSpot) offered.pool = true;
+                else if (target == bungalowsSpot) offered.bungalows = true;
+                GamePersistence.Instance?.SaveNow();
+            });
         }
     }
 
@@ -187,7 +199,6 @@ public class UpgradeModalUI : MonoBehaviour
     {
         FindReferencesIfMissing();
 
-        // 1. Zistíme, či sme po 3. alebo 6. vlne a máme pripravené stavenisko
         CheckIfShouldQueueS9();
 
         // SCRUM-38: only a measured bottleneck may create a recommendation.
@@ -209,23 +220,11 @@ public class UpgradeModalUI : MonoBehaviour
 
     private void CheckIfShouldQueueS9()
     {
-        if (waveManager != null && waveManager.Session != null)
-        {
-            int currentWave = waveManager.Session.WaveNumber;
-
-            if (currentWave == 3 && poolSpot != null && !poolSpot.isOccupied)
-            {
-                spotToOpenAfterClose = poolSpot;
-            }
-            else if (currentWave == 6 && bungalowsSpot != null && !bungalowsSpot.isOccupied)
-            {
-                spotToOpenAfterClose = bungalowsSpot;
-            }
-            else
-            {
-                spotToOpenAfterClose = null;
-            }
-        }
+        spotToOpenAfterClose = null;
+        if (!offered.pool && poolSpot != null && poolSpot.CanOfferUnlock)
+            spotToOpenAfterClose = poolSpot;
+        else if (!offered.bungalows && bungalowsSpot != null && bungalowsSpot.CanOfferUnlock)
+            spotToOpenAfterClose = bungalowsSpot;
     }
 
     public void OpenForBuilding(BuildingInfo building)

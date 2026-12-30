@@ -40,9 +40,21 @@ public sealed class DailyRewardController : MonoBehaviour, IGameSaveParticipant
         return DateTime.Today;
     }
 
+    private WaveManager waves;
+    private float nextCheck;
+    private DateTime evaluatedDay;
+
+    private void Update()
+    {
+        if (!ready || Time.unscaledTime < nextCheck) return;
+        nextCheck = Time.unscaledTime + 1f;
+        if (Today() != evaluatedDay) EvaluateDay();
+    }
+
     private IEnumerator Start()
     {
         while (GamePersistence.Instance == null || !GamePersistence.Instance.IsReady) yield return null;
+        waves = FindFirstObjectByType<WaveManager>();
         ready = true;
         if (rewardWindow != null)
         {
@@ -74,6 +86,12 @@ public sealed class DailyRewardController : MonoBehaviour, IGameSaveParticipant
             return;
         }
         if (!ready || transaction) return;
+        if ((rewardWindow == null || !rewardWindow.IsOpen) && !ModalWindow.CanShowBetweenWaves(waves?.Session))
+        {
+            evaluatedDay = default;
+            return;
+        }
+        evaluatedDay = Today();
         // Nárok na odmenu po návrate sa uloží hneď spolu s dňom
         if (calendar.Observe(Today(), comebackAfterDays)) GamePersistence.Instance.SaveNow();
         if (rewardWindow == null) return;

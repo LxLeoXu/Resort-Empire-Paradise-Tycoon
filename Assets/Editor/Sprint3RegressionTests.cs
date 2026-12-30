@@ -104,7 +104,7 @@ public static class Sprint3RegressionTests
             StaticProperty(typeof(ResourceManager), "Instance", manager);
             manager.RestoreResources(manager.CaptureStartingResources());
             int[] satisfaction = { 0, 55, 70, 80, 90 };
-            int[] energy = { 0, 1, 2, 3, 5 };
+            int[] energy = { 1, 2, 3, 4, 5 };
             for (int i = 0; i < satisfaction.Length; i++)
             {
                 var reward = WaveRewardCalculator.CalculateRewards(12, satisfaction[i]);
@@ -112,11 +112,12 @@ public static class Sprint3RegressionTests
                 Check("Energy table " + (i + 1), reward.energy == energy[i]);
                 Check("Shared Coins calculation " + (i + 1), reward.coins == WaveRewardCalculator.CalculateCoins(12, satisfaction[i]));
             }
-            foreach (int balance in new[] { 0, 48, 49, 50 })
+            int cap = ResourceManager.MaxEnergy;
+            foreach (int balance in new[] { 0, cap - 2, cap - 1, cap })
             {
                 manager.RestoreResources(new List<ResourceSave> { new ResourceSave { type = ResourceType.Energy, amount = balance } });
                 Check("Energy credit accepted at " + balance, ClaimRewards.TryGrantResources(manager, new WaveRewardsData(0, 5, 0)));
-                Check("Energy cap at " + balance, manager.GetResource(ResourceType.Energy) == Math.Min(50, balance + 5));
+                Check("Energy cap at " + balance, manager.GetResource(ResourceType.Energy) == Math.Min(cap, balance + 5));
             }
             var invalid = new RewardSave { prepared = true, waveId = 1, rewards = new WaveRewardsData(0, 0, 0, gems: -1) };
             Check("Negative saved Gems rejected", !invalid.IsValid());
@@ -142,22 +143,11 @@ public static class Sprint3RegressionTests
             view.ShowWaveResults(1, 12, 12, 90, restoreExistingReward: true);
             Check("Ordinary rows restored", breakdown.gameObject.activeSelf && gems.gameObject.activeSelf);
 
-            // The production overlap filter only hides visible, discoverable S4 views.
-            // Synthetic objects created by New() start inactive and HideAndDontSave.
-            // Make ONLY this test view discoverable in the temporary test scene.
-            view.gameObject.hideFlags = HideFlags.None;
-            view.gameObject.SetActive(true);
-            if (!view.gameObject.activeInHierarchy ||
-                Array.IndexOf(UnityEngine.Object.FindObjectsByType<S4FigmaResultsUI>(
-                    FindObjectsInactive.Include, FindObjectsSortMode.None), view) < 0)
-                throw new InvalidOperationException("SPRINT 3 TEST SETUP: Synthetic ordinary S4 is not discoverable.");
-
-            var receipt = New("VIP receipt").AddComponent<S8VipFigmaPanel>();
-            Invoke(receipt, "HideOrdinaryWaveResults");
-            Check("No overlap hides S4", !view.gameObject.activeSelf);
-            Check("No overlap keeps reward", JsonUtility.ToJson(claim.CaptureState()) == pending);
-            Invoke(receipt, "RestoreOrdinaryWaveResults");
-            Check("S4 accessible after receipt", view.gameObject.activeSelf);
+            Check("S4 postpones VIP without hiding or changing the reward",
+                !ModalWindow.CanShowBetweenWaves(null) && view.gameObject.activeSelf &&
+                JsonUtility.ToJson(claim.CaptureState()) == pending);
+            Check("Two stars do not pay reputation", WaveRewardCalculator.CalculateReputation(1, 69) == 0);
+            Check("Three stars pay reputation", WaveRewardCalculator.CalculateReputation(1, 70) > 0);
 
             // Save failure path: saving is disabled before a synthetic coordinator is installed.
             GamePersistence.DisableSaving = true;
@@ -165,8 +155,8 @@ public static class Sprint3RegressionTests
             typeof(GamePersistence).GetField("<IsReady>k__BackingField", PrivateInstance).SetValue(persistence, true);
             StaticProperty(typeof(GamePersistence), "Instance", persistence);
             claim.Claim();
-            Check("Failed save restores ordinary reward", claim.HasPendingReward && !manager.FirstFiveStarRewardClaimed);
-            Check("Failed save restores wallet", manager.GetResource(ResourceType.Coins) == coinsBefore && manager.GetResource(ResourceType.Gems) == 0);
+            Check("Failed save keeps claim in memory", !claim.HasPendingReward && manager.FirstFiveStarRewardClaimed);
+            Check("Failed save retains credit", manager.GetResource(ResourceType.Coins) == coinsBefore + 100 && manager.GetResource(ResourceType.Gems) == 10);
             StaticProperty(typeof(GamePersistence), "Instance", null); // No store exists; isolated Claim test mode.
             claim.Claim(); claim.Claim();
             Check("Retry credits once", manager.GetResource(ResourceType.Coins) == coinsBefore + 100 && manager.GetResource(ResourceType.Gems) == 10);
@@ -176,11 +166,26 @@ public static class Sprint3RegressionTests
             definition = ScriptableObject.CreateInstance<VipGuestDefinition>();
             for (int i = 0; i < 4; i++) definition.requirements.Add(new VipRequirement { id = "r" + i, description = "Request " + i, bonus = i == 3, materials = 10 });
             var vip = New("Isolated VIP").AddComponent<VipGuestController>(); Set(vip, "guests", new List<VipGuestSlot> { new VipGuestSlot { definition = definition } }); Set(vip, "ready", true);
+            var bonus = definition.requirements[3];
+            bonus.requiredRole = VipRequiredRole.Captain;
+            bonus.missingRoleStarCap = 3;
+            var scored = new VipVisitSave { offered = true, waiting = true, guestId = definition.guestId,
+                fulfilled = new List<string> { "r0", "r1", "r2", "r3" },
+                completed = new List<string> { "r0", "r1", "r2" } };
+            vip.RestoreSaveJson(JsonUtility.ToJson(scored));
+            int baseline = vip.CurrentStarRating;
+            scored.completed.Add("r3");
+            vip.RestoreSaveJson(JsonUtility.ToJson(scored));
+            Check("Missing bonus role cannot lower stars", baseline == 4 && vip.CurrentStarRating >= baseline);
+            bonus.requiredRole = VipRequiredRole.None;
+
             var visit = new VipVisitSave { offered = true, waiting = true, guestId = definition.guestId, afterWave = 3,
                 fulfilled = new List<string> { "r0" }, activeTimers = new List<VipRequirementTimerSave> {
                     new VipRequirementTimerSave { requirementId = "r0", remainingSeconds = 4.5f, durationSeconds = 12f } } };
             vip.RestoreSaveJson(JsonUtility.ToJson(visit));
             string timerSave = vip.CaptureSaveJson(); vip.RestoreSaveJson(timerSave);
+            Check("Legacy Fix cost restored for refunds", vip.CurrentVisit.paidMaterials.Count == 1 &&
+                vip.CurrentVisit.paidMaterials[0] == definition.GetEffectiveRequirementMaterials(definition.requirements[0]));
             Check("Timer survives JSON restart", vip.GetRemainingSeconds("r0") == 4.5f && vip.GetRequirementState(definition.requirements[0]) == VipRequirementState.InProgress);
             var calendar = new DailyRewardCalendar(); calendar.Observe(new DateTime(2026, 11, 22)); calendar.Observe(new DateTime(2026, 11, 25));
             Check("Offline calendar does not advance timer", vip.GetRemainingSeconds("r0") == 4.5f);

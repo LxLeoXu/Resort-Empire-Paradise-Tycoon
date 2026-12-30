@@ -50,6 +50,8 @@ public partial class BuildingSpot : MonoBehaviour
         var cfg = GameBalanceConfig.Instance;
         if (cfg == null) return null;
 
+        if (GameBalanceConfig.NormalizeId(areaTitle) == "bungalow")
+            return cfg.GetAreaUnlockConfig("bungalows");
         var direct = cfg.GetAreaUnlockConfig(areaTitle);
         if (direct != null) return direct;
 
@@ -217,7 +219,9 @@ public partial class BuildingSpot : MonoBehaviour
 
     private void OnMouseDown() => OpenS9();
 
-    public void OpenS9()
+    public void OpenS9() => OpenS9(null);
+
+    public void OpenS9(System.Action onShown)
     {
         if (waveManager != null && waveManager.Session != null && waveManager.Session.State == WaveState.Running)
         {
@@ -228,19 +232,23 @@ public partial class BuildingSpot : MonoBehaviour
         if (isOccupied) return;
 
         if (gameObject.activeInHierarchy)
-            StartCoroutine(OpenS9Routine());
+        {
+            ModalWindow.ReserveTransition();
+            StartCoroutine(OpenS9Routine(onShown));
+        }
         else
-            DoOpenS9();
+            DoOpenS9(onShown);
     }
 
-    private IEnumerator OpenS9Routine()
+    private IEnumerator OpenS9Routine(System.Action onShown)
     {
         yield return null;
-        DoOpenS9();
+        DoOpenS9(onShown);
     }
 
-    private void DoOpenS9()
+    private void DoOpenS9(System.Action onShown)
     {
+        if (isOccupied || waveManager?.Session?.State == WaveState.Running) return;
         if (s9Window != null)
         {
             if (areaUnlockUI == null)
@@ -266,6 +274,7 @@ public partial class BuildingSpot : MonoBehaviour
             ModalWindow modal = s9Window.GetComponent<ModalWindow>();
             if (modal != null) modal.Open();
             else s9Window.SetActive(true);
+            if (s9Window.activeInHierarchy) onShown?.Invoke();
 
             Debug.Log($"<color=green>[S9 OTVORENÉ]</color> Otvorené S9 pre {areaTitle}");
         }
@@ -287,6 +296,9 @@ public partial class BuildingSpot : MonoBehaviour
             else s9Window.SetActive(false);
         }
     }
+
+    public string UnlockAreaId => FindAreaConfig()?.areaId;
+    public bool CanOfferUnlock => !isOccupied && s9Window != null && IsAreaUnlocked();
 
     private bool IsAreaUnlocked()
     {

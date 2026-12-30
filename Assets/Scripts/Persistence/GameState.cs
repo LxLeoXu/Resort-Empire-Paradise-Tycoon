@@ -5,6 +5,8 @@ using UnityEngine;
 [Serializable]
 public sealed class GameState
 {
+    private static int MostWorkerSlots => BuildingInfo.DefaultWorkerSlotsForLevel(BuildingInfo.MaxLevel);
+
     public string format = "ParadiseTycoon2D";
     public int version = 2;
     public float timeScale = 1f;
@@ -25,13 +27,47 @@ public sealed class GameState
     public void MigrateLegacyResources()
     {
         if (format != "ParadiseTycoon2D" || (version != 1 && version != 2) || resources == null ||
-            resources.Count != Enum.GetValues(typeof(ResourceType)).Length - 1) return;
+            resources.Count == 0) return;
         var types = new HashSet<ResourceType>();
         foreach (var resource in resources)
             if (resource == null || !Enum.IsDefined(typeof(ResourceType), resource.type) ||
                 !types.Add(resource.type)) return;
-        if (!types.Contains(ResourceType.Materials))
-            resources.Add(new ResourceSave { type = ResourceType.Materials, amount = 0 });
+        // Saves from the previous economy can legitimately exceed the new energy cap.
+        var energy = resources.Find(r => r.type == ResourceType.Energy);
+        if (energy != null && energy.amount <= 50)
+            energy.amount = Mathf.Min(energy.amount, ResourceManager.MaxEnergy);
+        foreach (ResourceType type in Enum.GetValues(typeof(ResourceType)))
+            if (!types.Contains(type)) resources.Add(new ResourceSave { type = type });
+
+        extensions ??= new();
+        workers ??= new();
+        buildings ??= new();
+        foreach (var building in buildings)
+        {
+            if (building == null) continue;
+            building.queue ??= new();
+            building.approaching ??= new();
+            building.seats ??= new();
+        }
+        // Keep required wave identity and counters intact for validation and backup recovery.
+        if (wave == null) return;
+        wave.guestOwners ??= new();
+        wave.arrivals ??= new();
+        wave.pending ??= new();
+        wave.queueWaits ??= new();
+        wave.bottlenecks ??= new();
+        wave.inService ??= new();
+        wave.inTransit ??= new();
+        wave.servedByType ??= new();
+        if (presentation == null) return;
+        presentation.guests ??= new();
+        foreach (var guest in presentation.guests)
+        {
+            if (guest == null) continue;
+            guest.waypoints ??= new();
+            guest.islandRoute ??= new();
+            guest.serviceApproach ??= new();
+        }
     }
 
     public bool IsProgressValid()
@@ -55,9 +91,9 @@ public sealed class GameState
         {
             if (w == null) return false;
             if (string.IsNullOrEmpty(w.buildingId)) continue;
-            if (!buildingLevels.TryGetValue(w.buildingId, out int level)) return false;
+            if (!buildingLevels.ContainsKey(w.buildingId)) return false;
             assigned.TryGetValue(w.buildingId, out int count);
-            if (count >= BuildingInfo.DefaultWorkerSlotsForLevel(level)) return false;
+            if (count >= MostWorkerSlots) return false;
             assigned[w.buildingId] = count + 1;
         }
         var keys = new HashSet<string>();
@@ -149,9 +185,9 @@ public sealed class GameState
         {
             if (w == null) return false;
             if (string.IsNullOrEmpty(w.buildingId)) continue;
-            if (!buildingLevels.TryGetValue(w.buildingId, out int level)) return false;
+            if (!buildingLevels.ContainsKey(w.buildingId)) return false;
             assigned.TryGetValue(w.buildingId, out int count);
-            if (count >= BuildingInfo.DefaultWorkerSlotsForLevel(level)) return false;
+            if (count >= MostWorkerSlots) return false;
             assigned[w.buildingId] = count + 1;
         }
         if (wave.state == WaveState.Running && (wave.number == 0 || wave.duration <= 0 || wave.definition == null)) return false;
