@@ -101,6 +101,14 @@ public sealed class GameState
         return true;
     }
 
+    public bool PrepareForResume(bool needsGuests, out bool rebuildGuests)
+    {
+        // Unity may deserialize a missing guest snapshot as an empty inline object.
+        rebuildGuests = needsGuests && (presentation == null || !presentation.boatExists || !IsValid());
+        if (rebuildGuests) presentation = null;
+        return IsValid();
+    }
+
     public bool IsValid()
     {
         if (!IsProgressValid() || wave == null || resources == null ||
@@ -277,6 +285,25 @@ public sealed class BuildingSave
     public BoostSave boost;
     public bool boostUsed;
     public bool hasManager;
+
+    // Keep valid seat assignments when a prefab's layout changed between saves.
+    public bool RemapUnavailableSeats(int capacity)
+    {
+        if (seats.Count > capacity) return false;
+        var occupied = new HashSet<int>();
+        foreach (var seat in seats)
+            if (seat.index < capacity) occupied.Add(seat.index);
+        int next = 0;
+        bool changed = false;
+        foreach (var seat in seats)
+        {
+            if (seat.index < capacity) continue;
+            while (occupied.Contains(next)) next++;
+            seat.index = next++;
+            changed = true;
+        }
+        return changed;
+    }
 }
 [Serializable] public sealed class WorkerSave { public bool purchased; public string buildingId; }
 [Serializable]

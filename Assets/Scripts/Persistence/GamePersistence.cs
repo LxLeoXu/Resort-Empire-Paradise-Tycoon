@@ -302,14 +302,22 @@ public sealed class GamePersistence : MonoBehaviour
             string waveError = null;
             try
             {
-                if (!data.IsValid()) throw new InvalidOperationException("Incompatible saved wave data.");
-                if (data.wave.state == WaveState.Running && manager.Guests != null && manager.Guests.enabled && data.presentation == null)
-                    throw new InvalidOperationException("Saved guest presentation is missing.");
+                bool running = data.wave.state == WaveState.Running;
+                bool needsGuests = running && manager.Guests != null && manager.Guests.enabled;
+                if (!data.PrepareForResume(needsGuests, out bool repaired))
+                    throw new InvalidOperationException("Incompatible saved wave data.");
                 manager.RestoreProgress(data);
-                foreach (var b in data.buildings) buildings[b.id].RestoreState(b);
+                foreach (var b in data.buildings)
+                {
+                    var service = buildings[b.id];
+                    if (running) repaired |= b.RemapUnavailableSeats(service.Seats);
+                    service.RestoreState(b);
+                }
                 if (data.presentation != null) manager.Guests?.RestoreState(data.presentation);
+                else if (needsGuests) manager.Guests.RebuildRunningGuests(data.wave, data.buildings, buildings);
                 satisfaction?.RestoreState(data);
                 if (data.reward != null && claim != null) claim.RestoreState(data.reward);
+                if (repaired) SetRecoveryMessage(GameText.Get("save_recovery_guests_reset", "Your progress has been restored. Incompatible guest data has been cleared."));
                 resumed = true;
             }
             catch (Exception error) { waveError = error.Message; }
@@ -368,6 +376,28 @@ public sealed class GamePersistence : MonoBehaviour
         }
         else { IsPaused = false; Time.timeScale = resumeScale; }
     }
+    private float nextCheckpoint;
+    private int checkpointWave = -1, checkpointServed = -1;
+
+    private void LateUpdate()
+    {
+        if (!IsReady || IsPaused || IsRestoring || manager == null || Time.unscaledTime < nextCheckpoint) return;
+        var wave = manager.Session;
+        if (wave == null || wave.State != WaveState.Running || wave.ServedCount == 0 ||
+            (checkpointWave == wave.WaveNumber && checkpointServed == wave.ServedCount)) return;
+        // Android may kill the process without calling OnApplicationQuit.
+        nextCheckpoint = Time.unscaledTime + 5f;
+        if (!SaveNow()) return;
+        checkpointWave = wave.WaveNumber;
+        checkpointServed = wave.ServedCount;
+    }
+
+    private void OnApplicationFocus(bool focused)
+    {
+        if (!focused && IsReady && !IsPaused && manager != null && manager.Session?.State == WaveState.Running)
+            SaveNow();
+    }
+
     private void OnApplicationPause(bool paused) => SetApplicationPaused(paused);
     private void OnApplicationQuit() { if (IsReady) SaveNow(); }
     private void OnWaveEnded(int wave) => StartCoroutine(SaveAfterResults());
