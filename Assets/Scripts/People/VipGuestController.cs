@@ -34,7 +34,8 @@ public sealed class VipVisitSave
 {
     public bool offered, waiting, rewarded;
     public string guestId;
-    public int afterWave;
+    public int afterWave, nextOfferWave;
+    public List<int> paidMaterials = new();
     public List<string> fulfilled = new();
     public List<string> completed = new();
     public List<string> speedUpUsed = new();
@@ -65,7 +66,8 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
     [Header("VIP hostia (poradie = poradie príchodov)")]
     [SerializeField] private List<VipGuestSlot> guests = new();
     [Header("Fallback hodnoty (ak chýba GameBalanceConfig)")]
-    [SerializeField, Min(11)] private int vipReputationReward = 100;
+    [SerializeField, Min(1)] private int vipReputationReward = 100;
+    [SerializeField, Min(1)] private int returnAfterWaves = 1;
     [SerializeField] private UnityEvent onVipArrived = new();
 
     [Header("VIP Speed Up (fallback)")]
@@ -211,8 +213,7 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
         if (visit.waiting) return -1;
         int current = IndexOfGuest(visit.guestId);
         if (current < 0) return -1;
-        int next = current + 1;
-        return next < guests.Count ? next : -1;
+        return (current + 1) % guests.Count;
     }
 
     private void OnValidate()
@@ -285,7 +286,17 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
             Debug.LogWarning("VIP: Timer checkpoint save failed; remaining timers are still active.", this);
     }
 
-    private void OnWaveEnded(int wave) => CheckArrival();
+    private void OnWaveEnded(int wave) => retryAt = Time.unscaledTime;
+
+    public bool CanOpenCard => CanAct() && !ReadyToFinish && ModalWindow.CanShowBetweenWaves(session);
+    public bool ReadyToFinish => CanAct() && inProgressRemaining.Count == 0 &&
+        definition.requirements.All(r => r.bonus || GetRequirementState(r) == VipRequirementState.Completed);
+
+    private void EndVisit()
+    {
+        visit.waiting = false;
+        visit.nextOfferWave = Mathf.Max(visit.afterWave, session?.WaveNumber ?? 0) + Mathf.Max(1, returnAfterWaves);
+    }
 
     private void Update()
     {
@@ -322,10 +333,7 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
         }
 
         if (Time.unscaledTime >= nextVipFinishRetryAt &&
-            CanAct() &&
-            inProgressRemaining.Count == 0 &&
-            definition.requirements.Where(r => !r.bonus)
-                .All(r => GetRequirementState(r) == VipRequirementState.Completed))
+            ReadyToFinish)
         {
             nextVipFinishRetryAt = Time.unscaledTime + 2f;
             TryFinishAndOpenS8();
@@ -347,7 +355,9 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
         return Mathf.Clamp(cap, 1, 5);
     }
 
-    public int GetActiveStayStarCap()
+    public int GetActiveStayStarCap() => StayCap(true);
+
+    private int StayCap(bool includeBonus)
     {
         var def = definition;
         if (def == null || def.requirements == null) return 5;
@@ -356,7 +366,7 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
         foreach (var r in def.requirements)
         {
             if (r == null || r.requiredRole == VipRequiredRole.None) continue;
-            bool affectsStay = !r.bonus || GetRequirementState(r) == VipRequirementState.Completed;
+            bool affectsStay = !r.bonus || (includeBonus && GetRequirementState(r) == VipRequirementState.Completed);
             if (!affectsStay) continue;
             if (!IsRoleAvailable(r))
                 lowestCap = Mathf.Min(lowestCap, GetRequirementStarCap(r));
@@ -408,7 +418,10 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
         if (guests[nextIndex] == null || nextGuest == null || !nextGuest.IsValid()) return false;
 
         int completed = session.State == WaveState.Running ? session.WaveNumber - 1 : session.WaveNumber;
-        if (completed < GetArrivalAfterWave(nextIndex)) return false;
+        int earliest = visit.nextOfferWave;
+        if (visit.offered && earliest == 0) earliest = visit.afterWave + Mathf.Max(1, returnAfterWaves);
+        if (completed < Mathf.Max(earliest, GetArrivalAfterWave(nextIndex)) ||
+            !ModalWindow.CanShowBetweenWaves(session)) return false;
 
         return Commit(
             () =>
@@ -446,8 +459,8 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
             if (materialCost > 0 && !ResourceManager.Instance.SpendResource(ResourceType.Materials, materialCost))
                 return false;
 
-            if (!visit.fulfilled.Contains(requirement.id))
-                visit.fulfilled.Add(requirement.id);
+            visit.fulfilled.Add(requirement.id);
+            visit.paidMaterials.Add(materialCost);
             return true;
         });
     }
@@ -567,7 +580,7 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
 
     public bool TryFinishAndOpenS8()
     {
-        if (!CanAct()) return false;
+        if (!ReadyToFinish || !ModalWindow.CanShowBetweenWaves(session, true)) return false;
 
         var guest = definition;
         var grantedRewards = new List<VipReward>();
@@ -582,8 +595,7 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
                 return false;
 
             int rawSatisfaction = CalculateSatisfactionPercent();
-            int stayCap = GetActiveStayStarCap();
-            stars = Mathf.Min(CalculateVipStars(rawSatisfaction), stayCap);
+            stars = CurrentStarRating;
             satisfactionPercent = CapSatisfactionForStars(rawSatisfaction, stars);
 
             var rewards = guest.GetEffectiveRewards();
@@ -607,16 +619,21 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
                 });
             }
 
+            if (!RefundUnservedMaterials()) return false;
             foreach (var reward in rewards)
             {
                 if (reward == null || reward.amount <= 0) continue;
-                if (!ResourceManager.Instance.AddResource(reward.resource, reward.amount))
+                int amount = reward.amount;
+                if (reward.resource == ResourceType.Energy)
+                    amount = Mathf.Min(amount, ResourceManager.MaxEnergy - ResourceManager.Instance.GetResource(ResourceType.Energy));
+                if (amount <= 0) continue;
+                grantedRewards.Add(new VipReward { resource = reward.resource, amount = amount });
+                if (!ResourceManager.Instance.AddResource(reward.resource, amount))
                     return false;
             }
 
-            grantedRewards = rewards;
             completedTotal = guest.requirements.Count(r => GetRequirementState(r) == VipRequirementState.Completed);
-            visit.waiting = false;
+            EndVisit();
             visit.rewarded = true;
             return true;
         });
@@ -644,9 +661,12 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
         CapSatisfactionForStars(CalculateSatisfactionPercent(), CurrentStarRating);
 
     public int CurrentStarRating =>
-        Mathf.Min(CalculateVipStars(CalculateSatisfactionPercent()), GetActiveStayStarCap());
+        Mathf.Max(Mathf.Min(CalculateVipStars(Score(false)), StayCap(false)),
+                  Mathf.Min(CalculateVipStars(Score(true)), StayCap(true)));
 
-    public int CalculateSatisfactionPercent()
+    public int CalculateSatisfactionPercent() => Score(true);
+
+    private int Score(bool includeBonus)
     {
         var def = definition;
         if (def == null || def.requirements == null || def.requirements.Count == 0) return 0;
@@ -663,7 +683,7 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
             if (r.bonus)
             {
                 bonusTotal++;
-                if (done) bonusDone++;
+                if (includeBonus && done) bonusDone++;
             }
             else
             {
@@ -706,7 +726,7 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
 
     public bool TryAccept()
     {
-        if (!CanAct()) return false;
+        if (!CanAct() || !ModalWindow.CanShowBetweenWaves(session, true) || inProgressRemaining.Count > 0) return false;
         foreach (var r in definition.requirements)
         {
             if (!r.bonus && !visit.fulfilled.Contains(r.id)) return false;
@@ -718,12 +738,25 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
 
     public bool TryMaybeLater() => CanAct();
 
+    private bool RefundUnservedMaterials()
+    {
+        int refund = 0;
+        for (int i = 0; i < visit.fulfilled.Count; i++)
+        {
+            string id = visit.fulfilled[i];
+            if (visit.completed.Contains(id)) continue;
+            refund = checked(refund + visit.paidMaterials[i]);
+        }
+        return refund == 0 || ResourceManager.Instance.AddResource(ResourceType.Materials, refund);
+    }
+
     public bool TryDecline()
     {
-        if (!CanAct()) return false;
+        if (!CanAct() || ReadyToFinish) return false;
         bool ok = Commit(() =>
         {
-            visit.waiting = false;
+            if (!RefundUnservedMaterials()) return false;
+            EndVisit();
             return true;
         });
         if (ok)
@@ -835,6 +868,19 @@ public sealed class VipGuestController : MonoBehaviour, IGameSaveParticipant
 
         int savedGuestIndex = IndexOfGuest(saved.guestId);
         var savedDefinition = DefinitionAt(savedGuestIndex < 0 ? 0 : savedGuestIndex);
+
+        // Older visits recorded IDs only. Use their configured costs once during migration.
+        saved.paidMaterials ??= new List<int>();
+        if (saved.paidMaterials.Count == 0)
+        {
+            foreach (string id in saved.fulfilled)
+            {
+                var req = savedDefinition?.requirements?.Find(r => r != null && r.id == id);
+                saved.paidMaterials.Add(req == null ? 0 : savedDefinition.GetEffectiveRequirementMaterials(req));
+            }
+        }
+        if (saved.paidMaterials.Count != saved.fulfilled.Count || saved.paidMaterials.Any(cost => cost < 0))
+            throw new ArgumentException("Invalid VIP material costs.");
 
         var timerIds = new HashSet<string>();
         foreach (var timer in saved.activeTimers)

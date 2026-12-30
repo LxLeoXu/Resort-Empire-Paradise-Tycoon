@@ -206,7 +206,7 @@ public sealed class GameBalanceConfig : ScriptableObject
     public List<AreaUnlockConfig> areaUnlocks = new List<AreaUnlockConfig>
     {
         new AreaUnlockConfig { areaId = "pool",      displayName = "Pool",      isVipOnly = false, unlockAfterWave = 1, unlockReputationThreshold = 50,  coinCost = 1200, workersIncluded = 1, resortValueOnUnlock = 150 },
-        new AreaUnlockConfig { areaId = "bungalows", displayName = "Bungalows", isVipOnly = false, unlockAfterWave = 1, unlockReputationThreshold = 250, coinCost = 2500, workersIncluded = 1, resortValueOnUnlock = 250 },
+        new AreaUnlockConfig { areaId = "bungalows", displayName = "Bungalows", isVipOnly = false, unlockAfterWave = 1, unlockReputationThreshold = 350, coinCost = 2500, workersIncluded = 1, resortValueOnUnlock = 250 },
         new AreaUnlockConfig { areaId = "spa",       displayName = "Spa",       isVipOnly = true,  unlockAfterWave = 1, unlockReputationThreshold = 100, coinCost = 3000, workersIncluded = 0, resortValueOnUnlock = 400 },
     };
 

@@ -130,6 +130,8 @@ public sealed class SuddenRushPanel : MonoBehaviour
         titleText = GameText.Get("rush_title", titleFormat, buildingName);
         title.text = titleText;
         refusedAt = -1f;
+        var service = building != null ? building.GetComponent<BuildingService>() : null;
+        useEnergyButton.gameObject.SetActive(service == null || !service.IsBoosted);
         energyCost.text = energyPrice.ToString(CultureInfo.InvariantCulture);
         time = 0f;
         closing = 0f;

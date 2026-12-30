@@ -46,7 +46,7 @@ public sealed partial class WaveSession
         if (data.number > catalog.Count) throw new InvalidOperationException("Saved wave is not in the catalog.");
         State = data.state; WaveNumber = data.number; nextId = data.nextId; EmittedCount = data.emitted;
         VipServedCount = data.vipServed;
-        VipEveryNthGuest = 0;
+        VipEveryNthGuest = data.hasVipState ? System.Math.Max(0, data.vipEveryNthGuest) : 0;
         ServedCount = data.served; ArrivalDuration = data.duration; Elapsed = data.elapsed; ArrivalsEnded = data.arrivalsEnded;
         HoldArrivalsOpen = data.holdArrivals; guestReturnPending = data.guestReturnPending; CurrentWave = data.definition;
         arrivals.Clear(); arrivals.AddRange(data.arrivals);

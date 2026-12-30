@@ -18,7 +18,7 @@ public class VipGuestHUD : MonoBehaviour
         if (controller == null) return;
 
         controller.GuestArrived += OnVipArrived;
-        controller.VisitRestored += OnVipRestored;
+        controller.VisitRestored += OnVipArrived;
         controller.Changed += Refresh;
 
         Refresh();
@@ -34,26 +34,36 @@ public class VipGuestHUD : MonoBehaviour
         if (controller == null) return;
 
         controller.GuestArrived -= OnVipArrived;
-        controller.VisitRestored -= OnVipRestored;
+        controller.VisitRestored -= OnVipArrived;
         controller.Changed -= Refresh;
     }
 
     private void OnVipArrived(VipGuestDefinition definition)
     {
         Refresh();
-        vipCard.Show(controller);
+        pendingOpen = true;
     }
 
-    private void OnVipRestored(VipGuestDefinition definition)
+    private bool pendingOpen;
+
+    private void Update()
     {
-        Refresh();
-        vipCard.Show(controller);
+        if (!pendingOpen || controller == null) return;
+        if (!controller.IsWaiting || controller.ReadyToFinish) pendingOpen = false;
+        else if (controller.CanOpenCard)
+        {
+            pendingOpen = false;
+            vipCard.Show(controller);
+        }
     }
 
     private void OpenCard()
     {
-        if (controller != null && controller.IsWaiting)
+        if (controller != null && controller.CanOpenCard)
+        {
+            pendingOpen = false;
             vipCard.Show(controller);
+        }
     }
 
     private void Refresh()

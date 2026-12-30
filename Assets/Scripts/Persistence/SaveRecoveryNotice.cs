@@ -25,14 +25,14 @@ public sealed class SaveRecoveryNotice : MonoBehaviour
         rect.offsetMin = rect.offsetMax = Vector2.zero;
         var background = panel.GetComponent<UnityEngine.UI.Image>();
         background.color = new Color(.18f, .12f, .025f, .97f); background.raycastTarget = false;
-        var label = new GameObject("Text", typeof(RectTransform), typeof(UnityEngine.UI.Text)).GetComponent<UnityEngine.UI.Text>();
+        var label = new GameObject("Text", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI)).GetComponent<TMPro.TextMeshProUGUI>();
         label.transform.SetParent(panel.transform, false);
         var textRect = (RectTransform)label.transform;
         textRect.anchorMin = Vector2.zero; textRect.anchorMax = Vector2.one;
         textRect.offsetMin = new Vector2(24, 12); textRect.offsetMax = new Vector2(-24, -12);
-        label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        label.fontSize = 36; label.color = Color.white; label.alignment = TextAnchor.MiddleCenter;
+        label.font = TMPro.TMP_Settings.defaultFontAsset;
+        label.fontSize = 36; label.color = Color.white; label.alignment = TMPro.TextAlignmentOptions.Center;
         label.text = message; label.raycastTarget = false;
     }
-    private IEnumerator Start() { yield return new WaitForSecondsRealtime(12); Destroy(gameObject); }
+    private IEnumerator Start() { yield return new WaitForSecondsRealtime(5); Destroy(gameObject); }
 }

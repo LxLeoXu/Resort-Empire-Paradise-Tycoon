@@ -86,8 +86,12 @@ public class VipGuestCardUI : MonoBehaviour
         }
     }
 
+    private static VipGuestCardUI shown;
+    public static bool IsShowing => shown != null && shown.cardRoot != null && shown.cardRoot.activeInHierarchy;
+
     public void Show(VipGuestController vipController)
     {
+        shown = this;
         if (vipController == null)
             return;
 

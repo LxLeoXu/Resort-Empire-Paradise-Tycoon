@@ -104,7 +104,7 @@ public sealed partial class WaveManager : MonoBehaviour
     public void StartWave()
     {
         if (GamePersistence.IsRestoring || GamePersistence.IsPaused) return;
-        if (Session == null || Session.State == WaveState.Running) return;
+        if (Session == null || Session.State == WaveState.Running || S8VipFigmaPanel.IsShowing || VipGuestCardUI.IsShowing) return;
         if (!useTestWave && !Session.CanStartWave) return;
         if (Session.State == WaveState.Result &&
             FindFirstObjectByType<WaveS4Connector>()?.ShowUnclaimedResult() == true) return;

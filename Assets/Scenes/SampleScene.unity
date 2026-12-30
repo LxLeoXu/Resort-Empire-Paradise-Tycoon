@@ -5700,7 +5700,8 @@ MonoBehaviour:
     arrivalAfterWave: 6
   - definition: {fileID: 11400000, guid: 54d45076b31bfa048b237071dcd42b2a, type: 2}
     arrivalAfterWave: 7
-  vipReputationReward: 11
+  vipReputationReward: 100
+  returnAfterWaves: 1
   onVipArrived:
     m_PersistentCalls:
       m_Calls: []

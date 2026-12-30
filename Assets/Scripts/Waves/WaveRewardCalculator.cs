@@ -84,7 +84,10 @@ public static class WaveRewardCalculator
     public static int CalculateReputation(int waveId, int satisfactionPercent)
     {
         var cfg = GameBalanceConfig.Instance;
-        return cfg != null ? cfg.GetWaveReputationReward(waveId, satisfactionPercent) : 0;
+        if (GetStarRating(satisfactionPercent) < 3) return 0;
+        int reward = cfg != null ? cfg.GetWaveReputationReward(waveId, satisfactionPercent) : 0;
+        // Unnumbered and repeat waves may have no demand row.
+        return reward > 0 ? reward : 15;
     }
 
     public static int CalculateResortValue(int servedNeeds, int satisfactionPercent)
