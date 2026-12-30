@@ -12,9 +12,14 @@ public sealed class SaveRecoveryNotice : MonoBehaviour
         canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 31000;
         var scaler = root.GetComponent<UnityEngine.UI.CanvasScaler>();
         scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1080, 1920); scaler.matchWidthOrHeight = .5f;
+        scaler.referenceResolution = new Vector2(2400, 1080); scaler.matchWidthOrHeight = .5f;
+
+        var safe = new GameObject("SafeArea", typeof(RectTransform));
+        safe.transform.SetParent(root.transform, false);
+        safe.AddComponent<SafeArea>();
+
         var panel = new GameObject("Message", typeof(RectTransform), typeof(UnityEngine.UI.Image));
-        panel.transform.SetParent(root.transform, false);
+        panel.transform.SetParent(safe.transform, false);
         var rect = (RectTransform)panel.transform;
         rect.anchorMin = new Vector2(.05f, .72f); rect.anchorMax = new Vector2(.95f, .92f);
         rect.offsetMin = rect.offsetMax = Vector2.zero;
@@ -26,7 +31,7 @@ public sealed class SaveRecoveryNotice : MonoBehaviour
         textRect.anchorMin = Vector2.zero; textRect.anchorMax = Vector2.one;
         textRect.offsetMin = new Vector2(24, 12); textRect.offsetMax = new Vector2(-24, -12);
         label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        label.fontSize = 32; label.color = Color.white; label.alignment = TextAnchor.MiddleCenter;
+        label.fontSize = 36; label.color = Color.white; label.alignment = TextAnchor.MiddleCenter;
         label.text = message; label.raycastTarget = false;
     }
     private IEnumerator Start() { yield return new WaitForSecondsRealtime(12); Destroy(gameObject); }

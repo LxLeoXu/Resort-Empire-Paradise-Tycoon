@@ -25,6 +25,7 @@ public class WorkerAssignUI : MonoBehaviour
 
     private readonly List<WorkerCardUI> cardPool = new();
     private BuildingService selectedSourceBuilding;
+    private BuildingInfo focusedBuilding;
     private WorkerRoster roster;
     private Canvas rootCanvas;
     private RectTransform canvasRect;
@@ -121,6 +122,7 @@ public class WorkerAssignUI : MonoBehaviour
     {
         if (roster != null) roster.Changed -= Refresh;
         selectedSourceBuilding = null;
+        focusedBuilding = null;
         if (dragAvatar != null) dragAvatar.SetActive(false);
         if (animRoutine != null)
         {
@@ -129,10 +131,10 @@ public class WorkerAssignUI : MonoBehaviour
         }
     }
 
-    public void Open(BuildingInfo buildingInfo) => DoOpen();
-    public void OpenForNeed(NeedType need) => DoOpen();
+    public void Open(BuildingInfo buildingInfo) => DoOpen(buildingInfo);
+    public void OpenForNeed(NeedType need) => DoOpen(null);
 
-    private void DoOpen()
+    private void DoOpen(BuildingInfo focus)
     {
         AutoWire();
 
@@ -140,6 +142,7 @@ public class WorkerAssignUI : MonoBehaviour
         transform.SetAsLastSibling();
 
         selectedSourceBuilding = null;
+        focusedBuilding = focus;
         gameObject.SetActive(true);
         Refresh();
 
@@ -218,8 +221,12 @@ public class WorkerAssignUI : MonoBehaviour
             if (cardPool[i] == null) continue;
             bool active = i < buildings.Count;
             cardPool[i].gameObject.SetActive(active);
-            if (active)
-                cardPool[i].Bind(buildings[i], selectedSourceBuilding, roster, this);
+            if (!active) continue;
+
+            cardPool[i].Bind(buildings[i], selectedSourceBuilding, roster, this);
+            if (focusedBuilding != null && buildings[i] != selectedSourceBuilding
+                && buildings[i].GetComponentInChildren<BuildingInfo>(true) == focusedBuilding)
+                cardPool[i].Highlight();
         }
 
         UpdateHint(buildings);

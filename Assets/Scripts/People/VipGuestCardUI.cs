@@ -1,3 +1,4 @@
+
 using System;
 using System.Globalization;
 using TMPro;
@@ -157,7 +158,10 @@ public class VipGuestCardUI : MonoBehaviour
         row.icon.sprite = needIcons.For(requirement);
         row.nameText.text = GameText.Request(requirement);
         row.bonusTag.SetActive(requirement.bonus);
-        row.materialsText.text = requirement.materials.ToString();
+
+        int materialCost = controller.Definition.GetEffectiveRequirementMaterials(requirement);
+        row.materialsText.text = materialCost.ToString();
+
         row.stateIcon.sprite = good ? goodIcon : riskyIcon;
         row.stateText.text = good
             ? GameText.Get("vip_service_good", "Good")

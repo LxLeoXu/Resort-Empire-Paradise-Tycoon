@@ -6,11 +6,14 @@ using UnityEngine.UI;
 /// <summary>
 /// Android Back: zavrie najvrchnejšie otvorené okno tak, ako ťuk mimo neho (jeho tlačidlo Overlay), panel
 /// Sudden rush ako Ignore. Keď nie je čo zavrieť, otvorí okno Ukončiť hru a ďalší Back ho zavrie.
-/// Počas tutoriálu a dennej odmeny Back nerobí nič (tutoriál vedie hráča sám, odmena má len Claim).
+/// Počas tutoriálu zavrie „Skip the tutorial?“ alebo otvorené okno, okno Ukončiť hru neotvára.
+/// Počas dennej odmeny Back nerobí nič (odmena má len Claim).
 /// </summary>
 public class BackButtonHandler : MonoBehaviour
 {
     [SerializeField] ModalWindow quitModal;
+    [Tooltip("Meno tlačidla „Back“ v okne „Skip the tutorial?“ (prefab FirstPlayTutorial).")]
+    [SerializeField] string skipNoButtonName = "SkipNo";
     [Tooltip("Meno tlačidla, ktorým sa okno zatvára ťukom mimo neho.")]
     [SerializeField] string outsideTapButtonName = "Overlay";
 
@@ -22,9 +25,16 @@ public class BackButtonHandler : MonoBehaviour
 
     public void OnBack()
     {
-        var tutorial = FirstPlayTutorial.Instance;
-        if (tutorial != null && tutorial.IsActive) return;
         if (DailyRewardOpen()) return;
+
+        var tutorial = FirstPlayTutorial.Instance;
+        bool inTutorial = tutorial != null && tutorial.IsActive;
+
+        if (inTutorial && tutorial.IsSkipConfirmOpen)
+        {
+            CloseSkipConfirm(tutorial);
+            return;
+        }
 
         if (quitModal != null && quitModal.gameObject.activeInHierarchy)
         {
@@ -33,11 +43,24 @@ public class BackButtonHandler : MonoBehaviour
         }
 
         if (CloseTopWindow()) return;
+        if (inTutorial) return;
 
         var needsPanel = FindFirstObjectByType<WaveNeedsPanel>();
         if (needsPanel != null && needsPanel.TryCollapsePanel()) return;
 
         if (quitModal != null) quitModal.Open();
+    }
+
+    // Tutoriál je prefab z Resources, preto sa tlačidlo hľadá až počas hry
+    void CloseSkipConfirm(FirstPlayTutorial tutorial)
+    {
+        foreach (var button in tutorial.GetComponentsInChildren<Button>())
+        {
+            if (button.name != skipNoButtonName) continue;
+            button.onClick.Invoke();
+            return;
+        }
+        Debug.LogWarning("Back: tlačidlo „" + skipNoButtonName + "“ sa v tutoriáli nenašlo.", this);
     }
 
     bool CloseTopWindow()
@@ -81,7 +104,7 @@ public class BackButtonHandler : MonoBehaviour
         return false;
     }
 
-    // Denná odmena nie je ModalWindow a kreslí sa nad všetkým: pod ňou nesmie Back nič zavrieť
+    // Denná odmena sa kreslí nad všetkým: pod ňou nesmie Back nič zavrieť
     static bool DailyRewardOpen()
     {
         foreach (var window in FindObjectsByType<DailyRewardWindow>(FindObjectsSortMode.None))

@@ -201,11 +201,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 11082869126615040
-    m_Localized: Ready
+    m_Localized: READY
     m_Metadata:
       m_Items: []
   - m_Id: 11082870405877760
-    m_Localized: Done
+    m_Localized: COMPLETED
     m_Metadata:
       m_Items: []
   - m_Id: 11082871144075264
@@ -559,7 +559,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493279
-    m_Localized: Assign staff
+    m_Localized: Worker Allocation
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493280
@@ -717,7 +717,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493326
-    m_Localized: Quit game
+    m_Localized: Quit game?
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493327
@@ -725,7 +725,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493328
-    m_Localized: Quit
+    m_Localized: Yes
     m_Metadata:
       m_Items: []
   - m_Id: 19374224509493329
@@ -809,15 +809,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 21957709115940865
-    m_Localized: Easy visit
+    m_Localized: Easy
     m_Metadata:
       m_Items: []
   - m_Id: 21957709115940866
-    m_Localized: Medium visit
+    m_Localized: Medium
     m_Metadata:
       m_Items: []
   - m_Id: 21957709115940867
-    m_Localized: Hard visit
+    m_Localized: Hard
     m_Metadata:
       m_Items: []
   - m_Id: 21957709115940868
@@ -902,6 +902,94 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 22138614623232002
     m_Localized: Next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24776001449443328
+    m_Localized: Welcome back!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24814343150977024
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24823007446384640
+    m_Localized: Influencer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24822993823285248
+    m_Localized: Wedding Couple
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24823005357621248
+    m_Localized: Investor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24824910485995520
+    m_Localized: Honeymoon Suite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24824963485220864
+    m_Localized: Candlelight Dinner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24824993889730560
+    m_Localized: Couples Spa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24825075288588288
+    m_Localized: Sunset Champagne Toast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24825107035275264
+    m_Localized: Private Business Suite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24825155211051008
+    m_Localized: Executive Lunch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24825205538504704
+    m_Localized: Resort Boat Tour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24825256478326784
+    m_Localized: Premium Cocktails
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24825301470625792
+    m_Localized: Photo-Ready Room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24825349960974336
+    m_Localized: Beach Drinks Shoot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24825402884702208
+    m_Localized: Pool Reel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24825446014730240
+    m_Localized: Wellness Content Shoot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24825493267759104
+    m_Localized: Sunset cocktail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24825533063315456
+    m_Localized: Pool day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24825576784740352
+    m_Localized: Seafood dinner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24842687347245056
+    m_Localized: What went well
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24842746411433984
+    m_Localized: Needs improvement
     m_Metadata:
       m_Items: []
   references:

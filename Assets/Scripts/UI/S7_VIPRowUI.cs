@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -123,7 +124,7 @@ public class S7_VIPRowUI : MonoBehaviour
                 break;
 
             case VipRequirementState.Completed:
-                SetState(statusCompleted, GameText.Get("vip_state_completed", "Done"), ColorDone);
+                SetState(statusCompleted, GameText.Get("vip_state_completed", "COMPLETED"), ColorDone);
                 break;
         }
 

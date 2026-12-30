@@ -15,7 +15,7 @@ MonoBehaviour:
   guestId: investor
   displayName: Investor
   portrait: {fileID: 21300000, guid: 1c3330eac2301954fada88c51cadd8f9, type: 3}
-  difficulty: 0
+  difficulty: 1
   requirements:
   - id: private-business-suite
     description: Private Business Suite

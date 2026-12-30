@@ -15,6 +15,7 @@ MonoBehaviour:
   guestId: travel-blogger
   displayName: Travel Blogger
   portrait: {fileID: 21300000, guid: 6f44464bb3691a64a8691ccabcf320f0, type: 3}
+  difficulty: 1
   requirements:
   - id: welcome-basket
     description: Sunset cocktail
