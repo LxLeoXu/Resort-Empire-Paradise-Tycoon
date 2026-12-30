@@ -131,6 +131,7 @@ public static class MaterialsPersistenceTests
             Check("Negative VIP count rejected", !invalid.IsValid());
             invalid.wave.vipServed = 1;
             Check("VIP count above served rejected", !invalid.IsValid());
+            VerifyRunningWave(store, manager, catalog);
             Debug.Log("SCRUM-519 PASS: " + passed + " checks. Isolated saves: " + directory);
         }
         finally
@@ -139,6 +140,57 @@ public static class MaterialsPersistenceTests
             UnityEngine.Object.DestroyImmediate(owner);
             UnityEngine.Object.DestroyImmediate(catalog);
         }
+    }
+
+    private static void VerifyRunningWave(GameSaveStore store, ResourceManager wallet, WaveCatalog catalog)
+    {
+        var wave = new WaveSession(catalog);
+        wave.StartWave(144, null, new WaveDefinition(78, 48, 54, 42, 0, 0));
+        wave.Tick(32);
+        // One fully served visitor and four with a second need still outstanding.
+        foreach (int id in new[] { 1, 2, 3, 5, 7, 18 })
+            Check("Serve need " + id, wave.BeginService(id) && wave.ResolveNeed(id));
+        var state = new GameState { resources = wallet.CaptureResources() };
+        int seated = 0;
+        foreach (var need in wave.PendingNeeds.OrderBy(n => n.Id).ToArray())
+        {
+            var building = state.buildings.Find(b => b.need == need.Type);
+            if (building == null)
+            {
+                building = new BuildingSave { id = need.Type.ToString(), need = need.Type, level = 5 };
+                state.buildings.Add(building);
+            }
+            if (seated < 9 && wave.BeginService(need.Id))
+            {
+                building.seats.Add(new SeatSave { id = need.Id, index = building.seats.Count, progress = .4f });
+                seated++;
+            }
+            else
+            {
+                wave.MarkInTransit(need.Id);
+                building.approaching.Add(need.Id);
+            }
+        }
+        state.wave = wave.CaptureState();
+        state.satisfactionCount = wave.ServedCount + seated;
+        state.satisfactionWeightTotal = state.satisfactionCount;
+        var moved = state.buildings.First(b => b.seats.Count > 0).seats[0];
+        moved.index = 999;
+        Check("Save active wave", store.Save(state));
+        Check("Read active wave", store.TryLoad(out var restored));
+        var service = restored.buildings.Single(b => b.seats.Any(s => s.id == moved.id));
+        Check("Remap obsolete seat", service.RemapUnavailableSeats(10) && restored.IsValid());
+        var seat = service.seats.Single(s => s.id == moved.id);
+        Check("Preserve service progress", seat.index < 10 && seat.progress == .4f);
+        var resumed = new WaveSession(catalog);
+        resumed.RestoreState(restored.wave);
+        Check("Guests 1/78", resumed.GuestsServed == 1 && resumed.GuestTotal == 78);
+        Check("Rooms 2/48", resumed.GetServedCount(NeedType.Rooms) == 2 && resumed.ScheduledFor(NeedType.Rooms) == 48);
+        Check("Drinks 3/54", resumed.GetServedCount(NeedType.Drinks) == 3 && resumed.ScheduledFor(NeedType.Drinks) == 54);
+        Check("Food 1/42", resumed.GetServedCount(NeedType.Food) == 1 && resumed.ScheduledFor(NeedType.Food) == 42);
+        Check("Seated needs 15", restored.satisfactionWeightTotal == 15 && resumed.InServiceCount == 9);
+        Check("Resume once", resumed.Elapsed == 32 && resumed.ResolveNeed(seat.id) &&
+            !resumed.ResolveNeed(seat.id) && resumed.ServedCount == 7);
     }
 
     private static void Check(string name, bool condition)

@@ -244,24 +244,28 @@ public static class GameResumeVerification
             {
                 var actual = persistence.CaptureState();
                 var occupied = actual.buildings.FirstOrDefault(b => b.seats.Count > 0);
-                if (occupied == null) return;
+                if (occupied == null || actual.wave.served == 0) return;
                 Time.timeScale = 0;
                 expected = persistence.CaptureState();
                 var incompatible = JsonUtility.FromJson<GameState>(JsonUtility.ToJson(expected));
                 incompatible.buildings.First(b => b.seats.Count > 0).seats[0].index = 999;
                 Require(new GameSaveStore(GamePersistence.SaveDirectoryOverride).Save(incompatible), "Save with seat unavailable in current prefab created");
-                SessionState.SetString(Key + "stage", "wave-restarted");
+                SessionState.SetString(Key + "stage", "wave-repaired");
                 Reload(persistence);
             }
-            else if (stage == "wave-restarted")
+            else if (stage == "wave-repaired")
             {
                 var actual = persistence.CaptureState();
-                Require(actual.wave.number == expected.wave.number && actual.wave.state == WaveState.Running && actual.wave.elapsed == 0 && actual.wave.emitted == 0 && actual.wave.served == 0, "Same interrupted wave restarts from zero");
+                Require(actual.wave.number == expected.wave.number && actual.wave.state == WaveState.Running &&
+                    actual.wave.elapsed == expected.wave.elapsed && actual.wave.emitted == expected.wave.emitted &&
+                    actual.wave.served == expected.wave.served, "Seat repair preserves running wave progress");
+                Require(expected.wave.servedByType.All(c => manager.Session.GetServedCount(c.type) == c.count) &&
+                    actual.satisfactionCount == expected.satisfactionCount, "Seat repair preserves service counters");
                 Require(actual.resources.All(r => expected.resources.Any(e => e.type == r.type && e.amount == r.amount)), "Wave restart preserves currencies");
                 Require(actual.buildings.All(b => expected.buildings.Any(e => e.id == b.id && e.level == b.level)), "Wave restart preserves buildings and levels");
                 Require(actual.workers.Select(w => w.buildingId).SequenceEqual(expected.workers.Select(w => w.buildingId)), "Wave restart preserves worker assignments");
                 Require(!string.IsNullOrEmpty(persistence.RecoveryMessage) && persistence.SaveNow(), "Recovery is reported and autosaving continues");
-                Debug.Log("COMPATIBILITY VERIFICATION PASSED: renamed/reparented building, stable keys, legacy migration, incompatible seat restarts same wave preserving progress and saving.");
+                Debug.Log("COMPATIBILITY VERIFICATION PASSED: seat repair preserves active wave progress.");
                 var store = new GameSaveStore(GamePersistence.SaveDirectoryOverride);
                 File.WriteAllText(store.SavePath, "{broken primary");
                 File.WriteAllText(store.BackupPath, "{broken backup");

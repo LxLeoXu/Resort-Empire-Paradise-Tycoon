@@ -324,6 +324,50 @@ public sealed partial class GuestWavePresentation
         return data;
     }
 
+    // Rebuild only the visuals. Re-emitting arrivals or seating guests again
+    // would duplicate queue events and change satisfaction and served counts.
+    public void RebuildRunningGuests(WaveSave wave, List<BuildingSave> savedBuildings,
+        Dictionary<string, BuildingService> buildings)
+    {
+        var view = new GuestPresentationSave { boatExists = true, docked = true, boatPosition = boatDock.position };
+        var seats = new Dictionary<int, (BuildingService service, int index)>();
+        foreach (var building in savedBuildings)
+            foreach (var seat in building.seats)
+                seats.Add(seat.id, (buildings[building.id], seat.index));
+
+        var owners = new Dictionary<int, GuestSave>();
+        int first = wave.nextId - wave.emitted + 1;
+        for (int i = 0; i < wave.emitted; i++)
+        {
+            int id = first + i;
+            int owner = session.GuestForNeed(id);
+            if (!owners.TryGetValue(owner, out var guest))
+            {
+                guest = new GuestSave { id = owner, speed = 1f, disembarked = true };
+                owners.Add(owner, guest);
+                view.guests.Add(guest);
+            }
+            if (!session.IsCurrentNeed(id)) continue;
+            bool pending = session.TryGetNeed(id, out var need);
+            guest.need = pending ? need.Type : wave.arrivals[i];
+            guest.boarded = !pending && session.FollowingNeed(id) == NeedType.None;
+            guest.vip |= pending && need.IsVip;
+            guest.position = guest.destination = guest.boarded ? boatDock.position : pierEntrance.position;
+            if (seats.TryGetValue(id, out var seat))
+            {
+                var service = seat.service;
+                guest.position = guest.destination = service.GuestsVanishAtEntrance
+                    ? service.QueuePosition(0) : service.SeatPosition(seat.index);
+                guest.hideAtDestination = service.GuestsVanishAtEntrance || service.SeatHidesGuest(seat.index);
+            }
+            else guest.waiting = pending && !wave.inTransit.Contains(id);
+        }
+        for (int i = 1; i <= wave.visitorsArrived; i++)
+            view.guests.Add(new GuestSave { id = -i, speed = 1f, disembarked = true, boarded = true,
+                position = boatDock.position, destination = boatDock.position });
+        RestoreState(view);
+    }
+
     public void RestoreState(GuestPresentationSave data)
     {
         UnsubscribeServices();
